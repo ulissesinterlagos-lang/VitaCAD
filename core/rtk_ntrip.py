@@ -12,6 +12,7 @@ import re
 import select
 import socket
 import sys
+import subprocess
 import threading
 import time
 import traceback
@@ -48,7 +49,7 @@ def parse_ntrip_url(url: str) -> Tuple[str, int, str, str, str]:
 
 
 def parse_gga(lat: float, lon: float, alt: float = 0.0) -> str:
-    """Gera sentença GPGGA aproximada para envio ao caster."""
+    """Gera sentenca GPGGA aproximada para envio ao caster."""
     lat_deg = int(abs(lat))
     lat_min = (abs(lat) - lat_deg) * 60
     ns = "N" if lat >= 0 else "S"
@@ -112,6 +113,7 @@ class NtripClient:
         self._last_gga = 0
         self._position: Optional[Tuple[float, float, float]] = None  # (lat, lon, alt)
         self._buffer = bytearray()
+        self._buffer_size = NTRIP_DEFAULTS["buffer_size"]
         self._stats = {
             "bytes_rx": 0,
             "msgs_rx": 0,
@@ -129,37 +131,42 @@ class NtripClient:
         return (
             f"GET /{self.mountpoint} HTTP/1.1\r\n"
             f"User-Agent: {self.user_agent}\r\n"
-            f"Authorization: Basic {self.auth}\r\n"
+            f"Authorization: Basic {auth}\r\n"
             f"Ntrip-Version: Ntrip/2.0\r\n"
             f"Ntrip-GGA: {self.nmea}\r\n"
             f"Connection: close\r\n"
             f"\r\n"
         ).encode()
 
-    def _send_gga(self, sock: socket.socket):
-        if not self._position:
-            return
-        lat, lon, alt = self._position
-        gga = self._make_gga()
-        try:
-            sock.sendall(gga.encode() + b"\r\n")
-        except Exception:
-            pass
-
     def _make_gga(self) -> str:
         if not self._position:
             return ""
         lat, lon, alt = self._position
-        lat_deg = int(abs(self._position[0]))
-        lat_min = (abs(self._position[0]) - lat_deg) * 60
-        ns = "N" if self._position[0] >= 0 else "S"
-        lon_deg = int(abs(self._position[1]))
-        lon_min = (abs(self._position[1]) - lon_deg) * 60
-        ew = "E" if self._position[1] >= 0 else "W"
+        lat_deg = int(abs(lat))
+        lat_min = (abs(lat) - lat_deg) * 60
+        ns = "N" if lat >= 0 else "S"
+        lon_deg = int(abs(lon))
+        lon_min = (abs(lon) - lon_deg) * 60
+        ew = "E" if lon >= 0 else "W"
         now = datetime.utcnow()
-        alt = self._position[2] if len(self._position) > 2 else 0.0
         return f"$GPGGA,{now.hour:02d}{now.minute:02d}{now.second:02d}.00," \
                f"{lat_deg:02d}{lat_min:07.4f},{ns},{lon_deg:03d}{lon_min:07.4f},{ew},1,12,1.0,{alt:.1f},M,,M,,*00"
+
+    def _send_gga(self, sock: Optional[socket.socket] = None):
+        """Envia GGA periodico para o caster. Usa self._sock se sock nao fornecido."""
+        if not self._position:
+            return
+        gga = self._make_gga()
+        if not gga:
+            return
+        target = sock if sock is not None else self._sock
+        if target is None:
+            return
+        try:
+            target.sendall(gga.encode() + b"\r\n")
+            self._last_gga = time.time()
+        except Exception:
+            pass
 
     def connect(self) -> bool:
         try:
@@ -169,7 +176,7 @@ class NtripClient:
             # Le resposta HTTP
             resp = b""
             while b"\r\n\r\n" not in self._buffer:
-                chunk = self._sock.recv(4096)
+                chunk = sock.recv(4096)
                 if not chunk:
                     return False
                 self._buffer += chunk
@@ -178,6 +185,7 @@ class NtripClient:
             header_str = header.decode(errors="replace")
             if not header_str.startswith("HTTP/1.") or "200" not in header_str.split("\n")[0]:
                 raise NtripError(f"NTRIP connection failed: {header_str.splitlines()[0]}")
+            self._sock = sock
             return True
         except Exception as e:
             raise NtripError(f"Falha ao conectar: {e}")
@@ -188,11 +196,11 @@ class NtripClient:
                 ready, _, _ = select.select([self._sock], [], [], 1.0)
                 if not ready:
                     # Envia GGA periodico
-                    if self._gga_interval and self._position and time.time() - self._last_gga >= self._gga_interval:
+                    if self.gga_interval and self._position and time.time() - self._last_gga >= self.gga_interval:
                         self._send_gga()
                     continue
 
-                data = self._sock.recv(self.buffer_size)
+                data = self._sock.recv(self._buffer_size)
                 if not data:
                     raise NtripError("Conexao fechada pelo servidor")
                 self._buffer += data
@@ -231,20 +239,12 @@ class NtripClient:
             length = ((self._buffer[1] & 0x03) << 8) | self._buffer[2]
             if len(self._buffer) < 3 + length + 3:
                 break
-            # Extrai mensagem completa
-            msg = bytes(self._buffer[:3 + length + 3])
-            # Remove do buffer
-            del self._buffer[:3 + length + 3]
-            # Extrai tipo
+            # Extrai tipo ANTES de remover do buffer
             msg_type = ((self._buffer[3] << 4) & 0xF0) | (self._buffer[4] >> 4)
             payload = bytes(self._buffer[3:3+length])
+            # Remove do buffer
+            del self._buffer[:3 + length + 3]
             yield msg_type, payload
-
-    def _send_gga(self):
-        if not self._position:
-            return
-        # Envia GGA para o caster
-        pass
 
     def start(self, lat: float = None, lon: float = None, alt: float = 0.0):
         """Inicia conexao e loop de leitura."""
@@ -254,6 +254,19 @@ class NtripClient:
         self._reconnect_count = 0
         self._thread = threading.Thread(target=self._run, daemon=True)
         self._thread.start()
+
+    def _reconnect(self):
+        """Tenta reconectar ao caster."""
+        if self._sock:
+            try:
+                self._sock.close()
+            except Exception:
+                pass
+        self._sock = None
+        self._buffer = bytearray()
+        self.connect()
+        if self.on_status:
+            self.on_status(f"Reconectado a {self.host}:{self.port}/{self.mountpoint}")
 
     def _run(self):
         while not self._stop_event.is_set():
@@ -311,11 +324,9 @@ class RtcmProcessor:
         1007: "Antenna Descriptor",
         1008: "Antenna Descriptor & Serial Number",
         1009: "L1-only GLONASS",
-        1007: "Extended L1-only GLONASS",
-        1009: "L1&L2 GLONASS",
-        1010: "Extended L1&L2 GLONASS",
-        1011: "L1-only SBAS",
-        1012: "Extended L1-only SBAS",
+        1010: "Extended L1-only GLONASS",
+        1011: "L1&L2 GLONASS",
+        1012: "Extended L1&L2 GLONASS",
         1013: "System Parameters",
         1033: "Receiver and Antenna Descriptor",
         4076_0: "Reference Station Parameters (Trimble)",
