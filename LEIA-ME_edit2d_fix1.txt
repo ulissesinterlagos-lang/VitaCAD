@@ -1,3 +1,0 @@
-Correcao do EDIT2DDIAG: o catalogo do Suggester e um metodo (catalog()), nao um atributo.
-Sobrescreve ui/edit2d_menu.py (arquivo proprio, sem aplicador) e adiciona tests/test_edit2d_diag_fix.py.
-Para reverter: restaurar ui/edit2d_menu.py da copia anterior (o aplicar_edit2d.py nao guarda backup dele).
