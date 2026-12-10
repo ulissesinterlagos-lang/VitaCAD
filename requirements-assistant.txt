@@ -1,3 +1,3 @@
-# Opcional: inferencia local GGUF. Sem isto o assistente usa o motor de regras.
-# Instale apenas se for carregar um modelo local.
+# Inferência local com modelos GGUF.
+# Sem esta dependência, o assistente deve continuar usando o motor de regras.
 llama-cpp-python>=0.2.70
