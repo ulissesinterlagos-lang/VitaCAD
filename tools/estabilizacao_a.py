@@ -328,7 +328,7 @@ def test_parse_rtcm3_reads_message_type_above_255():
 
     assert len(messages) == 1
     assert messages[0][0] == 1077
-    assert messages[0][1](https://raw.githubusercontent.com/ulissesinterlagos-lang/VitaCAD/main/core/rtk_ntrip.py)[:2] == bytes([0x43, 0x50])
+    assert messages[0][1][:2] == bytes([0x43, 0x50])
 
 
 def test_buffer_parser_preserves_incomplete_frame():
@@ -956,7 +956,7 @@ def stabilize_ntrip_source(source: str) -> str:
                 or (
                     status_line.startswith("HTTP/1.")
                     and len(parts) >= 2
-                    and parts[1](https://raw.githubusercontent.com/ulissesinterlagos-lang/VitaCAD/main/core/rtk_ntrip.py) == "200"
+                    and parts[1] == "200"
                 )
             )
             if not accepted:
@@ -1040,7 +1040,7 @@ def stabilize_ntrip_source(source: str) -> str:
             if len(self._buffer) < 3:
                 break
 
-            length = ((self._buffer[1](https://raw.githubusercontent.com/ulissesinterlagos-lang/VitaCAD/main/core/rtk_ntrip.py) & 0x03) << 8) | self._buffer[2]
+            length = ((self._buffer[1] & 0x03) << 8) | self._buffer[2]
             message_size = 3 + length + 3
 
             if len(self._buffer) < message_size:
@@ -1053,7 +1053,7 @@ def stabilize_ntrip_source(source: str) -> str:
             if len(payload) < 2:
                 continue
 
-            msg_type = (payload[0] << 4) | (payload[1](https://raw.githubusercontent.com/ulissesinterlagos-lang/VitaCAD/main/core/rtk_ntrip.py) >> 4)
+            msg_type = (payload[0] << 4) | (payload[1] >> 4)
             messages.append((msg_type, payload))
 
         return messages
