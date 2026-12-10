@@ -145,3 +145,13 @@ rel.csv
 relatorio_estabilizacao_a.md
 inventario_antes_estabilizacao_a.txt
 candidatos_remocao_estabilizacao_a.txt
+
+# Scripts de aplicação de patches e ferramentas (necessários na raiz para testes)
+aplicar_*.py
+fix_install*.py
+condensar_vitacad.py
+mapear_vitacad.py
+dxf_hatch_diag.py
+hatch_variantes.py
+diag_qtfont.py
+add_install.py
