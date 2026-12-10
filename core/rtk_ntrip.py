@@ -56,10 +56,16 @@ def parse_gga(lat: float, lon: float, alt: float = 0.0) -> str:
     lon_min = (abs(lon) - lon_deg) * 60
     ew = "E" if lon >= 0 else "W"
     now = datetime.utcnow()
-    hh = now.hour
-    mi = now.minute
-    ss = now.second
-    return f"$GPGGA,{hh:02d}{mi:02d}{ss:02d}.00,{lat_deg:02d}{lat_min:07.4f},{ns},{lon_deg:03d}{lon_min:07.4f},{ew},1,12,1.0,{alt:.1f},M,,M,,*00"
+    body = (
+        f"GPGGA,{now.hour:02d}{now.minute:02d}{now.second:02d}.00,"
+        f"{lat_deg:02d}{lat_min:07.4f},{ns},"
+        f"{lon_deg:03d}{lon_min:07.4f},{ew},"
+        f"1,12,1.0,{alt:.1f},M,,M,,"
+    )
+    checksum = 0
+    for char in body:
+        checksum ^= ord(char)
+    return f"${body}*{checksum:02X}"
 
 
 def parse_rtcm3(stream: bytes) -> List[Tuple[int, bytes]]:
@@ -75,7 +81,7 @@ def parse_rtcm3(stream: bytes) -> List[Tuple[int, bytes]]:
         length = ((stream[i+1] & 0x03) << 8) | stream[i+2]
         if i + 3 + length + 3 > len(stream):
             break
-        msg_type = ((stream[i+3] << 4) & 0xF0) | (stream[i+4] >> 4)
+        msg_type = (stream[i+3] << 4) | (stream[i+4] >> 4)
         payload = stream[i+3:i+3+length]
         msgs.append((msg_type, payload))
         i += 3 + length + 3
@@ -88,6 +94,7 @@ class NtripClient:
     def __init__(self, host: str, port: int, mountpoint: str, user: str, password: str,
                  nmea: str = "GPGGA", gga_interval: int = 5, timeout: int = 10,
                  reconnect: int = 5, max_reconnect: int = 5, user_agent: str = "NTRIP VitaCAD/1.0",
+                 buffer_size: int = 4096,
                  on_rtcm: Optional[Callable[[bytes], None]] = None,
                  on_status: Optional[Callable[[str], None]] = None):
         self.host = host
@@ -97,6 +104,7 @@ class NtripClient:
         self.password = password
         self.nmea = nmea
         self.gga_interval = gga_interval
+        self.buffer_size = buffer_size
         self.timeout = timeout
         self.reconnect_delay = reconnect
         self.max_reconnect = max_reconnect
@@ -129,122 +137,182 @@ class NtripClient:
         return (
             f"GET /{self.mountpoint} HTTP/1.1\r\n"
             f"User-Agent: {self.user_agent}\r\n"
-            f"Authorization: Basic {self.auth}\r\n"
+            f"Authorization: Basic {auth}\r\n"
             f"Ntrip-Version: Ntrip/2.0\r\n"
             f"Ntrip-GGA: {self.nmea}\r\n"
-            f"Connection: close\r\n"
+            f"Connection: keep-alive\r\n"
             f"\r\n"
         ).encode()
 
-    def _send_gga(self, sock: socket.socket):
-        if not self._position:
+    def _send_gga(self):
+        if not self._position or self._sock is None:
             return
-        lat, lon, alt = self._position
         gga = self._make_gga()
         try:
-            sock.sendall(gga.encode() + b"\r\n")
-        except Exception:
-            pass
+            self._sock.sendall(gga.encode("ascii") + b"
+")
+            self._last_gga = time.monotonic()
+        except OSError as exc:
+            raise NtripError(f"Falha ao enviar GGA: {exc}") from exc
 
     def _make_gga(self) -> str:
         if not self._position:
             return ""
         lat, lon, alt = self._position
-        lat_deg = int(abs(self._position[0]))
-        lat_min = (abs(self._position[0]) - lat_deg) * 60
-        ns = "N" if self._position[0] >= 0 else "S"
-        lon_deg = int(abs(self._position[1]))
-        lon_min = (abs(self._position[1]) - lon_deg) * 60
-        ew = "E" if self._position[1] >= 0 else "W"
-        now = datetime.utcnow()
-        alt = self._position[2] if len(self._position) > 2 else 0.0
-        return f"$GPGGA,{now.hour:02d}{now.minute:02d}{now.second:02d}.00," \
-               f"{lat_deg:02d}{lat_min:07.4f},{ns},{lon_deg:03d}{lon_min:07.4f},{ew},1,12,1.0,{alt:.1f},M,,M,,*00"
+        return parse_gga(lat, lon, alt)
 
     def connect(self) -> bool:
+        sock: Optional[socket.socket] = None
         try:
-            sock = socket.create_connection((self.host, self.port), timeout=self.timeout)
+            sock = socket.create_connection(
+                (self.host, self.port),
+                timeout=self.timeout,
+            )
             sock.settimeout(1.0)
             sock.sendall(self._make_request())
-            # Le resposta HTTP
-            resp = b""
-            while b"\r\n\r\n" not in self._buffer:
-                chunk = self._sock.recv(4096)
+
+            response = b""
+            while b"
+
+" not in response:
+                chunk = sock.recv(self.buffer_size)
                 if not chunk:
-                    return False
-                self._buffer += chunk
-            header, _, body = self._buffer.partition(b"\r\n\r\n")
+                    raise NtripError(
+                        "Caster encerrou a conexão durante o handshake"
+                    )
+                response += chunk
+                if len(response) > 65536:
+                    raise NtripError("Cabeçalho NTRIP excedeu 64 KiB")
+
+            header, _, body = response.partition(b"
+
+")
+            header_text = header.decode(errors="replace")
+            lines = header_text.splitlines()
+            status_line = lines[0] if lines else ""
+
+            parts = status_line.split()
+            accepted = (
+                status_line.startswith("ICY 200")
+                or (
+                    status_line.startswith("HTTP/1.")
+                    and len(parts) >= 2
+                    and parts[1](https://raw.githubusercontent.com/ulissesinterlagos-lang/VitaCAD/main/core/rtk_ntrip.py) == "200"
+                )
+            )
+            if not accepted:
+                raise NtripError(
+                    f"Conexão NTRIP recusada: {status_line or 'resposta vazia'}"
+                )
+
+            self._close_socket()
+            self._sock = sock
+            sock = None
             self._buffer = bytearray(body)
-            header_str = header.decode(errors="replace")
-            if not header_str.startswith("HTTP/1.") or "200" not in header_str.split("\n")[0]:
-                raise NtripError(f"NTRIP connection failed: {header_str.splitlines()[0]}")
+            self._last_gga = 0.0
             return True
-        except Exception as e:
-            raise NtripError(f"Falha ao conectar: {e}")
+
+        except Exception as exc:
+            if sock is not None:
+                try:
+                    sock.close()
+                except OSError:
+                    pass
+            if isinstance(exc, NtripError):
+                raise
+            raise NtripError(f"Falha ao conectar: {exc}") from exc
 
     def _read_loop(self):
-        try:
-            while not self._stop_event.is_set():
+        if self._sock is None:
+            raise NtripError("Socket NTRIP não conectado")
+
+        while not self._stop_event.is_set():
+            try:
                 ready, _, _ = select.select([self._sock], [], [], 1.0)
-                if not ready:
-                    # Envia GGA periodico
-                    if self._gga_interval and self._position and time.time() - self._last_gga >= self._gga_interval:
-                        self._send_gga()
-                    continue
+            except (OSError, ValueError) as exc:
+                raise NtripError(
+                    f"Falha ao aguardar dados NTRIP: {exc}"
+                ) from exc
 
+            now = time.monotonic()
+            if (
+                self.gga_interval
+                and self._position
+                and now - self._last_gga >= self.gga_interval
+            ):
+                self._send_gga()
+
+            if not ready:
+                continue
+
+            try:
                 data = self._sock.recv(self.buffer_size)
-                if not data:
-                    raise NtripError("Conexao fechada pelo servidor")
-                self._buffer += data
-                self._stats["bytes_rx"] += len(data)
+            except socket.timeout:
+                continue
+            except OSError as exc:
+                raise NtripError(
+                    f"Falha ao receber RTCM: {exc}"
+                ) from exc
 
-                # Processa RTCM
-                while True:
-                    msgs = self._parse_rtcm_buffer()
-                    if not msgs:
-                        break
-                    for msg_type, payload in msgs:
-                        self._stats["msgs_rx"] += 1
-                        self._stats["last_rtcm"] = datetime.utcnow()
-                        if self.on_rtcm:
-                            self.on_rtcm(payload)
+            if not data:
+                raise NtripError("Conexão fechada pelo servidor")
 
-        except Exception as e:
-            if self.on_status:
-                self.on_status(f"Erro na leitura: {e}")
-            if self._reconnect_count < self.max_reconnect:
-                self._reconnect_count += 1
-                time.sleep(self.reconnect_delay)
-                self._reconnect()
-            else:
-                if self.on_status:
-                    self.on_status(f"Maximo de reconexoes atingido: {e}")
+            self._buffer.extend(data)
+            self._stats["bytes_rx"] += len(data)
+
+            for msg_type, payload in self._parse_rtcm_buffer():
+                self._stats["msgs_rx"] += 1
+                self._stats["last_rtcm"] = datetime.utcnow()
+                if self.on_rtcm:
+                    self.on_rtcm(payload)
 
     def _parse_rtcm_buffer(self) -> list:
-        msgs = []
+        messages = []
+
         while len(self._buffer) >= 3:
-            if self._buffer[0] != 0xD3:
-                self._buffer.pop(0)
-                continue
+            preamble = self._buffer.find(bytes([RTCM3_PREAMBLE]))
+            if preamble < 0:
+                self._buffer.clear()
+                break
+
+            if preamble:
+                del self._buffer[:preamble]
+
             if len(self._buffer) < 3:
                 break
-            length = ((self._buffer[1] & 0x03) << 8) | self._buffer[2]
-            if len(self._buffer) < 3 + length + 3:
-                break
-            # Extrai mensagem completa
-            msg = bytes(self._buffer[:3 + length + 3])
-            # Remove do buffer
-            del self._buffer[:3 + length + 3]
-            # Extrai tipo
-            msg_type = ((self._buffer[3] << 4) & 0xF0) | (self._buffer[4] >> 4)
-            payload = bytes(self._buffer[3:3+length])
-            yield msg_type, payload
 
-    def _send_gga(self):
-        if not self._position:
+            length = ((self._buffer[1](https://raw.githubusercontent.com/ulissesinterlagos-lang/VitaCAD/main/core/rtk_ntrip.py) & 0x03) << 8) | self._buffer[2]
+            message_size = 3 + length + 3
+
+            if len(self._buffer) < message_size:
+                break
+
+            message = bytes(self._buffer[:message_size])
+            del self._buffer[:message_size]
+
+            payload = message[3:3 + length]
+            if len(payload) < 2:
+                continue
+
+            msg_type = (payload[0] << 4) | (payload[1](https://raw.githubusercontent.com/ulissesinterlagos-lang/VitaCAD/main/core/rtk_ntrip.py) >> 4)
+            messages.append((msg_type, payload))
+
+        return messages
+
+    def _close_socket(self):
+        sock, self._sock = self._sock, None
+        if sock is None:
             return
-        # Envia GGA para o caster
-        pass
+
+        try:
+            sock.shutdown(socket.SHUT_RDWR)
+        except OSError:
+            pass
+
+        try:
+            sock.close()
+        except OSError:
+            pass
 
     def start(self, lat: float = None, lon: float = None, alt: float = 0.0):
         """Inicia conexao e loop de leitura."""
@@ -260,38 +328,50 @@ class NtripClient:
             try:
                 self.connect()
                 self._stats["connect_time"] = datetime.utcnow()
-                self._reconnect_count = 0
                 if self.on_status:
-                    self.on_status(f"Conectado a {self.host}:{self.port}/{self.mountpoint}")
+                    self.on_status(
+                        f"Conectado a "
+                        f"{self.host}:{self.port}/{self.mountpoint}"
+                    )
                 self._read_loop()
-            except NtripError as e:
+            except NtripError as exc:
                 if self.on_status:
-                    self.on_status(f"Erro NTRIP: {e}")
-            except Exception as e:
+                    self.on_status(f"Erro NTRIP: {exc}")
+            except Exception as exc:
                 if self.on_status:
-                    self.on_status(f"Erro inesperado: {e}")
+                    self.on_status(f"Erro inesperado: {exc}")
+            finally:
+                self._close_socket()
+
             if self._stop_event.is_set():
                 break
+
             if self._reconnect_count < self.max_reconnect:
                 self._reconnect_count += 1
+                self._stats["reconnects"] += 1
                 if self.on_status:
-                    self.on_status(f"Reconectando em {self.reconnect_delay}s... (tentativa {self._reconnect_count}/{self.max_reconnect})")
-                time.sleep(self.reconnect_delay)
+                    self.on_status(
+                        f"Reconectando em {self.reconnect_delay}s... "
+                        f"(tentativa {self._reconnect_count}/"
+                        f"{self.max_reconnect})"
+                    )
+                if self._stop_event.wait(self.reconnect_delay):
+                    break
             else:
                 if self.on_status:
-                    self.on_status("Maximo de reconexoes atingido. Parando.")
+                    self.on_status(
+                        "Máximo de reconexões atingido. Parando."
+                    )
                 break
 
     def stop(self):
         self._stop_event.set()
+        self._close_socket()
+
         if self._thread and self._thread.is_alive():
             self._thread.join(timeout=5.0)
-        if self._sock:
-            try:
-                self._sock.close()
-            except Exception:
-                pass
-        self._sock = None
+
+        self._thread = None
 
     def get_stats(self) -> dict:
         return dict(self._stats)
@@ -311,14 +391,12 @@ class RtcmProcessor:
         1007: "Antenna Descriptor",
         1008: "Antenna Descriptor & Serial Number",
         1009: "L1-only GLONASS",
-        1007: "Extended L1-only GLONASS",
-        1009: "L1&L2 GLONASS",
-        1010: "Extended L1&L2 GLONASS",
-        1011: "L1-only SBAS",
-        1012: "Extended L1-only SBAS",
+        1010: "Extended L1-only GLONASS",
+        1011: "L1&L2 GLONASS",
+        1012: "Extended L1&L2 GLONASS",
         1013: "System Parameters",
         1033: "Receiver and Antenna Descriptor",
-        4076_0: "Reference Station Parameters (Trimble)",
+        4076: "Proprietary/SSR message family",
     }
 
     @staticmethod
