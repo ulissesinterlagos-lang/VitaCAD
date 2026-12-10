@@ -1,0 +1,8 @@
+=== VERIFICAÇÃO (--check) ===
+ÂNCORA OK: D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\ui\calculator.py - Corrige possivel aviso QFont::setPointSize <= 0 no paintEvent das teclas
+=== APLICAÇÃO ===
+Backup: D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\ui\calculator.py -> D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\ui\calculator.py.bak.qfont
+Aplicado: D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\ui\calculator.py
+=== COMPILAÇÃO (validação de sintaxe) ===
+OK sintaxe: D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\ui\calculator.py
+SUCESSO: Correção QFont aplicada.

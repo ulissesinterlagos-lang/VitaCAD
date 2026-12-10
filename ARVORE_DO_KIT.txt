@@ -1,0 +1,15 @@
+VitaCAD_OpenCode_Kit/
+├── LEIA_PRIMEIRO.md
+├── VALIDACAO_DO_KIT.md
+├── instalar_kit_opencode.ps1
+├── ARVORE_DO_KIT.txt
+└── overlay/                         (copiado para a raiz do VitaCAD)
+    ├── AGENTS.md
+    ├── opencode.jsonc
+    ├── ABRIR_OPENCODE.bat
+    ├── .opencode/
+    │   ├── agents/                   (arquiteto, revisor, implementador)
+    │   └── commands/                 (comandos /vitacad-*)
+    └── docs/
+        ├── continuidade/            (handoff, prompt mestre, primeira mensagem)
+        └── referencia/VitaCAD_ref/  (12 arquivos recebidos no ZIP)

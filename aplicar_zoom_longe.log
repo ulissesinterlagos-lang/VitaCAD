@@ -1,0 +1,8 @@
+2026-12-04 09:31:39 core/doc_ops.py: editado (def scene_rect_covering)
+2026-12-04 09:31:39 cad_viewport.py: editado (scene_rect_covering)
+2026-12-04 09:31:39 OK (--check): cad_viewport.py, core/doc_ops.py
+2026-12-04 09:31:49 core/doc_ops.py: editado (def scene_rect_covering)
+2026-12-04 09:31:49 cad_viewport.py: editado (scene_rect_covering)
+2026-12-04 09:31:49 editado: core/doc_ops.py
+2026-12-04 09:31:49 editado: cad_viewport.py
+2026-12-04 09:31:49 Concluido. Rode: python -m pytest tests -q

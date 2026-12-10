@@ -1,0 +1,8 @@
+2026-12-04 16:13:26 ui/space_key.py: sera substituido
+2026-12-04 16:13:26 tests/test_space_key.py: sera substituido
+2026-12-04 16:13:26 OK (--check)
+2026-12-04 16:13:32 ui/space_key.py: sera substituido
+2026-12-04 16:13:32 tests/test_space_key.py: sera substituido
+2026-12-04 16:13:32 gravado: ui/space_key.py
+2026-12-04 16:13:32 gravado: tests/test_space_key.py
+2026-12-04 16:13:32 Concluido. Rode: python -m pytest tests -q   e depois: python main.py

@@ -1,0 +1,33 @@
+2026-12-05 11:51:20 core/cogo.py: editado (def resolve_layer()
+2026-12-05 11:51:20 core/cogo.py: editado (layer = resolve_layer(model, layer))
+2026-12-05 11:51:20 core/cogo.py: editado ("size": 10.0,)
+2026-12-05 11:51:20 core/cogo.py: editado (sect, last0 = "", "")
+2026-12-05 11:51:20 core/cogo.py: editado (sect == "ENTITIES")
+2026-12-05 11:51:20 core/cogo.py: editado (lay = resolve_layer(model, p["layer"] or LAYER_DEFAULT))
+2026-12-05 11:51:20 ui/cogo_install.py: editado (from ui import cogo_extra as X)
+2026-12-05 11:51:20 ui/cogo_install.py: editado (X.patch_dxf_read(report))
+2026-12-05 11:51:20 ui/cogo_install.py: editado (X.perf_lines(win))
+2026-12-05 11:51:20 OK (--check): core/cogo.py, ui/cogo_install.py
+2026-12-05 11:52:00 core/cogo.py: editado (def resolve_layer()
+2026-12-05 11:52:00 core/cogo.py: editado (layer = resolve_layer(model, layer))
+2026-12-05 11:52:00 core/cogo.py: editado ("size": 10.0,)
+2026-12-05 11:52:00 core/cogo.py: editado (sect, last0 = "", "")
+2026-12-05 11:52:00 core/cogo.py: editado (sect == "ENTITIES")
+2026-12-05 11:52:00 core/cogo.py: editado (lay = resolve_layer(model, p["layer"] or LAYER_DEFAULT))
+2026-12-05 11:52:00 ui/cogo_install.py: editado (from ui import cogo_extra as X)
+2026-12-05 11:52:00 ui/cogo_install.py: editado (X.patch_dxf_read(report))
+2026-12-05 11:52:00 ui/cogo_install.py: editado (X.perf_lines(win))
+2026-12-05 11:52:00 editado: core/cogo.py
+2026-12-05 11:52:00 editado: ui/cogo_install.py
+2026-12-05 11:52:00 Concluido. Rode: python -m pytest tests -q
+2026-12-05 12:03:39 core/cogo.py: 'def resolve_layer(' ja aplicado
+2026-12-05 12:03:39 core/cogo.py: 'layer = resolve_layer(model, layer)' ja aplicado
+2026-12-05 12:03:39 core/cogo.py: '"size": 10.0,' ja aplicado
+2026-12-05 12:03:39 core/cogo.py: 'sect, last0 = "", ""' ja aplicado
+2026-12-05 12:03:39 core/cogo.py: 'sect == "ENTITIES"' ja aplicado
+2026-12-05 12:03:39 core/cogo.py: 'lay = resolve_layer(model, p["layer"] or LAYER_DEFAULT)' ja aplicado
+2026-12-05 12:03:39 ui/cogo_install.py: 'from ui import cogo_extra as X' ja aplicado
+2026-12-05 12:03:39 ui/cogo_install.py: editado (X.patch_dxf_read(report))
+2026-12-05 12:03:39 ui/cogo_install.py: 'X.perf_lines(win)' ja aplicado
+2026-12-05 12:03:39 editado: ui/cogo_install.py
+2026-12-05 12:03:39 Concluido. Rode: python -m pytest tests -q

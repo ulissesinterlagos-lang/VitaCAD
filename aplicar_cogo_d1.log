@@ -1,0 +1,36 @@
+2026-12-05 10:56:27 AVISO: nao achei model/cadmodeltopo.py (o nome real pode ter sublinhado diferente; o CogoPoints resolve por nome normalizado)
+2026-12-05 10:56:27 main.py: editado (cogo_install.install(win))
+2026-12-05 10:56:27 core/propsinfo.py: editado (("Número", str(num)))
+2026-12-05 10:56:27 OK (--check): core/propsinfo.py, main.py
+2026-12-05 11:07:12 ok: model/cad_model_topo.py
+2026-12-05 11:07:12 ok: model/cad_model_ext.py
+2026-12-05 11:07:12 ok: model/cad_model.py
+2026-12-05 11:07:12 ok: adapters/scene_adapter.py
+2026-12-05 11:07:12 ok: core/dxf.py
+2026-12-05 11:07:12 ok: core/propsinfo.py
+2026-12-05 11:07:12 ok: ui/propsboard.py
+2026-12-05 11:07:12 main.py: editado (cogo_install.install(win))
+2026-12-05 11:07:12 core/propsinfo.py: editado (("Número", str(num)))
+2026-12-05 11:07:12 core/cogo.py: editado (def _real_sp_class()
+2026-12-05 11:07:12 core/cogo.py: 'sp_class(model)' ja aplicado
+2026-12-05 11:07:12 ui/cogo_install.py: editado (def _find_grip()
+2026-12-05 11:07:12 ui/cogo_install.py: editado (grip_cls = _find_grip())
+2026-12-05 11:07:12 OK (--check): core/cogo.py, core/propsinfo.py, main.py, ui/cogo_install.py
+2026-12-05 11:07:19 ok: model/cad_model_topo.py
+2026-12-05 11:07:19 ok: model/cad_model_ext.py
+2026-12-05 11:07:19 ok: model/cad_model.py
+2026-12-05 11:07:19 ok: adapters/scene_adapter.py
+2026-12-05 11:07:19 ok: core/dxf.py
+2026-12-05 11:07:19 ok: core/propsinfo.py
+2026-12-05 11:07:19 ok: ui/propsboard.py
+2026-12-05 11:07:19 main.py: editado (cogo_install.install(win))
+2026-12-05 11:07:19 core/propsinfo.py: editado (("Número", str(num)))
+2026-12-05 11:07:19 core/cogo.py: editado (def _real_sp_class()
+2026-12-05 11:07:19 core/cogo.py: 'sp_class(model)' ja aplicado
+2026-12-05 11:07:19 ui/cogo_install.py: editado (def _find_grip()
+2026-12-05 11:07:19 ui/cogo_install.py: editado (grip_cls = _find_grip())
+2026-12-05 11:07:19 editado: main.py
+2026-12-05 11:07:19 editado: core/propsinfo.py
+2026-12-05 11:07:19 editado: core/cogo.py
+2026-12-05 11:07:19 editado: ui/cogo_install.py
+2026-12-05 11:07:19 Concluido. Rode: python -m pytest tests -q

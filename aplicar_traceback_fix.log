@@ -1,0 +1,52 @@
+[2026-12-07 13:30:32] === iniciar aplicar_traceback_fix.py (check=True) ===
+[2026-12-07 13:30:32] ja aplicado (idempotente): model/trafego.py :: substituir :: return [f"Veículo inválido. Use: {', '.j
+[2026-12-07 13:30:32] ja aplicado (idempotente): model/trafego.py :: inserir_apos ::     # Implementação completa disponível
+[2026-12-07 13:30:32] ja aplicado (idempotente): model/certificacao.py :: substituir :: from model.cad_model_topo import ensure 
+[2026-12-07 13:30:32] ja aplicado (idempotente): model/certificacao.py :: substituir :: from core import geodesy
+[2026-12-07 13:30:32] ja aplicado (idempotente): model/certificacao.py :: substituir :: CERTIFICACAO_HELP = {
+    "CERTIFICACAO"
+[2026-12-07 13:30:32] ja aplicado (idempotente): ui/style_enhanced.py :: substituir ::     image: url(:/icons/check.svg);
+
+[2026-12-07 13:30:32] === check concluido (nenhum arquivo alterado) ===
+[2026-12-07 13:30:46] === iniciar aplicar_traceback_fix.py (check=False) ===
+[2026-12-07 13:30:46] ja aplicado (idempotente): model/trafego.py :: substituir :: return [f"Veículo inválido. Use: {', '.j
+[2026-12-07 13:30:46] ja aplicado (idempotente): model/trafego.py :: inserir_apos ::     # Implementação completa disponível
+[2026-12-07 13:30:46] ja aplicado (idempotente): model/certificacao.py :: substituir :: from model.cad_model_topo import ensure 
+[2026-12-07 13:30:46] ja aplicado (idempotente): model/certificacao.py :: substituir :: from core import geodesy
+[2026-12-07 13:30:46] ja aplicado (idempotente): model/certificacao.py :: substituir :: CERTIFICACAO_HELP = {
+    "CERTIFICACAO"
+[2026-12-07 13:30:46] ja aplicado (idempotente): ui/style_enhanced.py :: substituir ::     image: url(:/icons/check.svg);
+
+[2026-12-07 13:30:46] compilacao OK: E:\Novo CAD pessoal\VitaCAD_OpenCode\model\trafego.py
+[2026-12-07 13:30:46] compilacao OK: E:\Novo CAD pessoal\VitaCAD_OpenCode\model\trafego.py
+[2026-12-07 13:30:46] compilacao OK: E:\Novo CAD pessoal\VitaCAD_OpenCode\model\certificacao.py
+[2026-12-07 13:30:46] compilacao OK: E:\Novo CAD pessoal\VitaCAD_OpenCode\model\certificacao.py
+[2026-12-07 13:30:46] compilacao OK: E:\Novo CAD pessoal\VitaCAD_OpenCode\model\certificacao.py
+[2026-12-07 13:30:46] compilacao OK: E:\Novo CAD pessoal\VitaCAD_OpenCode\ui\style_enhanced.py
+[2026-12-07 13:30:46] === aplicacao concluida (compilacao=OK) ===
+[2026-12-07 13:34:25] === iniciar aplicar_traceback_fix.py (check=True) ===
+[2026-12-07 13:34:25] ja aplicado (idempotente): model/trafego.py :: substituir :: return [f"Veículo inválido. Use: {', '.j
+[2026-12-07 13:34:25] ja aplicado (idempotente): model/trafego.py :: inserir_apos ::     # Implementação completa disponível
+[2026-12-07 13:34:25] ja aplicado (idempotente): model/certificacao.py :: substituir :: from model.cad_model_topo import ensure 
+[2026-12-07 13:34:25] ja aplicado (idempotente): model/certificacao.py :: substituir :: from core import geodesy
+[2026-12-07 13:34:25] ja aplicado (idempotente): model/certificacao.py :: substituir :: CERTIFICACAO_HELP = {
+    "CERTIFICACAO"
+[2026-12-07 13:34:25] ja aplicado (idempotente): ui/style_enhanced.py :: substituir ::     image: url(:/icons/check.svg);
+
+[2026-12-07 13:34:25] === check concluido (nenhum arquivo alterado) ===
+[2026-12-07 13:34:34] === iniciar aplicar_traceback_fix.py (check=False) ===
+[2026-12-07 13:34:34] ja aplicado (idempotente): model/trafego.py :: substituir :: return [f"Veículo inválido. Use: {', '.j
+[2026-12-07 13:34:34] ja aplicado (idempotente): model/trafego.py :: inserir_apos ::     # Implementação completa disponível
+[2026-12-07 13:34:34] ja aplicado (idempotente): model/certificacao.py :: substituir :: from model.cad_model_topo import ensure 
+[2026-12-07 13:34:34] ja aplicado (idempotente): model/certificacao.py :: substituir :: from core import geodesy
+[2026-12-07 13:34:34] ja aplicado (idempotente): model/certificacao.py :: substituir :: CERTIFICACAO_HELP = {
+    "CERTIFICACAO"
+[2026-12-07 13:34:34] ja aplicado (idempotente): ui/style_enhanced.py :: substituir ::     image: url(:/icons/check.svg);
+
+[2026-12-07 13:34:34] compilacao OK: E:\Novo CAD pessoal\VitaCAD_OpenCode\model\trafego.py
+[2026-12-07 13:34:34] compilacao OK: E:\Novo CAD pessoal\VitaCAD_OpenCode\model\trafego.py
+[2026-12-07 13:34:34] compilacao OK: E:\Novo CAD pessoal\VitaCAD_OpenCode\model\certificacao.py
+[2026-12-07 13:34:34] compilacao OK: E:\Novo CAD pessoal\VitaCAD_OpenCode\model\certificacao.py
+[2026-12-07 13:34:34] compilacao OK: E:\Novo CAD pessoal\VitaCAD_OpenCode\model\certificacao.py
+[2026-12-07 13:34:34] compilacao OK: E:\Novo CAD pessoal\VitaCAD_OpenCode\ui\style_enhanced.py
+[2026-12-07 13:34:34] === aplicacao concluida (compilacao=OK) ===

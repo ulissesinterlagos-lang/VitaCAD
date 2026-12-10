@@ -1,0 +1,5 @@
+2026-12-08 07:16:07 main.py: editado (dxf_hatch.install)
+2026-12-08 07:16:07 OK --check: main.py
+2026-12-08 07:16:10 main.py: editado (dxf_hatch.install)
+2026-12-08 07:16:10 gravado main.py
+2026-12-08 07:16:10 Concluido. Rode: python -m pytest tests -q

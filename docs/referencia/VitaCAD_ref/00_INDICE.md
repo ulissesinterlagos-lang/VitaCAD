@@ -1,0 +1,600 @@
+# VITACAD - REFERENCIA DO CODIGO (nomes REAIS)
+
+Gerado em 2026-12-05 22:51 por condensar_vitacad.py v2.1 | raiz: E:\Novo CAD pessoal\VitaCAD
+
+REGRA PARA O ASSISTENTE: use SEMPRE os nomes deste documento e de 03_NOMES.json. Sublinhados, maiusculas e pontuacao sao parte do nome (`_add` != `add`, `cad_model_topo.py` != `cadmodeltopo.py`). Em duvida, consulte 03_NOMES.json antes de escrever codigo ou ancora de patch.
+Leia estes arquivos com read_file (leitura direta); a busca por trechos pode devolver texto sem pontuacao.
+
+## Ambiente
+- python 3.15.2 | Windows-10-10.0.19045-SP0
+- PySide6 6.12.1
+- ezdxf: ausente
+- shapely 2.2.0
+- pyproj 3.8.0
+- numpy 2.5.5
+- laspy: ausente
+- reportlab: ausente
+- docx: ausente
+- llama_cpp 0.3.38
+- serial 3.5
+- pytest 9.2.0
+
+## Arvore (caminho | bytes | linhas | sha1)
+- `.gitignore` | 70 | 0 | 9f310e8df1
+- `ASSISTANT_FUNCIONALIDADES.md` | 4342 | 85 | 775692036e
+- `DIMENSOR2_FUNCIONALIDADES.md` | 1978 | 33 | cb6d535080
+- `EXTENSOES_E_CALCULADORA.md` | 2926 | 57 | 87cb0ecfaa
+- `FASE3_FUNCIONALIDADES.md` | 3563 | 57 | 5696aa3f64
+- `FASE4_FUNCIONALIDADES.md` | 3549 | 58 | 9172d2d9fe
+- `LEGAL_FUNCIONALIDADES.md` | 5472 | 90 | f7448f4906
+- `LEIA-ME_v2.1.md` | 930 | 15 | 0c9f2b2e26
+- `LEIA-ME_v2.md` | 1054 | 16 | 3992c6a921
+- `PATCH_basemap_menu.md` | 1383 | 26 | ce5292b070
+- `PATCH_bloco1.md` | 1304 | 21 | 5788d937bf
+- `PATCH_bloco2.md` | 1206 | 20 | b10a17d207
+- `PATCH_cmd_suggest.md` | 1402 | 23 | d59afd1d45
+- `PATCH_cogo_d2.md` | 2532 | 32 | 932ad684bf
+- `PATCH_dimstyle.md` | 2632 | 35 | 12bbc0b30a
+- `PATCH_dimstyle_ui.md` | 2751 | 38 | 387121db50
+- `PATCH_fantasma.md` | 1363 | 25 | ebc24fcb24
+- `PATCH_gpkg.md` | 2373 | 33 | f9c6afde06
+- `PATCH_gpkg_1e.md` | 2630 | 46 | a8cae376e8
+- `PATCH_gpkg_blocks.md` | 1572 | 23 | ecc737d7e3
+- `PATCH_gpkg_bridge.md` | 3047 | 44 | bf6ba86c37
+- `PATCH_live_basemap.md` | 1640 | 29 | e904a3e10a
+- `PATCH_memorial_coords.md` | 1998 | 33 | dc8f87f0a5
+- `PATCH_osnap.md` | 1634 | 29 | fa705e25bb
+- `PATCH_pedit.md` | 2336 | 36 | 266c42fc8e
+- `PATCH_pointstyle.md` | 2546 | 31 | 099c11ea35
+- `PATCH_pointstyle_fix1.md` | 1554 | 20 | feda0e6083
+- `PATCH_pointstyle_fix2.md` | 1016 | 17 | b63e95ebe2
+- `PATCH_pointstyle_fix3.md` | 1193 | 10 | eaae6fc681
+- `PATCH_prompt_basemaps_pdf.md` | 3192 | 47 | cb49a5060d
+- `PATCH_quadro_props.md` | 1462 | 21 | 68bd7f9608
+- `PATCH_rtk_2g1.md` | 2124 | 36 | fe9fd833d8
+- `PATCH_rtk_2g2.md` | 2611 | 39 | 45d8ecc589
+- `PATCH_rtk_2g2b.md` | 1056 | 20 | c3aeecdec8
+- `PENDENCIAS_VitaCAD.md` | 2274 | 27 | 30fe706dda
+- `README.md` | 1935 | 56 | b1eaa81872
+- `ROTEIRO.md` | 1214 | 14 | d1a8ac4959
+- `TOPO2_FUNCIONALIDADES.md` | 2578 | 46 | 474f1d3236
+- `TOPO_FUNCIONALIDADES.md` | 3146 | 69 | 0d6fdd67c8
+- `aplicar_assistente_fix.py` | 3321 | 67 | 7c1557c71d
+- `aplicar_basemap_menu.py` | 5204 | 138 | cdd5446ea1
+- `aplicar_bloco1.py` | 7139 | 172 | ff73b2ab7a
+- `aplicar_bloco2.py` | 5626 | 159 | d9ab6ab60d
+- `aplicar_cmd_suggest.py` | 4911 | 133 | 8b6eeacfee
+- `aplicar_cogo_add.py` | 4383 | 121 | 2211244e0b
+- `aplicar_cogo_d1.py` | 8010 | 147 | 291058ee57
+- `aplicar_cogo_d12.py` | 7267 | 123 | 62955a097f
+- `aplicar_cogo_d2.py` | 5762 | 147 | 33362919ef
+- `aplicar_cogo_fix2.py` | 5203 | 118 | b9c754174d
+- `aplicar_cogo_fix3.py` | 4194 | 121 | d354148a20
+- `aplicar_cogo_fix4.py` | 4765 | 117 | 0de50b2e2d
+- `aplicar_cogo_fix5.py` | 6060 | 130 | d64986b765
+- `aplicar_cogo_fix6.py` | 5558 | 124 | b5c2b5646b
+- `aplicar_cogo_fix7.py` | 4371 | 121 | d133e14cf6
+- `aplicar_cogo_osnap.py` | 4609 | 122 | 30b4a13c90
+- `aplicar_dimstyle.py` | 6883 | 132 | 234a771853
+- `aplicar_dimstyle_ui.py` | 5359 | 132 | 060a8500b1
+- `aplicar_escala.py` | 7299 | 55 | b8a94ef1fe
+- `aplicar_exibicao.py` | 2234 | 46 | d0d7e9df96
+- `aplicar_fantasma.py` | 5746 | 137 | 8d99e3ae0d
+- `aplicar_gpkg.py` | 4973 | 132 | 7863aac3cf
+- `aplicar_gpkg_1e.py` | 5088 | 129 | e9bf7ce35f
+- `aplicar_gpkg_blocks.py` | 7423 | 123 | b15643e83f
+- `aplicar_gpkg_bridge.py` | 4934 | 132 | ca0e784b6e
+- `aplicar_list.py` | 3947 | 72 | cf6c11be97
+- `aplicar_live_basemap.py` | 5580 | 138 | 72c718a2ca
+- `aplicar_memorial_coords.py` | 10631 | 139 | 7be8487030
+- `aplicar_mundo_utm.py` | 6839 | 133 | 4f7776e85e
+- `aplicar_osnap.py` | 4877 | 133 | 4e52ec9544
+- `aplicar_pedit.py` | 4817 | 132 | 102c1787e6
+- `aplicar_pointstyle.py` | 5481 | 140 | e012ec2ee8
+- `aplicar_pointstyle_fix1.py` | 4789 | 129 | 816109f71c
+- `aplicar_pointstyle_fix2.py` | 4933 | 133 | b6b43504b1
+- `aplicar_polish_1d.py` | 4865 | 118 | c795ce38a6
+- `aplicar_prompt_basemaps_pdf.py` | 7172 | 184 | 1adf25e6fe
+- `aplicar_qt_msgs.py` | 1781 | 37 | 2f225dd727
+- `aplicar_quadro_props.py` | 4855 | 129 | 68e930e9f2
+- `aplicar_rtk_2g1.py` | 4837 | 125 | 4106e6265d
+- `aplicar_rtk_2g2.py` | 4990 | 129 | 7efc3a1d99
+- `aplicar_rtk_2g2b.py` | 5183 | 129 | e5375dc03c
+- `aplicar_rtk_dedup.py` | 5959 | 129 | 2280081540
+- `aplicar_rtk_posimp.py` | 5905 | 129 | 92958c7cbd
+- `aplicar_space_v2.py` | 3347 | 100 | 22f678d110
+- `aplicar_uid.py` | 3817 | 47 | a0ce3a975c
+- `aplicar_width_guard.py` | 1830 | 40 | ec4e6ed065
+- `aplicar_zoom_longe.py` | 5452 | 133 | 3a9803d61c
+- `cad_viewport.py` | 34484 | 869 | 52bb3f1d6f
+- `condensar_vitacad.py` | 45193 | 762 | 0bc85abf65
+- `diag_qtfont.py` | 1095 | 29 | e56dc318a5
+- `main.py` | 7535 | 152 | 7e7839d7cf
+- `main.py.bak2` | 799 | 0 | 3d9fd7e2a7
+- `main.py.bak3` | 1089 | 0 | 92fc6b8d5e
+- `mapear_vitacad.py` | 7735 | 182 | 384748e166
+- `prompt_opencode_vitacad.md` | 6846 | 161 | b1ba73dd46
+- `requirements-assistant.txt` | 155 | 3 | ea83849f2a
+- `requirements-optional.txt` | 191 | 6 | d7c566f15b
+- `requirements.txt` | 13 | 1 | 60dbd3e829
+- `GNSS/demo5_m8t_5hz.conf` | 5027 | 0 | a1e54849e5
+- `GNSS/f9p_ppk.conf` | 5273 | 0 | ac75510f62
+- `GNSS/f9p_ppp_kin.conf` | 5318 | 0 | 45da98de53
+- `GNSS/glonass_biases.txt` | 502 | 20 | 477b1affec
+- `GNSS/igs20_2353.atx` | 44998887 | 0 | 87ba90bcf5
+- `GNSS/m8t_ppk.conf` | 5241 | 0 | a90c4339ed
+- `_backup_entrega_123/manifest.json` | 192 | 1 | b7ca7069a7 [BACKUP/COPIA: fora de simbolos, codigo e evidencia]
+- `_backup_entrega_123/ui/icons.py` | 6109 | 144 | ae6e37b4be [BACKUP/COPIA: fora de simbolos, codigo e evidencia]
+- `_backup_entrega_123/ui/main_window.py` | 17489 | 348 | 3ba795a7e9 [BACKUP/COPIA: fora de simbolos, codigo e evidencia]
+- `adapters/__init__.py` | 1 | 1 | adc83b19e7
+- `adapters/scene_adapter.py` | 6525 | 166 | a5c0092674
+- `assistant/__init__.py` | 1 | 1 | adc83b19e7
+- `assistant/backend.py` | 11863 | 304 | 0cac2367de
+- `assistant/boot.py` | 666 | 20 | 00b75d9732
+- `assistant/confirm.py` | 4632 | 113 | 27c93cfac4
+- `assistant/context.py` | 4083 | 94 | f216904d95
+- `assistant/contract.py` | 10052 | 281 | e531f33ef1
+- `assistant/llm_safety.py` | 8356 | 234 | 90b64166a0
+- `assistant/prompt_examples.py` | 4211 | 107 | d242a6ac6f
+- `assistant/prompts.py` | 6595 | 142 | 1e7da9661b
+- `assistant/runtime.py` | 9507 | 215 | c6ac35149f
+- `assistant/sandbox.py` | 3024 | 78 | a35934469b
+- `assistant/tools.py` | 34783 | 785 | bd588d4b19
+- `assistant/tools_draw.py` | 8655 | 200 | 7dd0e2bff4
+- `assistant/tools_list.py` | 2794 | 71 | d8f5999f85
+- `assistant/tools_table.py` | 7375 | 160 | e8d21e4ffb
+- `core/__init__.py` | 1 | 1 | adc83b19e7
+- `core/area_fillet_cmd.py` | 15869 | 468 | bf7c306308
+- `core/area_fillet_ops.py` | 3684 | 102 | 2f960f408e
+- `core/basemap_ops.py` | 7888 | 182 | 7baab3e2b6
+- `core/basemaps.py` | 19604 | 426 | fc36867458
+- `core/calc_engine.py` | 12421 | 345 | 6a519c687c
+- `core/cmd_catalog_extra.py` | 1899 | 35 | dd1a1cf6c2
+- `core/cmd_suggest.py` | 6864 | 169 | 7333bc50ab
+- `core/cogo.py` | 17005 | 485 | ba082e7c68
+- `core/cogo_cmd.py` | 17158 | 467 | 5070331f9b
+- `core/cogo_table.py` | 14209 | 375 | 0c7e35fd38
+- `core/command_manager.py` | 27197 | 688 | 3c8169aa03
+- `core/commands_ext.py` | 9656 | 257 | ab590a7be0
+- `core/coordinates.py` | 1686 | 46 | c3faad8e2f
+- `core/dimensor2_commands.py` | 1451 | 40 | b48d008705
+- `core/dimstyle_cmd.py` | 9162 | 230 | d44337e091
+- `core/dimstyle_mgr.py` | 6885 | 203 | cb5f5d92e5
+- `core/dimstyle_store.py` | 5277 | 135 | 5bfcbe3881
+- `core/display_ops.py` | 3946 | 114 | 6d61c44afa
+- `core/doc_ops.py` | 3202 | 83 | 737218e800
+- `core/dxf.py` | 7585 | 249 | 3ed8681406
+- `core/dxf2000.py` | 14482 | 376 | 0a6a117031
+- `core/dxf_native.py` | 16491 | 454 | 7cadd616b8
+- `core/dxf_read.py` | 19723 | 545 | c3338659af
+- `core/ext_commands.py` | 2125 | 72 | 7a8d435544
+- `core/extensions.py` | 24671 | 738 | 590d315a50
+- `core/fase3_commands.py` | 1828 | 47 | e19cf56e69
+- `core/fase4_commands.py` | 6851 | 193 | 7925dd0df4
+- `core/fieldbook.py` | 10641 | 272 | d7036580a6
+- `core/gpkg.py` | 29572 | 697 | fc1011eb48
+- `core/gpkg_blocks.py` | 7784 | 191 | b23c9cf448
+- `core/gpkg_bridge.py` | 29118 | 658 | a6e029b939
+- `core/gpkg_bridge_cmd.py` | 5985 | 143 | dd3d6ed52a
+- `core/gpkg_cmd.py` | 6209 | 154 | a62de9a5a3
+- `core/gpkg_crs.py` | 4058 | 75 | e28312859b
+- `core/gpkg_generic.py` | 21333 | 494 | fcc1034c00
+- `core/gpkg_generic_cmd.py` | 6198 | 160 | 366cef18e2
+- `core/grips.py` | 5399 | 134 | e4f06c022b
+- `core/importers.py` | 3754 | 109 | 88d3b28b82
+- `core/layout_ops.py` | 10366 | 309 | aec84c242b
+- `core/legal_commands.py` | 3737 | 91 | c44c7976bb
+- `core/legal_io.py` | 11081 | 251 | f330dda7ac
+- `core/legal_reports.py` | 8954 | 189 | 2f1bad1b8b
+- `core/list_ops.py` | 9755 | 224 | da8f5d9bc0
+- `core/live_basemap.py` | 9847 | 257 | dac01986da
+- `core/osnap.py` | 1114 | 34 | 4d7ea5fa0e
+- `core/osnap_ext.py` | 8437 | 219 | 8a64f8f7e9
+- `core/osnap_ops.py` | 3942 | 104 | bf917a75e3
+- `core/pedit_cmd.py` | 26914 | 699 | 8c60a2c4e3
+- `core/pedit_ops.py` | 5225 | 173 | d2bfa748d1
+- `core/plot_setup.py` | 3221 | 100 | 5a4c29b6d0
+- `core/plotting.py` | 1879 | 46 | 06bd8e32fd
+- `core/point_style.py` | 14038 | 380 | 6d4d3a6550
+- `core/pos_import.py` | 9021 | 221 | 2eb0488540
+- `core/preview_shapes.py` | 4029 | 105 | afe2cf4537
+- `core/propsinfo.py` | 14648 | 364 | 9530f79ba3
+- `core/provenance.py` | 2072 | 75 | e03c88f8b8
+- `core/qsave_ops.py` | 2055 | 68 | 2c1ba1ec4d
+- `core/raster.py` | 1501 | 44 | 5be662389f
+- `core/reports.py` | 5964 | 143 | 5ba6ff876d
+- `core/rtk_async.py` | 12808 | 318 | d02787cf3b
+- `core/rtk_dedup.py` | 12738 | 336 | da6a66692e
+- `core/rtk_proc.py` | 23221 | 494 | e70bf81ec4
+- `core/rtk_proc_cmd.py` | 4633 | 108 | 5272e5ae20
+- `core/rtk_tools.py` | 12272 | 290 | 3c3e6f55f2
+- `core/rtk_tools_cmd.py` | 5260 | 122 | 2a54e747d4
+- `core/seed.py` | 4058 | 103 | 11d9d0e145
+- `core/serial_link.py` | 4078 | 129 | 4510d137aa
+- `core/shp.py` | 7071 | 202 | fcf169e922
+- `core/sigef_client.py` | 7065 | 191 | d8cd23ca60
+- `core/space_rules.py` | 2294 | 51 | e3f265e632
+- `core/survey_commands.py` | 8752 | 231 | 2cfd5766db
+- `core/tiles.py` | 4373 | 127 | e6619b37ee
+- `core/topo2_commands.py` | 9685 | 256 | 1e45bd4011
+- `core/uid_ops.py` | 13187 | 358 | dd7169a17d
+- `core/undo_named.py` | 3078 | 98 | 47431cd09c
+- `extensions/startup.py` | 594 | 13 | 631afec755
+- `extensions/exemplos/linha_medida.py` | 754 | 20 | 2627674f41
+- `extensions/exemplos/retangulo_centro.py` | 921 | 22 | b369891c90
+- `extensions/exemplos/soma_comprimentos.py` | 1176 | 32 | 118abd0ffc
+- `model/__init__.py` | 1 | 1 | adc83b19e7
+- `model/area_ops.py` | 4230 | 137 | d02e66204a
+- `model/cad_model.py` | 15742 | 447 | 5a17555f23
+- `model/cad_model_dim2.py` | 4926 | 121 | 55271649db
+- `model/cad_model_ext.py` | 14691 | 418 | 91e683e3ac
+- `model/cad_model_fase3.py` | 5504 | 134 | d2e3933ad1
+- `model/cad_model_fase4.py` | 11358 | 282 | e7679a98d9
+- `model/cad_model_legal.py` | 5137 | 131 | 26335bc994
+- `model/cad_model_topo.py` | 8589 | 213 | e83cfd65b7
+- `model/cad_model_topo2.py` | 4988 | 128 | 43bac6100b
+- `model/cad_tools.py` | 9545 | 279 | 6a476f2fda
+- `model/clothoid.py` | 5000 | 152 | 19155cb990
+- `model/contour_smooth.py` | 3214 | 93 | 8f5debf57e
+- `model/coordparse.py` | 14948 | 322 | 04629ac210
+- `model/coordsys.py` | 4110 | 108 | 986a604a40
+- `model/dim_advanced.py` | 3452 | 91 | 0cd57e940b
+- `model/dim_render.py` | 5902 | 147 | f05c9e404b
+- `model/dimension.py` | 3319 | 95 | 2bc5222c12
+- `model/dimstyle.py` | 3744 | 100 | 4e10690019
+- `model/dimstyle_ext.py` | 14934 | 379 | dbbeb61e5b
+- `model/geodesy.py` | 6644 | 167 | 18678516bc
+- `model/geom.py` | 4345 | 156 | e22b265858
+- `model/hatch.py` | 1810 | 58 | 7b61b20b4e
+- `model/hatch_patterns.py` | 6040 | 168 | 95e23a1524
+- `model/intersection.py` | 4455 | 111 | 4256bd7ec8
+- `model/legal.py` | 10022 | 281 | 540599f1c9
+- `model/linetypes.py` | 733 | 19 | 18e1ae9068
+- `model/memoparse.py` | 9606 | 224 | a3102ef10b
+- `model/paperspace.py` | 4402 | 134 | 45217f13c1
+- `model/pointcloud.py` | 4400 | 135 | be3d44990d
+- `model/quantities.py` | 3775 | 94 | 31ee9133a0
+- `model/rectify.py` | 5367 | 141 | d10394c811
+- `model/registry.py` | 3844 | 120 | 69a64f9e1d
+- `model/roadway.py` | 2910 | 94 | 67f691821b
+- `model/roadwork.py` | 4511 | 122 | b029a95561
+- `model/sheet.py` | 4456 | 112 | 23e5a9e51c
+- `model/sig_advanced.py` | 6608 | 169 | 1098615693
+- `model/superelev.py` | 3804 | 106 | cf4f6ff805
+- `model/survey.py` | 7423 | 217 | 6e8c07f749
+- `model/survey_legal.py` | 5587 | 142 | fee97d64e7
+- `model/terrain.py` | 8052 | 249 | 4bfe74762e
+- `model/terrain2.py` | 13202 | 386 | f82d25d355
+- `model/text_table.py` | 2788 | 84 | e86e98c583
+- `model/topology.py` | 8499 | 275 | 5ef2eb4856
+- `space_v2/tests/test_space_key.py` | 8517 | 213 | 61e6dab659 [BACKUP/COPIA: fora de simbolos, codigo e evidencia]
+- `space_v2/ui/space_key.py` | 6512 | 156 | 83d025640a [BACKUP/COPIA: fora de simbolos, codigo e evidencia]
+- `tests/test_area_fillet.py` | 15818 | 420 | f1f061d05e
+- `tests/test_assistant.py` | 7114 | 205 | a85b029b9d
+- `tests/test_assistant_busy.py` | 2161 | 80 | d74c5d0257
+- `tests/test_assistant_fix.py` | 5437 | 141 | d77e462cec
+- `tests/test_basemap_menu.py` | 8328 | 265 | 9c7c3d0b0e
+- `tests/test_basemap_ops.py` | 6204 | 140 | b435ecdc8a
+- `tests/test_basemap_ui_static.py` | 3377 | 99 | 4146980fb6
+- `tests/test_basemaps.py` | 6926 | 180 | f4e052017d
+- `tests/test_bloco1_alias.py` | 4222 | 99 | 2d30fe2e0d
+- `tests/test_calc.py` | 3804 | 119 | 4ea424c040
+- `tests/test_cmd_suggest.py` | 4327 | 99 | bf9411a738
+- `tests/test_cmd_suggest_ui.py` | 7770 | 243 | 2fbc2c9d9e
+- `tests/test_cogo.py` | 16630 | 417 | 00f5a11fd0
+- `tests/test_cogo_add.py` | 1341 | 42 | 17020c52b9
+- `tests/test_cogo_apply_name.py` | 1111 | 30 | 33a6b68880
+- `tests/test_cogo_d2.py` | 19971 | 453 | abfa346c0f
+- `tests/test_cogo_extra.py` | 8912 | 225 | ec370626db
+- `tests/test_cogo_names.py` | 1892 | 55 | ce2031b4b0
+- `tests/test_cogo_osnap.py` | 538 | 13 | 89b7d38760
+- `tests/test_cogo_props.py` | 996 | 19 | 70b10e8a2c
+- `tests/test_cogo_tools.py` | 8978 | 244 | b4f4abc0c0
+- `tests/test_cogo_view.py` | 6638 | 176 | 193562557f
+- `tests/test_cogo_view_missing.py` | 358 | 10 | 4fc8fcd494
+- `tests/test_condensar_vitacad.py` | 19676 | 403 | 4805e85dd4
+- `tests/test_confirm.py` | 2012 | 68 | ed96551fd1
+- `tests/test_coordparse.py` | 4924 | 120 | 43a123498f
+- `tests/test_dim_render.py` | 5763 | 137 | 6dc8357b37
+- `tests/test_dimensor2.py` | 3975 | 117 | 3de1cd7751
+- `tests/test_dimstyle_cmd.py` | 5586 | 154 | 43ab8a26e2
+- `tests/test_dimstyle_ext.py` | 9049 | 215 | 0c1489ca81
+- `tests/test_dimstyle_mgr.py` | 5982 | 151 | 0241bc5621
+- `tests/test_dimstyle_model.py` | 1071 | 24 | 9f44c80187
+- `tests/test_dimstyle_store.py` | 4549 | 119 | d50aa82ec0
+- `tests/test_dimstyle_ui.py` | 13027 | 317 | 0be8a75f1b
+- `tests/test_display.py` | 2360 | 57 | c16aa52504
+- `tests/test_entity_table.py` | 5122 | 131 | f4d306a269
+- `tests/test_entrega123.py` | 5918 | 153 | 23a60f0d58
+- `tests/test_examples_ext.py` | 1221 | 39 | ffa8b31421
+- `tests/test_extensions.py` | 8547 | 264 | ccc1815c6f
+- `tests/test_fase3.py` | 7733 | 194 | bf48202c18
+- `tests/test_fase4.py` | 6438 | 165 | 89759870b9
+- `tests/test_gpkg.py` | 15693 | 284 | d733c139bc
+- `tests/test_gpkg_blocks.py` | 7495 | 158 | ef363f78c6
+- `tests/test_gpkg_bridge.py` | 16574 | 328 | 129735b7a0
+- `tests/test_gpkg_bridge_cmd.py` | 5153 | 142 | e4fe2d257e
+- `tests/test_gpkg_cmd.py` | 3967 | 111 | c6b5f25647
+- `tests/test_gpkg_crs.py` | 2153 | 45 | 8187ebad3d
+- `tests/test_gpkg_generic.py` | 14079 | 280 | 27f64a9fcc
+- `tests/test_legal.py` | 9760 | 232 | 7178fc8164
+- `tests/test_list.py` | 4794 | 125 | 5edde32989
+- `tests/test_live_basemap.py` | 6900 | 181 | 2057cec994
+- `tests/test_live_basemap_ui.py` | 7989 | 268 | 65afca96bf
+- `tests/test_live_hook.py` | 947 | 21 | 071dd5339d
+- `tests/test_memoparse_br.py` | 5393 | 105 | ec3e0930d1
+- `tests/test_mundo_utm.py` | 2486 | 67 | d001492aa5
+- `tests/test_osnap_ext.py` | 6766 | 154 | d45a08fa6d
+- `tests/test_osnap_ops.py` | 2026 | 50 | 80a713e6a9
+- `tests/test_osnap_ui.py` | 8624 | 251 | 7340c2ca17
+- `tests/test_paperspace.py` | 3151 | 89 | 923e0561e8
+- `tests/test_patch_prompt_basemaps_pdf.py` | 2059 | 60 | d5a3035b65
+- `tests/test_pedit_cmd.py` | 15449 | 455 | d09688e815
+- `tests/test_pedit_ops.py` | 3746 | 78 | 9feb146d03
+- `tests/test_point_style.py` | 22290 | 476 | 1e96ca55f8
+- `tests/test_point_style_layers.py` | 7418 | 214 | 73b60875c1
+- `tests/test_pos_import.py` | 11128 | 217 | d4a49c0bee
+- `tests/test_pos_props.py` | 1684 | 34 | 4bd6a92f9b
+- `tests/test_preview_hook.py` | 780 | 19 | 5a65568de8
+- `tests/test_preview_shapes.py` | 2941 | 73 | 6ec97b4086
+- `tests/test_preview_ui.py` | 6614 | 223 | 7ee38f3159
+- `tests/test_prompt_examples.py` | 2082 | 61 | 066b16c84c
+- `tests/test_propsboard_static.py` | 1792 | 43 | 828cc63d1d
+- `tests/test_propsinfo.py` | 8402 | 128 | c0934757d3
+- `tests/test_qsave.py` | 6158 | 200 | c13b0ac44a
+- `tests/test_qt_messages.py` | 486 | 8 | 2e79419a46
+- `tests/test_rtk_async.py` | 9199 | 246 | 2cb687b2a5
+- `tests/test_rtk_dedup.py` | 11339 | 222 | c8243392ea
+- `tests/test_rtk_proc.py` | 16054 | 292 | c046264c8b
+- `tests/test_rtk_tools.py` | 10618 | 253 | 15601e0c1b
+- `tests/test_space_key.py` | 8517 | 213 | 61e6dab659
+- `tests/test_space_rules.py` | 1816 | 30 | 57f846e824
+- `tests/test_topo.py` | 7858 | 206 | 1a13f87ddb
+- `tests/test_topo2.py` | 4545 | 132 | 6be78ec0de
+- `tests/test_ui_groups.py` | 3282 | 88 | fe104aeb9d
+- `tests/test_uid.py` | 4902 | 131 | 2fc97c7e27
+- `tests/test_vitacad.py` | 7036 | 198 | 9b679cac8e
+- `tests/test_zoom_longe.py` | 1261 | 41 | adc6e2b9e5
+- `ui/__init__.py` | 1 | 1 | adc83b19e7
+- `ui/assistant_panels.py` | 18246 | 457 | 91cceab81c
+- `ui/basemap_menu.py` | 15641 | 420 | a9fc0b86a7
+- `ui/basemap_ui.py` | 10313 | 223 | d023d71a14
+- `ui/calculator.py` | 13426 | 328 | 14c94c55d6
+- `ui/cmd_suggest_ui.py` | 9083 | 232 | d6eda64d53
+- `ui/cogo_extra.py` | 8474 | 206 | 4f02fc3676
+- `ui/cogo_install.py` | 12030 | 307 | 42ec247b9a
+- `ui/cogo_table_ui.py` | 11804 | 322 | 76d077d0d1
+- `ui/cogo_tools.py` | 10865 | 265 | 0f60d0e5df
+- `ui/cogo_view.py` | 6803 | 164 | bbd843a4b4
+- `ui/command_line.py` | 3014 | 95 | 2de670587a
+- `ui/dimensor2_panels.py` | 21193 | 531 | 10541de4f5
+- `ui/dimstyle_ui.py` | 23963 | 572 | 2c004769f7
+- `ui/display_settings.py` | 13467 | 358 | b4d6510531
+- `ui/fase3_panels.py` | 31969 | 759 | f6fabb913e
+- `ui/fase4_panels.py` | 27932 | 688 | 9bd865adb9
+- `ui/file_ops.py` | 16851 | 491 | 44178182f4
+- `ui/icons.py` | 6542 | 152 | 5f27519642
+- `ui/layout_manager.py` | 10380 | 272 | e327c8683c
+- `ui/legal_panels.py` | 44825 | 1036 | c3e5a0cdd8
+- `ui/list_ui.py` | 7873 | 209 | 1dd13b2a86
+- `ui/live_basemap_ui.py` | 12053 | 306 | c98fb263d8
+- `ui/main_window.py` | 18494 | 368 | ff6beba38d
+- `ui/main_window_assistant.py` | 2767 | 61 | ad79ac5fa0
+- `ui/main_window_dim2.py` | 2508 | 56 | 0fe511a731
+- `ui/main_window_ext.py` | 11166 | 263 | 601c4040f6
+- `ui/main_window_fase3.py` | 3517 | 82 | 0020093095
+- `ui/main_window_fase4.py` | 3625 | 87 | 32bbe60cb0
+- `ui/main_window_legal.py` | 3808 | 85 | 2dc0e15786
+- `ui/main_window_topo.py` | 3348 | 72 | 571d815299
+- `ui/main_window_topo2.py` | 4989 | 108 | 7856f1387c
+- `ui/osnap_ui.py` | 11173 | 276 | 0678219817
+- `ui/panels.py` | 31614 | 771 | 7a4a2403a6
+- `ui/paper_space.py` | 29922 | 782 | 46148eb0ae
+- `ui/point_style_layers.py` | 7148 | 190 | dfaa2e8971
+- `ui/point_style_ui.py` | 29636 | 713 | 2515a47ae8
+- `ui/posimport.py` | 6420 | 135 | 1a7e4db90d
+- `ui/preview_ui.py` | 6465 | 179 | b843495402
+- `ui/print_dialog.py` | 20722 | 452 | 041ba53b1e
+- `ui/print_render.py` | 2042 | 53 | 4a64346427
+- `ui/propsboard.py` | 8614 | 220 | 2e8490ba32
+- `ui/qsave.py` | 2288 | 80 | ca6479b35f
+- `ui/qt_messages.py` | 1173 | 38 | 8ef3a833c6
+- `ui/space_key.py` | 6512 | 156 | 83d025640a
+- `ui/status_bar.py` | 1899 | 49 | 9c4543fa80
+- `ui/style.py` | 6664 | 98 | f10819f854
+- `ui/topo2_panels.py` | 21734 | 446 | eeb0191fe8
+- `ui/topo_panels.py` | 42586 | 1027 | a55b00800b
+- `ui/ui_groups.py` | 3847 | 87 | 1b32df770b
+- `ui/uid_ui.py` | 13445 | 345 | dbbfd7ba09
+- `ui/width_guard.py` | 4185 | 116 | cb28e86a3e
+
+## Nomes de arquivo repetidos em pastas diferentes
+- `icons.py`: _backup_entrega_123/ui/icons.py, ui/icons.py
+- `main_window.py`: _backup_entrega_123/ui/main_window.py, ui/main_window.py
+- `space_key.py`: space_v2/ui/space_key.py, ui/space_key.py
+- `test_space_key.py`: space_v2/tests/test_space_key.py, tests/test_space_key.py
+
+## Grafo de imports locais (modulo -> modulos do projeto)
+- `main` -> `ui.main_window_ext`
+- `adapters.scene_adapter` -> `cad_viewport`, `model.dimension`, `model.geom`, `model.hatch`, `model.linetypes`
+- `assistant.backend` -> `assistant.prompts`
+- `assistant.runtime` -> `assistant.backend`, `assistant.context`, `assistant.contract`, `assistant.prompts`, `assistant.tools`
+- `assistant.tools` -> `assistant.contract`, `assistant.sandbox`
+- `assistant.tools_draw` -> `assistant.contract`, `assistant.tools`
+- `assistant.tools_list` -> `assistant.contract`, `assistant.tools`, `core.list_ops`
+- `assistant.tools_table` -> `assistant.contract`, `assistant.tools`
+- `core.area_fillet_cmd` -> `core.area_fillet_ops`
+- `core.basemap_ops` -> `core.basemaps`
+- `core.basemaps` -> `core.tiles`, `model.geodesy`
+- `core.cogo_cmd` -> `core.cogo`, `core.cogo_table`
+- `core.cogo_table` -> `core.cogo`
+- `core.command_manager` -> `cad_viewport`, `core.coordinates`, `core.dxf`, `model.cad_model`, `model.dimension`, `model.geom`
+- `core.commands_ext` -> `cad_viewport`, `core.command_manager`, `model.cad_model_ext`
+- `core.dimstyle_cmd` -> `core.dimstyle_store`, `model.dimstyle_ext`
+- `core.dimstyle_mgr` -> `model.dimstyle`, `model.dimstyle_ext`
+- `core.dimstyle_store` -> `model.dimstyle_ext`
+- `core.dxf` -> `model.dimension`, `model.geom`, `model.hatch`
+- `core.dxf2000` -> `model.dimension`, `model.geom`, `model.hatch`
+- `core.dxf_native` -> `model.dimension`, `model.geom`, `model.hatch`
+- `core.ext_commands` -> `core.fase4_commands`
+- `core.fase4_commands` -> `core.undo_named`
+- `core.gpkg` -> `core.gpkg_crs`
+- `core.gpkg_bridge` -> `core.gpkg`
+- `core.gpkg_bridge_cmd` -> `core.gpkg`, `core.gpkg_bridge`, `core.gpkg_cmd`
+- `core.gpkg_cmd` -> `core.gpkg`, `core.gpkg_crs`
+- `core.gpkg_generic_cmd` -> `core.gpkg`, `core.gpkg_generic`
+- `core.layout_ops` -> `model.paperspace`
+- `core.legal_commands` -> `model.legal`
+- `core.legal_io` -> `model.geodesy`, `model.legal`
+- `core.legal_reports` -> `model.legal`
+- `core.list_ops` -> `model.geom`
+- `core.live_basemap` -> `core.basemaps`, `core.tiles`, `model.geodesy`
+- `core.osnap` -> `cad_viewport`
+- `core.pedit_cmd` -> `core.pedit_ops`
+- `core.point_style` -> `core.cogo`
+- `core.preview_shapes` -> `model.geom`
+- `core.reports` -> `model.survey`
+- `core.rtk_async` -> `core.rtk_tools`
+- `core.rtk_proc` -> `core.rtk_tools`
+- `core.rtk_proc_cmd` -> `core.rtk_proc`, `core.rtk_tools`
+- `core.rtk_tools_cmd` -> `core.rtk_tools`
+- `core.seed` -> `model.cad_model_ext`
+- `core.survey_commands` -> `core.commands_ext`, `model.area_ops`, `model.survey`
+- `core.topo2_commands` -> `model.cad_tools`
+- `core.uid_ops` -> `core.provenance`
+- `model.cad_model` -> `model.dimension`, `model.geom`, `model.hatch`
+- `model.cad_model_ext` -> `model.cad_model`, `model.linetypes`
+- `model.cad_model_fase3` -> `model.dimstyle_ext`
+- `model.cad_model_fase4` -> `model.dim_advanced`, `model.hatch_patterns`, `model.paperspace`, `model.text_table`
+- `model.cad_model_legal` -> `model.registry`
+- `model.cad_model_topo` -> `model.cad_model_ext`
+- `model.dim_render` -> `model.dimension`
+- `model.dimstyle_ext` -> `model.dimstyle`
+- `model.memoparse` -> `model.legal`
+- `model.quantities` -> `model.area_ops`, `model.survey`
+- `model.rectify` -> `model.cad_tools`
+- `model.registry` -> `model.topology`
+- `model.roadwork` -> `model.terrain`
+- `model.survey_legal` -> `model.legal`
+- `model.terrain2` -> `model.terrain`
+- `tests.test_area_fillet` -> `core.area_fillet_cmd`, `core.area_fillet_ops`, `model.cad_model_ext`
+- `tests.test_assistant` -> `assistant.backend`, `assistant.context`, `assistant.contract`, `assistant.prompts`, `assistant.sandbox`, `assistant.tools`
+- `tests.test_assistant_busy` -> `assistant.backend`, `assistant.llm_safety`, `assistant.prompts`, `assistant.runtime`, `assistant.tools`, `model.cad_model_ext`
+- `tests.test_assistant_fix` -> `assistant.backend`, `assistant.boot`, `assistant.contract`, `assistant.llm_safety`, `assistant.prompts`, `assistant.runtime`, `assistant.tools`, `assistant.tools_draw`, `model.cad_model_ext`
+- `tests.test_basemap_ops` -> `core.basemap_ops`, `core.basemaps`
+- `tests.test_basemaps` -> `core.basemaps`, `core.tiles`, `model.geodesy`
+- `tests.test_calc` -> `core.calc_engine`
+- `tests.test_cmd_suggest` -> `core.cmd_suggest`
+- `tests.test_cmd_suggest_ui` -> `core.cmd_suggest`
+- `tests.test_cogo` -> `core.cogo`, `ui.cogo_install`
+- `tests.test_cogo_add` -> `core.cogo`
+- `tests.test_cogo_apply_name` -> `ui.cogo_extra`
+- `tests.test_cogo_d2` -> `core.cogo`, `core.cogo_cmd`, `core.cogo_table`, `model.cad_model_topo`, `ui.cogo_install`, `ui.cogo_table_ui`
+- `tests.test_cogo_extra` -> `core.cogo`, `ui.cogo_extra`
+- `tests.test_cogo_names` -> `core.cogo`, `ui.cogo_install`
+- `tests.test_cogo_osnap` -> `ui.cogo_install`
+- `tests.test_cogo_tools` -> `ui.cogo_tools`
+- `tests.test_cogo_view` -> `ui.cogo_view`
+- `tests.test_cogo_view_missing` -> `ui.cogo_view`
+- `tests.test_confirm` -> `assistant.boot`, `assistant.confirm`, `assistant.runtime`, `model.cad_model_ext`
+- `tests.test_coordparse` -> `model.coordparse`
+- `tests.test_dim_render` -> `model.cad_model_ext`, `model.dim_render`, `model.dimstyle_ext`
+- `tests.test_dimensor2` -> `core.shp`, `model.cad_model_dim2`, `model.rectify`, `model.sig_advanced`
+- `tests.test_dimstyle_cmd` -> `core.dimstyle_cmd`, `core.dimstyle_store`, `model.cad_model_ext`, `model.dimstyle_ext`
+- `tests.test_dimstyle_ext` -> `model.cad_model_ext`, `model.dimstyle`, `model.dimstyle_ext`
+- `tests.test_dimstyle_mgr` -> `core.dimstyle_mgr`, `model.cad_model_fase3`, `model.dimstyle_ext`
+- `tests.test_dimstyle_model` -> `model.cad_model_fase3`, `model.dimstyle_ext`
+- `tests.test_dimstyle_store` -> `core.dimstyle_store`, `model.dimstyle_ext`
+- `tests.test_dimstyle_ui` -> `core.dimstyle_mgr`, `model.cad_model_fase3`
+- `tests.test_display` -> `core.display_ops`
+- `tests.test_entity_table` -> `assistant.confirm`, `assistant.runtime`, `assistant.tools`, `assistant.tools_table`, `model.cad_model_ext`
+- `tests.test_entrega123` -> `core.doc_ops`, `core.dxf_read`, `core.plot_setup`, `core.seed`, `model.cad_model_fase4`
+- `tests.test_extensions` -> `core.extensions`
+- `tests.test_fase3` -> `core.dxf2000`, `core.fieldbook`, `core.serial_link`, `core.sigef_client`, `core.tiles`, `model.cad_model_fase3`, `model.clothoid`, `model.contour_smooth`, `model.dimstyle`, `model.intersection`, `model.superelev`
+- `tests.test_fase4` -> `core.dxf_native`, `core.undo_named`, `model.cad_model_fase4`, `model.dim_advanced`, `model.hatch_patterns`, `model.paperspace`, `model.pointcloud`, `model.text_table`
+- `tests.test_gpkg` -> `core.gpkg`
+- `tests.test_gpkg_blocks` -> `core.gpkg`, `core.gpkg_bridge`, `core.gpkg_cmd`, `core.uid_ops`, `model.cad_model`, `model.cad_model_topo`
+- `tests.test_gpkg_bridge` -> `core.gpkg`, `core.gpkg_bridge`, `core.gpkg_cmd`, `core.uid_ops`, `model.cad_model_topo`
+- `tests.test_gpkg_bridge_cmd` -> `core.gpkg`, `core.gpkg_bridge_cmd`, `core.uid_ops`, `model.cad_model_topo`
+- `tests.test_gpkg_cmd` -> `core.gpkg`, `core.gpkg_cmd`
+- `tests.test_gpkg_crs` -> `core.gpkg_crs`
+- `tests.test_gpkg_generic` -> `core.gpkg`, `core.gpkg_cmd`, `core.gpkg_generic`, `core.gpkg_generic_cmd`, `model.cad_model_topo`
+- `tests.test_legal` -> `core.legal_io`, `core.legal_reports`, `model.cad_model_legal`, `model.geodesy`, `model.legal`, `model.memoparse`, `model.registry`, `model.survey_legal`, `model.topology`
+- `tests.test_list` -> `assistant.runtime`, `assistant.tools`, `assistant.tools_list`, `core.list_ops`, `model.cad_model_ext`
+- `tests.test_live_basemap` -> `core.basemaps`, `core.live_basemap`, `core.tiles`, `model.geodesy`
+- `tests.test_live_basemap_ui` -> `core.basemaps`, `core.live_basemap`, `core.tiles`, `model.geodesy`
+- `tests.test_memoparse_br` -> `model.legal`, `model.memoparse`
+- `tests.test_mundo_utm` -> `core.doc_ops`, `model.geodesy`
+- `tests.test_osnap_ext` -> `core.osnap_ext`, `model.cad_model_ext`, `model.cad_model_topo`
+- `tests.test_osnap_ops` -> `core.osnap_ops`
+- `tests.test_osnap_ui` -> `core.osnap_ops`
+- `tests.test_paperspace` -> `core.layout_ops`, `core.seed`, `model.cad_model_fase4`
+- `tests.test_patch_prompt_basemaps_pdf` -> `assistant.boot`, `assistant.tools`, `assistant.tools_list`, `core.list_ops`
+- `tests.test_pedit_cmd` -> `core.pedit_cmd`, `model.cad_model_ext`
+- `tests.test_pedit_ops` -> `core.pedit_ops`, `model.cad_model_ext`
+- `tests.test_point_style` -> `core.cogo`, `core.point_style`, `model.cad_model_topo`, `ui.cogo_install`, `ui.point_style_ui`
+- `tests.test_point_style_layers` -> `core.cogo`, `core.point_style`, `model.cad_model_topo`, `ui.cogo_install`, `ui.point_style_layers`
+- `tests.test_pos_import` -> `core.pos_import`, `ui.posimport`
+- `tests.test_preview_shapes` -> `core.preview_shapes`
+- `tests.test_prompt_examples` -> `assistant.boot`, `assistant.prompt_examples`, `assistant.prompts`, `assistant.tools`, `assistant.tools_list`
+- `tests.test_propsinfo` -> `core.propsinfo`
+- `tests.test_qsave` -> `core.qsave_ops`
+- `tests.test_qt_messages` -> `ui.qt_messages`
+- `tests.test_rtk_async` -> `core.rtk_async`, `core.rtk_tools`
+- `tests.test_rtk_dedup` -> `core.rtk_dedup`
+- `tests.test_rtk_proc` -> `core.rtk_proc`, `core.rtk_proc_cmd`, `core.rtk_tools`
+- `tests.test_rtk_tools` -> `core.rtk_tools`, `core.rtk_tools_cmd`
+- `tests.test_space_rules` -> `core.space_rules`
+- `tests.test_topo` -> `core.importers`, `core.reports`, `model.area_ops`, `model.cad_model_topo`, `model.coordsys`, `model.quantities`, `model.roadway`, `model.survey`, `model.terrain`
+- `tests.test_topo2` -> `core.raster`, `model.cad_model_topo2`, `model.cad_tools`, `model.roadwork`, `model.sheet`, `model.terrain2`
+- `tests.test_ui_groups` -> `ui.ui_groups`
+- `tests.test_uid` -> `core.dxf`, `core.provenance`, `core.seed`, `core.uid_ops`, `model.cad_model_ext`
+- `tests.test_vitacad` -> `core.coordinates`, `core.dxf`, `core.seed`, `model.cad_model`, `model.cad_model_ext`, `model.geom`, `model.hatch`
+- `tests.test_zoom_longe` -> `core.doc_ops`
+- `ui.assistant_panels` -> `assistant.backend`, `assistant.context`, `assistant.prompts`, `assistant.runtime`, `assistant.tools`
+- `ui.basemap_menu` -> `core.basemap_ops`, `core.basemaps`
+- `ui.basemap_ui` -> `core.basemaps`
+- `ui.calculator` -> `core.calc_engine`
+- `ui.cmd_suggest_ui` -> `core.cmd_suggest`
+- `ui.cogo_extra` -> `core.cogo`
+- `ui.cogo_install` -> `core.cogo`, `ui.cogo_extra`, `ui.cogo_tools`, `ui.cogo_view`
+- `ui.cogo_table_ui` -> `core.cogo`, `core.cogo_table`
+- `ui.cogo_tools` -> `core.cogo`, `ui.cogo_view`
+- `ui.cogo_view` -> `core.cogo`
+- `ui.dimensor2_panels` -> `core.shp`, `model.rectify`, `model.sig_advanced`
+- `ui.dimstyle_ui` -> `core.dimstyle_mgr`, `model.dimstyle_ext`
+- `ui.display_settings` -> `core.display_ops`
+- `ui.fase3_panels` -> `core.dxf2000`, `core.fieldbook`, `core.serial_link`, `core.sigef_client`, `core.tiles`, `model.clothoid`, `model.intersection`, `model.superelev`
+- `ui.fase4_panels` -> `core.dxf_native`, `core.plotting`, `model.dim_advanced`, `model.hatch_patterns`, `model.paperspace`, `model.pointcloud`, `model.text_table`
+- `ui.file_ops` -> `core.doc_ops`, `core.dxf_read`
+- `ui.layout_manager` -> `core.layout_ops`, `model.paperspace`
+- `ui.legal_panels` -> `core.legal_io`, `core.legal_reports`, `model.geodesy`, `model.legal`, `model.memoparse`, `model.registry`, `model.survey_legal`, `model.topology`
+- `ui.list_ui` -> `core.list_ops`
+- `ui.live_basemap_ui` -> `core.basemaps`, `core.live_basemap`
+- `ui.main_window` -> `adapters.scene_adapter`, `cad_viewport`, `core.commands_ext`, `core.grips`, `core.osnap`, `core.seed`, `core.survey_commands`, `model.cad_model_ext`, `model.cad_model_topo`, `ui.command_line`, `ui.icons`, `ui.panels`, `ui.status_bar`, `ui.style`
+- `ui.main_window_assistant` -> `ui.assistant_panels`, `ui.main_window_fase4`
+- `ui.main_window_dim2` -> `core.dimensor2_commands`, `model.cad_model_dim2`, `ui.dimensor2_panels`, `ui.main_window`, `ui.main_window_topo2`
+- `ui.main_window_ext` -> `core.ext_commands`, `ui.icons`, `ui.main_window`, `ui.main_window_assistant`, `ui.ui_groups`
+- `ui.main_window_fase3` -> `core.fase3_commands`, `model.cad_model_fase3`, `ui.fase3_panels`, `ui.main_window`, `ui.main_window_dim2`
+- `ui.main_window_fase4` -> `core.fase4_commands`, `model.cad_model_fase4`, `ui.fase4_panels`, `ui.main_window`, `ui.main_window_fase3`
+- `ui.main_window_legal` -> `core.legal_commands`, `model.cad_model_legal`, `ui.legal_panels`, `ui.main_window`, `ui.main_window_topo`
+- `ui.main_window_topo` -> `ui.icons`, `ui.main_window`, `ui.topo_panels`
+- `ui.main_window_topo2` -> `core.topo2_commands`, `model.cad_model_topo2`, `ui.main_window`, `ui.main_window_legal`, `ui.topo2_panels`
+- `ui.osnap_ui` -> `core.osnap_ext`, `core.osnap_ops`
+- `ui.panels` -> `model.linetypes`, `ui.icons`
+- `ui.paper_space` -> `core.layout_ops`, `ui.print_render`
+- `ui.point_style_layers` -> `core.cogo`
+- `ui.point_style_ui` -> `core.cogo`, `core.point_style`
+- `ui.posimport` -> `core.cogo`, `core.pos_import`
+- `ui.preview_ui` -> `core.preview_shapes`
+- `ui.print_dialog` -> `core.doc_ops`, `core.plot_setup`, `ui.file_ops`, `ui.print_render`
+- `ui.print_render` -> `core.plot_setup`
+- `ui.propsboard` -> `core.propsinfo`
+- `ui.qsave` -> `core.qsave_ops`
+- `ui.space_key` -> `core.space_rules`
+- `ui.topo2_panels` -> `core.raster`, `model.cad_tools`, `model.roadwork`, `model.sheet`, `model.terrain2`
+- `ui.topo_panels` -> `core.importers`, `core.reports`, `model.area_ops`, `model.coordsys`, `model.quantities`, `model.roadway`, `model.survey`, `model.terrain`
+- `ui.uid_ui` -> `core.dxf`, `core.dxf_read`, `core.provenance`, `core.uid_ops`
+
+## Arquivos que NAO contam como evidencia de comando/atalho
+- `_backup_entrega_123/ui/icons.py`, `_backup_entrega_123/ui/main_window.py`, `aplicar_assistente_fix.py`, `aplicar_basemap_menu.py`, `aplicar_bloco1.py`, `aplicar_bloco2.py`, `aplicar_cmd_suggest.py`, `aplicar_cogo_add.py`, `aplicar_cogo_d1.py`, `aplicar_cogo_d12.py`, `aplicar_cogo_d2.py`, `aplicar_cogo_fix2.py`, `aplicar_cogo_fix3.py`, `aplicar_cogo_fix4.py`, `aplicar_cogo_fix5.py`, `aplicar_cogo_fix6.py`, `aplicar_cogo_fix7.py`, `aplicar_cogo_osnap.py`, `aplicar_dimstyle.py`, `aplicar_dimstyle_ui.py`, `aplicar_escala.py`, `aplicar_exibicao.py`, `aplicar_fantasma.py`, `aplicar_gpkg.py`, `aplicar_gpkg_1e.py`, `aplicar_gpkg_blocks.py`, `aplicar_gpkg_bridge.py`, `aplicar_list.py`, `aplicar_live_basemap.py`, `aplicar_memorial_coords.py`, `aplicar_mundo_utm.py`, `aplicar_osnap.py`, `aplicar_pedit.py`, `aplicar_pointstyle.py`, `aplicar_pointstyle_fix1.py`, `aplicar_pointstyle_fix2.py`, `aplicar_polish_1d.py`, `aplicar_prompt_basemaps_pdf.py`, `aplicar_qt_msgs.py`, `aplicar_quadro_props.py`, `aplicar_rtk_2g1.py`, `aplicar_rtk_2g2.py`, `aplicar_rtk_2g2b.py`, `aplicar_rtk_dedup.py`, `aplicar_rtk_posimp.py`, `aplicar_space_v2.py`, `aplicar_uid.py`, `aplicar_width_guard.py`, `aplicar_zoom_longe.py`, `condensar_vitacad.py`, `diag_qtfont.py`, `extensions/exemplos/linha_medida.py`, `extensions/exemplos/retangulo_centro.py`, `extensions/exemplos/soma_comprimentos.py`, `mapear_vitacad.py`, `space_v2/tests/test_space_key.py`, `space_v2/ui/space_key.py`, `tests/test_area_fillet.py`, `tests/test_assistant.py`, `tests/test_assistant_busy.py`, `tests/test_assistant_fix.py`, `tests/test_basemap_menu.py`, `tests/test_basemap_ops.py`, `tests/test_basemap_ui_static.py`, `tests/test_basemaps.py`, `tests/test_bloco1_alias.py`, `tests/test_calc.py`, `tests/test_cmd_suggest.py`, `tests/test_cmd_suggest_ui.py`, `tests/test_cogo.py`, `tests/test_cogo_add.py`, `tests/test_cogo_apply_name.py`, `tests/test_cogo_d2.py`, `tests/test_cogo_extra.py`, `tests/test_cogo_names.py`, `tests/test_cogo_osnap.py`, `tests/test_cogo_props.py`, `tests/test_cogo_tools.py`, `tests/test_cogo_view.py`, `tests/test_cogo_view_missing.py`, `tests/test_condensar_vitacad.py`, `tests/test_confirm.py`, `tests/test_coordparse.py`, `tests/test_dim_render.py`, `tests/test_dimensor2.py`, `tests/test_dimstyle_cmd.py`, `tests/test_dimstyle_ext.py`, `tests/test_dimstyle_mgr.py`, `tests/test_dimstyle_model.py`, `tests/test_dimstyle_store.py`, `tests/test_dimstyle_ui.py`, `tests/test_display.py`, `tests/test_entity_table.py`, `tests/test_entrega123.py`, `tests/test_examples_ext.py`, `tests/test_extensions.py`, `tests/test_fase3.py`, `tests/test_fase4.py`, `tests/test_gpkg.py`, `tests/test_gpkg_blocks.py`, `tests/test_gpkg_bridge.py`, `tests/test_gpkg_bridge_cmd.py`, `tests/test_gpkg_cmd.py`, `tests/test_gpkg_crs.py`, `tests/test_gpkg_generic.py`, `tests/test_legal.py`, `tests/test_list.py`, `tests/test_live_basemap.py`, `tests/test_live_basemap_ui.py`, `tests/test_live_hook.py`, `tests/test_memoparse_br.py`, `tests/test_mundo_utm.py`, `tests/test_osnap_ext.py`, `tests/test_osnap_ops.py`, `tests/test_osnap_ui.py`, `tests/test_paperspace.py`, `tests/test_patch_prompt_basemaps_pdf.py`, `tests/test_pedit_cmd.py`, `tests/test_pedit_ops.py`, `tests/test_point_style.py`, `tests/test_point_style_layers.py`, `tests/test_pos_import.py`, `tests/test_pos_props.py`, `tests/test_preview_hook.py`, `tests/test_preview_shapes.py`, `tests/test_preview_ui.py`, `tests/test_prompt_examples.py`, `tests/test_propsboard_static.py`, `tests/test_propsinfo.py`, `tests/test_qsave.py`, `tests/test_qt_messages.py`, `tests/test_rtk_async.py`, `tests/test_rtk_dedup.py`, `tests/test_rtk_proc.py`, `tests/test_rtk_tools.py`, `tests/test_space_key.py`, `tests/test_space_rules.py`, `tests/test_topo.py`, `tests/test_topo2.py`, `tests/test_ui_groups.py`, `tests/test_uid.py`, `tests/test_vitacad.py`, `tests/test_zoom_longe.py`

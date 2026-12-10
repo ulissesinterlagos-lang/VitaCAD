@@ -1,0 +1,8 @@
+2026-12-05 20:25:19 cad_viewport.py: editado (getattr(self.state, "pick_only", False))
+2026-12-05 20:25:19 main.py: editado (area_fillet_cmd.install(win))
+2026-12-05 20:25:19 OK --check: cad_viewport.py, main.py
+2026-12-05 20:25:24 cad_viewport.py: editado (getattr(self.state, "pick_only", False))
+2026-12-05 20:25:24 main.py: editado (area_fillet_cmd.install(win))
+2026-12-05 20:25:24 gravado cad_viewport.py
+2026-12-05 20:25:24 gravado main.py
+2026-12-05 20:25:24 Concluido. Rode: python -m pytest tests -q

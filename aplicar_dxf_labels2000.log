@@ -1,0 +1,5 @@
+2026-12-08 07:21:20 main.py: editado (dxf_labels2000.install)
+2026-12-08 07:21:20 OK --check: main.py
+2026-12-08 07:21:25 main.py: editado (dxf_labels2000.install)
+2026-12-08 07:21:25 gravado main.py
+2026-12-08 07:21:25 Concluido. Rode: python -m pytest tests -q

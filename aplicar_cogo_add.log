@@ -1,0 +1,5 @@
+2026-12-05 11:33:36 core/cogo.py: editado (adder = call(model,)
+2026-12-05 11:33:36 OK (--check): core/cogo.py
+2026-12-05 11:33:40 core/cogo.py: editado (adder = call(model,)
+2026-12-05 11:33:40 editado: core/cogo.py
+2026-12-05 11:33:40 Concluido. Rode: python -m pytest tests -q

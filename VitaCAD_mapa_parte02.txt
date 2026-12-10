@@ -1,0 +1,3540 @@
+
+===== FILE: ui/paper_space.py | 29910 bytes | 90e769bb44 =====
+"""VitaCAD - Paper Space: abas Modelo | Layouts, folha em mm, viewports vivos do modelo (v3.1).
+
+Instalado por instancia: paper_space.install(win) (chamado por file_ops.install, dentro de try).
+- O CADViewport e reparentado para um QStackedWidget (nada muda na classe/heranca).
+- Cada layout e uma cena em mm (origem no canto superior esquerdo da folha; o modelo de dados
+  usa y para cima, convertido em H - y).
+- Viewport = item que renderiza a propria cena do modelo (1:N, espessuras em mm, branco->preto).
+
+v3.1: duplo clique tratado na PaperView (confiavel), zoom do MSPACE adiado ate o layout ser
+aplicado, erros nas acoes aparecem na linha de comando.
+"""
+from __future__ import annotations
+
+import sys
+import traceback
+
+from PySide6.QtCore import QObject, QPointF, QRectF, Qt, QTimer
+from PySide6.QtGui import QAction, QBrush, QColor, QFont, QPainter, QPainterPath, QPen
+from PySide6.QtWidgets import (QGraphicsItem, QGraphicsScene, QGraphicsView, QInputDialog, QLineEdit, QMenu,
+                               QMessageBox, QStackedWidget, QTabBar, QToolBar, QVBoxLayout, QWidget, QComboBox, QLabel)
+
+from core import layout_ops as L
+from ui.print_render import prepare_items, restore_items
+
+SCREEN_STYLE = ("color", "layer", 0.25)
+HANDLE = 5.0
+
+
+def _guard(fn):
+    def wrapper(self, *a, **k):
+        try:
+            return fn(self, *a, **k)
+        except Exception as exc:               # noqa: BLE001
+            tb = traceback.format_exc()
+            sys.stderr.write(tb)
+            try:
+                self.win.cli.log("ERRO Paper Space (%s): %s: %s" % (fn.__name__, type(exc).__name__, exc))
+                for ln in tb.strip().splitlines()[-3:]:
+                    self.win.cli.log("  " + ln.strip())
+            except Exception:
+                pass
+    wrapper.__name__ = fn.__name__
+    return wrapper
+
+
+def _pen(color, width_mm, cosmetic=False, dash=False):
+    p = QPen(QColor(color))
+    p.setWidthF(width_mm)
+    p.setCosmetic(cosmetic)
+    if dash:
+        p.setStyle(Qt.PenStyle.DashLine)
+    return p
+
+
+def _text_item(scene, text, x, y_bottom, height_mm, color="#000000"):
+    """Texto com altura aproximada height_mm (independe do DPI); (x, y_bottom) = canto inferior esquerdo."""
+    it = scene.addSimpleText(str(text), QFont("Arial"))
+    br = it.boundingRect()
+    s = (1.25 * height_mm) / max(1e-6, br.height())
+    it.setScale(s)
+    it.setBrush(QBrush(QColor(color)))
+    it.setPos(x, y_bottom - br.height() * s)
+    return it
+
+
+class ViewportItem(QGraphicsItem):
+    def __init__(self, ps, lay, vp, H, interactive, style):
+        super().__init__()
+        self.ps, self.lay, self.vp, self.H = ps, lay, vp, H
+        self.interactive, self.style = interactive, style
+        self._ready = False
+        self._pushed = False
+        self._resizing = False
+        self.setPos(vp.x, H - (vp.y + vp.h))
+        if interactive:
+            self.setFlags(QGraphicsItem.GraphicsItemFlag.ItemIsSelectable |
+                          QGraphicsItem.GraphicsItemFlag.ItemIsMovable |
+                          QGraphicsItem.GraphicsItemFlag.ItemSendsGeometryChanges)
+            self.setCacheMode(QGraphicsItem.CacheMode.DeviceCoordinateCache)
+            self.setAcceptedMouseButtons(Qt.MouseButton.LeftButton)
+        self.setZValue(1.0)
+        self._ready = True
+
+    def boundingRect(self):
+        return QRectF(-1.0, -1.0, self.vp.w + 2.0 + HANDLE, self.vp.h + 2.0 + HANDLE)
+
+    def paint(self, painter, option, widget=None):
+        vp, umm = self.vp, L.unit_mm(self.lay)
+        r = QRectF(0, 0, vp.w, vp.h)
+        mx, my, mw, mh = L.model_rect(vp, umm)
+        win = self.ps.win
+        k = vp.w / max(1e-12, mw)
+        painter.save()
+        painter.setClipRect(r)
+        painter.translate(0, vp.h)
+        painter.scale(k, -k)
+        painter.translate(-mx, -my)
+        style, lw_mode, uni = self.style
+        saved = prepare_items(win, style, lw_mode, uni, k)
+        try:
+            src = QRectF(mx, my, mw, mh)
+            win.scene.render(painter, src, src, Qt.AspectRatioMode.IgnoreAspectRatio)
+        finally:
+            restore_items(saved)
+            painter.restore()
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        if self.interactive and self.isSelected():
+            painter.setPen(_pen("#00AEEF", 0.6))
+            painter.drawRect(r)
+            painter.setBrush(QBrush(QColor("#00AEEF")))
+            painter.drawRect(QRectF(vp.w - HANDLE, vp.h - HANDLE, HANDLE, HANDLE))
+        else:
+            painter.setPen(_pen("#000000", 0.18))
+            painter.drawRect(r)
+
+    def _push_once(self):
+        if not self._pushed:
+            self._pushed = True
+            self.ps.push_undo()
+
+    def itemChange(self, change, value):
+        if self._ready and self.interactive:
+            if change == QGraphicsItem.GraphicsItemChange.ItemPositionChange:
+                self._push_once()
+            elif change == QGraphicsItem.GraphicsItemChange.ItemPositionHasChanged:
+                self.vp.x = self.pos().x()
+                self.vp.y = self.H - (self.pos().y() + self.vp.h)
+        return super().itemChange(change, value)
+
+    def mousePressEvent(self, event):
+        p = event.pos()
+        if self.interactive and self.isSelected() and p.x() >= self.vp.w - HANDLE and p.y() >= self.vp.h - HANDLE:
+            self._resizing = True
+            self._pushed = False
+            event.accept()
+            return
+        super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event):
+        if self._resizing:
+            self._push_once()
+            self.prepareGeometryChange()
+            top = self.H - (self.vp.y + self.vp.h)
+            self.vp.w = max(15.0, event.pos().x())
+            self.vp.h = max(15.0, event.pos().y())
+            self.vp.y = self.H - (top + self.vp.h)
+            self.update()
+            event.accept()
+            return
+        super().mouseMoveEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        was = self._resizing
+        self._resizing = False
+        self._pushed = False
+        super().mouseReleaseEvent(event)
+        if was:
+            name = self.vp.name
+            QTimer.singleShot(0, lambda: self.ps.rebuild(keep_selection=name))
+
+
+def populate_scene(scene, ps, lay, interactive, style=SCREEN_STYLE):
+    """Desenha folha, moldura/carimbo e viewports. Retorna a lista de ViewportItem."""
+    W, H = lay.paper_size()
+    scene.setSceneRect(QRectF(-30, -30, W + 60, H + 60))
+    if interactive:
+        scene.addRect(QRectF(3, 3, W, H), QPen(Qt.PenStyle.NoPen), QBrush(QColor(0, 0, 0, 90)))
+    sheet = scene.addRect(QRectF(0, 0, W, H), _pen("#888888", 0.0, True) if interactive else QPen(Qt.PenStyle.NoPen),
+                          QBrush(QColor("#FFFFFF")))
+    sheet.setZValue(0.0)
+    fr = L.frame_prims_no_vp(lay)
+    for pr in fr["prims"]:
+        if pr[0] == "poly":
+            pts, closed = pr[2], pr[3]
+            full = closed and len(pts) == 4 and all(abs(p[0]) < 1e-6 or abs(p[0] - W) < 1e-6 for p in pts) \
+                and all(abs(p[1]) < 1e-6 or abs(p[1] - H) < 1e-6 for p in pts)
+            if full and not interactive:
+                continue
+            path = QPainterPath(QPointF(pts[0][0], H - pts[0][1]))
+            for p in pts[1:]:
+                path.lineTo(p[0], H - p[1])
+            if closed:
+                path.closeSubpath()
+            it = scene.addPath(path, _pen("#000000", 0.35 if full or pr[1] == "PAPEL_MOLDURA" else 0.25))
+            it.setZValue(2.0)
+        else:
+            it = _text_item(scene, pr[3], pr[2][0][0], H - pr[2][0][1], pr[4])
+            it.setZValue(2.0)
+    items = []
+    for vp in lay.viewports:
+        vi = ViewportItem(ps, lay, vp, H, interactive, style)
+        scene.addItem(vi)
+        items.append(vi)
+        if interactive:
+            lab = _text_item(scene, "%s  %s" % (vp.name, L.format_scale(vp.scale)), 0.0, -1.0, 2.6, "#5A6270")
+            lab.setParentItem(vi)
+            vi._label = lab
+    return items
+
+
+class PaperView(QGraphicsView):
+    def __init__(self, scene, ps):
+        super().__init__(scene)
+        self.ps = ps
+        self.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.TextAntialiasing)
+        self.setBackgroundBrush(QBrush(QColor("#2B2F36")))
+        self.setDragMode(QGraphicsView.DragMode.NoDrag)
+        self.setTransformationAnchor(QGraphicsView.ViewportAnchor.AnchorUnderMouse)
+        self.setResizeAnchor(QGraphicsView.ViewportAnchor.AnchorViewCenter)
+        self.setViewportUpdateMode(QGraphicsView.ViewportUpdateMode.SmartViewportUpdate)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self._pan = False
+        self._last = QPointF()
+
+    def fit_sheet(self):
+        lay = self.ps.layout()
+        if lay is None:
+            return
+        W, H = lay.paper_size()
+        self.resetTransform()
+        self.fitInView(QRectF(-8, -8, W + 16, H + 16), Qt.AspectRatioMode.KeepAspectRatio)
+
+    def wheelEvent(self, event):
+        dy = event.angleDelta().y()
+        if dy == 0:
+            event.ignore()
+            return
+        f = 1.15 ** (dy / 120.0)
+        cur = self.transform().m11()
+        if 0.02 < cur * f < 200.0:
+            self.scale(f, f)
+        event.accept()
+
+    def mousePressEvent(self, event):
+        if event.button() == Qt.MouseButton.MiddleButton:
+            self._pan = True
+            self._last = QPointF(event.position())
+            self.setCursor(Qt.CursorShape.ClosedHandCursor)
+            event.accept()
+            return
+        super().mousePressEvent(event)
+
+    def mouseDoubleClickEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton:
+            it = self.itemAt(event.position().toPoint())
+            while it is not None and not isinstance(it, ViewportItem):
+                it = it.parentItem()
+            if it is not None and it.interactive:
+                event.accept()
+                self.ps.enter_viewport(it.vp)
+                return
+        super().mouseDoubleClickEvent(event)
+
+    def mouseMoveEvent(self, event):
+        if self._pan:
+            d = QPointF(event.position()) - self._last
+            self._last = QPointF(event.position())
+            self.horizontalScrollBar().setValue(int(self.horizontalScrollBar().value() - d.x()))
+            self.verticalScrollBar().setValue(int(self.verticalScrollBar().value() - d.y()))
+            event.accept()
+            return
+        super().mouseMoveEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        if self._pan and event.button() == Qt.MouseButton.MiddleButton:
+            self._pan = False
+            self.unsetCursor()
+            event.accept()
+            return
+        super().mouseReleaseEvent(event)
+
+    def keyPressEvent(self, event):
+        if event.key() == Qt.Key.Key_Delete:
+            self.ps.delete_selected()
+            event.accept()
+            return
+        super().keyPressEvent(event)
+
+
+class PaperSpace(QObject):
+    def __init__(self, win):
+        super().__init__(win)
+        self.win = win
+        self.model = win.model
+        self.current = None            # None = aba Modelo
+        self.active_vp = None          # (layout, viewport) da ultima entrada MSPACE
+        self._built = None
+        self._names = ()
+        self._busy = False
+        self.scene = QGraphicsScene(self)
+        self.view = PaperView(self.scene, self)
+        self.items = []
+        self._build_ui()
+
+    # ------------------------------------------------------------ UI
+    def _build_ui(self):
+        win = self.win
+        vpw = win.takeCentralWidget()
+        try:
+            self._build_ui_inner(win, vpw)
+        except Exception:
+            if win.centralWidget() is None:
+                win.setCentralWidget(vpw)       # nunca deixa a janela sem o desenho
+            raise
+
+    def _build_ui_inner(self, win, vpw):
+        self.stack = QStackedWidget()
+        self.stack.addWidget(vpw)
+        self.page = QWidget()
+        pl = QVBoxLayout(self.page)
+        pl.setContentsMargins(0, 0, 0, 0)
+        pl.setSpacing(0)
+        self.toolbar = QToolBar("Layout")
+        self.toolbar.setMovable(False)
+        for text, fn, tip in (
+                ("Gerenciar...", self.manage, "Papel, carimbo, unidade e viewports"),
+                ("+ Viewport", self.add_viewport, "Adiciona um viewport ao layout"),
+                ("- Viewport", self.delete_selected, "Remove o viewport selecionado (Del)"),
+                ("Enquadrar desenho", self.fit_selected, "Enquadra o desenho todo no viewport selecionado"),
+                ("Entrar no viewport", self.enter_selected, "Vai ao modelo na vista do viewport (duplo clique)"),
+                ("Zoom folha", self.view.fit_sheet, "Mostra a folha inteira"),
+                ("Imprimir layout...", self.print_layout, "Abre o dialogo de impressao neste layout")):
+            a = QAction(text, self.toolbar)
+            a.setToolTip(tip)
+            a.triggered.connect(lambda _=False, f=fn: f())
+            self.toolbar.addAction(a)
+        self.toolbar.addSeparator()
+        self.toolbar.addWidget(QLabel(" Escala do viewport: "))
+        self.cb_scale = QComboBox()
+        self.cb_scale.setEditable(True)
+        self.cb_scale.setMinimumWidth(110)
+        self.cb_scale.addItems([L.format_scale(n) for n in L.SCALE_LIST])
+        self.cb_scale.setToolTip("Escala do viewport selecionado: escolha na lista ou digite (1:37.5, 2:1)")
+        self.cb_scale.textActivated.connect(lambda t: self.apply_scale_text(t))
+        self.toolbar.addWidget(self.cb_scale)
+        self.scene.selectionChanged.connect(lambda: self._sync_scale_combo())
+        pl.addWidget(self.toolbar)
+        pl.addWidget(self.view, 1)
+        self.stack.addWidget(self.page)
+        self.tabbar = QTabBar()
+        self.tabbar.setShape(QTabBar.Shape.RoundedSouth)
+        self.tabbar.setExpanding(False)
+        self.tabbar.setDrawBase(False)
+        self.tabbar.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.tabbar.customContextMenuRequested.connect(self._tab_menu)
+        self.tabbar.tabBarDoubleClicked.connect(self._rename_tab)
+        self.tabbar.currentChanged.connect(self._tab_changed)
+        box = QWidget()
+        bl = QVBoxLayout(box)
+        bl.setContentsMargins(0, 0, 0, 0)
+        bl.setSpacing(0)
+        bl.addWidget(self.stack, 1)
+        bl.addWidget(self.tabbar)
+        win.setCentralWidget(box)
+        self.refresh_tabs()
+
+    # ------------------------------------------------------------ dados
+    def layout(self):
+        return self.model.layouts.get(self.current) if self.current else None
+
+    def push_undo(self):
+        try:
+            self.win.commands.push_undo()
+        except Exception:
+            pass
+
+    def ensure_default(self):
+        """Layout1 recem-criado (sem viewport e sem unidade): cria um viewport enquadrando o desenho."""
+        for lay in self.model.layouts.values():
+            if not lay.viewports and not hasattr(lay, "unit_mm"):
+                L.set_unit(lay, L.guess_unit_mm(self.model))
+                vp = L.default_viewport(lay)
+                try:
+                    b = self.model.bounds()
+                except Exception:
+                    b = None
+                L.fit_viewport(vp, b, L.unit_mm(lay))
+                lay.viewports.append(vp)
+                lay.scale_note = "1:%d" % int(vp.scale)
+
+    def fresh_default(self):
+        """Apos importar DXF sem layouts salvos: Layout1 unico, unidade deduzida e desenho enquadrado."""
+        self.model.layouts.clear()
+        L.new_layout(self.model, "Layout1")
+        self.model.current_layout = "Layout1"
+        self.current = None
+
+    # ------------------------------------------------------------ abas
+    def refresh_tabs(self):
+        names = tuple(self.model.layouts)
+        self._names = names
+        self._busy = True
+        try:
+            while self.tabbar.count():
+                self.tabbar.removeTab(0)
+            self.tabbar.addTab("Modelo")
+            for n in names:
+                self.tabbar.addTab(n)
+            self.tabbar.addTab("+")
+            idx = 0 if self.current is None else (names.index(self.current) + 1 if self.current in names else 0)
+            self.tabbar.setCurrentIndex(idx)
+        finally:
+            self._busy = False
+
+    def _tab_changed(self, i):
+        if self._busy or i < 0:
+            return
+        n = len(self._names)
+        if i == 0:
+            self.show_model()
+        elif i == n + 1:
+            self.new_layout()
+        else:
+            self.show_layout(self._names[i - 1])
+
+    def _tab_menu(self, pos):
+        i = self.tabbar.tabAt(pos)
+        m = QMenu(self.tabbar)
+        m.addAction("Novo layout", lambda: self.new_layout())
+        if 1 <= i <= len(self._names):
+            name = self._names[i - 1]
+            m.addAction("Renomear...", lambda: self._rename_tab(i))
+            m.addAction("Duplicar", lambda: self.duplicate(name))
+            m.addAction("Excluir", lambda: self.delete_layout(name))
+            m.addAction("Imprimir...", lambda: (self.show_layout(name), self.print_layout()))
+        m.addSeparator()
+        m.addAction("Gerenciar...", lambda: self.manage())
+        m.exec(self.tabbar.mapToGlobal(pos))
+
+    def _rename_tab(self, i):
+        if not (1 <= i <= len(self._names)):
+            return
+        old = self._names[i - 1]
+        text, ok = QInputDialog.getText(self.win, "Renomear layout", "Novo nome:", QLineEdit.EchoMode.Normal, old)
+        if ok and text.strip() and text.strip() != old:
+            self.push_undo()
+            if L.rename_layout(self.model, old, text.strip()):
+                if self.current == old:
+                    self.current = text.strip()
+                self.refresh_tabs()
+            else:
+                QMessageBox.warning(self.win, "VitaCAD", "Nome invalido ou ja existente.")
+
+    # ------------------------------------------------------------ alternar
+    def show_model(self):
+        self.win.commands.cancel(silent=True)
+        self.current = None
+        self.stack.setCurrentWidget(self.win.viewport)
+        self.win.viewport.setFocus()
+        self.refresh_tabs()
+
+    @_guard
+    def show_layout(self, name=None):
+        if not self.model.layouts:
+            return
+        name = name if name in self.model.layouts else (
+            self.model.current_layout if self.model.current_layout in self.model.layouts else next(iter(self.model.layouts)))
+        try:
+            self.win.commands.cancel(silent=True)
+            self.win.grips.clear()
+            self.win.adapter.set_selection(set())
+        except Exception:
+            pass
+        self.current = name
+        self.model.current_layout = name
+        self.stack.setCurrentWidget(self.page)
+        self.rebuild()
+        self.view.fit_sheet()
+        self.refresh_tabs()
+        self.view.setFocus()
+
+    def rebuild(self, keep_selection=None):
+        self.scene.clear()
+        self.items = []
+        lay = self.layout()
+        self._built = None
+        if lay is None:
+            return
+        self.items = populate_scene(self.scene, self, lay, True)
+        self._built = (lay.name, id(lay))
+        if keep_selection:
+            for it in self.items:
+                if it.vp.name == keep_selection:
+                    it.setSelected(True)
+        self._sync_scale_combo()
+
+    def reset(self):
+        """Apos Novo/Abrir: modelo foi reiniciado."""
+        self.current = None
+        self.active_vp = None
+        self.scene.clear()
+        self.items = []
+        self._built = None
+        self.ensure_default()
+        self.stack.setCurrentWidget(self.win.viewport)
+        self.refresh_tabs()
+
+    def on_model_changed(self):
+        """Chamado apos _after_model_change / undo / redo."""
+        try:
+            if tuple(self.model.layouts) != self._names:
+                self.refresh_tabs()
+            if self.current is not None:
+                lay = self.layout()
+                if lay is None:
+                    self.show_model()
+                elif self._built != (lay.name, id(lay)):
+                    self.rebuild()
+                else:
+                    for it in self.items:
+                        it.update()
+        except Exception:
+            pass
+
+    # ------------------------------------------------------------ operacoes
+    def _sync_scale_combo(self):
+        cb = getattr(self, "cb_scale", None)
+        if cb is None:
+            return
+        vp = None
+        for it in self.scene.selectedItems():
+            if isinstance(it, ViewportItem):
+                vp = it.vp
+                break
+        if vp is None:
+            lay = self.layout()
+            vp = lay.viewports[0] if lay and lay.viewports else None
+        old = cb.blockSignals(True)
+        cb.setCurrentText(L.format_scale(vp.scale) if vp is not None else "")
+        cb.blockSignals(old)
+        cb.setEnabled(vp is not None)
+
+    @_guard
+    def apply_scale_text(self, text):
+        lay, vp = self.layout(), self.selected_vp()
+        if lay is None or vp is None:
+            return
+        n = L.parse_scale(text, vp.scale)
+        if abs(n - vp.scale) < 1e-9:
+            self._sync_scale_combo()
+            return
+        self.push_undo()
+        vp.scale = n
+        lay.scale_note = L.format_scale(n)
+        self.rebuild(keep_selection=vp.name)
+        self.win.cli.log("Viewport %s: escala %s (centro mantido)." % (vp.name, L.format_scale(n)))
+
+    @_guard
+    def new_layout(self):
+        self.push_undo()
+        lay = L.new_layout(self.model)
+        self.refresh_tabs()
+        self.show_layout(lay.name)
+        self.win.cli.log("Layout '%s' criado (%s, 1 viewport)." % (lay.name, lay.size))
+
+    @_guard
+    def duplicate(self, name):
+        self.push_undo()
+        lay = L.duplicate_layout(self.model, name)
+        self.refresh_tabs()
+        self.show_layout(lay.name)
+
+    @_guard
+    def delete_layout(self, name):
+        if len(self.model.layouts) <= 1:
+            QMessageBox.information(self.win, "VitaCAD", "O desenho precisa ter ao menos um layout.")
+            return
+        B = QMessageBox.StandardButton
+        if QMessageBox.question(self.win, "VitaCAD", "Excluir o layout '%s'?" % name, B.Yes | B.No, B.No) != B.Yes:
+            return
+        self.push_undo()
+        L.delete_layout(self.model, name)
+        if self.current == name:
+            self.current = None
+        self.refresh_tabs()
+        self.show_model()
+
+    def selected_vp(self):
+        for it in self.scene.selectedItems():
+            if isinstance(it, ViewportItem):
+                return it.vp
+        lay = self.layout()
+        return lay.viewports[0] if lay and lay.viewports else None
+
+    @_guard
+    def add_viewport(self):
+        lay = self.layout()
+        if lay is None:
+            return
+        self.push_undo()
+        vp = L.add_viewport(lay)
+        try:
+            b = self.model.bounds()
+        except Exception:
+            b = None
+        L.fit_viewport(vp, b, L.unit_mm(lay))
+        self.rebuild(keep_selection=vp.name)
+
+    @_guard
+    def delete_selected(self):
+        lay = self.layout()
+        sel = [it.vp for it in self.scene.selectedItems() if isinstance(it, ViewportItem)]
+        if lay is None or not sel:
+            return
+        self.push_undo()
+        for vp in sel:
+            if vp in lay.viewports:
+                lay.viewports.remove(vp)
+        self.rebuild()
+
+    @_guard
+    def fit_selected(self):
+        lay, vp = self.layout(), self.selected_vp()
+        if lay is None or vp is None:
+            self.win.cli.log("Layout sem viewport.")
+            return
+        try:
+            b = self.model.bounds()
+        except Exception:
+            b = None
+        if not b:
+            self.win.cli.log("Desenho vazio.")
+            return
+        self.push_undo()
+        L.fit_viewport(vp, b, L.unit_mm(lay))
+        lay.scale_note = "1:%d" % int(vp.scale)
+        self.rebuild(keep_selection=vp.name)
+        self.win.cli.log("Viewport %s enquadrado em 1:%g." % (vp.name, vp.scale))
+
+    @_guard
+    def enter_selected(self):
+        vp = self.selected_vp()
+        if vp is None:
+            self.win.cli.log("Layout sem viewport.")
+            return
+        self.enter_viewport(vp)
+
+    @_guard
+    def enter_viewport(self, vp):
+        """MSPACE: vai ao modelo enquadrado na area do viewport. O zoom e adiado para depois que o
+        modelo estiver visivel e dimensionado."""
+        lay = self.layout()
+        if lay is None:
+            return
+        x0, y0, w, h = L.model_rect(vp, L.unit_mm(lay))
+        self.active_vp = (lay.name, vp.name)
+        self.show_model()
+        rect = QRectF(x0, y0, w, h)
+
+        def zoom():
+            try:
+                self.win.viewport.zoom_window(rect)
+            except Exception as exc:           # noqa: BLE001
+                self.win.cli.log("Erro no zoom do viewport: %s" % exc)
+
+        QTimer.singleShot(0, zoom)
+        self.win.cli.log("MSPACE: viewport %s (1:%g) do layout %s. Ajuste a vista e use Layout > Capturar vista "
+                         "atual no viewport ativo; a aba do layout volta a folha." % (vp.name, vp.scale, lay.name))
+
+    @_guard
+    def capture_into_active(self, mode="exact"):
+        mode = mode if isinstance(mode, str) else "exact"
+        """Atualiza o viewport ativo (ou o selecionado) com a vista atual do modelo (escala padrao)."""
+        lay = target = None
+        if self.active_vp and self.active_vp[0] in self.model.layouts:
+            lay = self.model.layouts[self.active_vp[0]]
+            target = next((v for v in lay.viewports if v.name == self.active_vp[1]), None)
+        if target is None and self.layout() is not None:
+            lay, target = self.layout(), self.selected_vp()
+        if target is None:
+            self.win.cli.log("Nenhum viewport ativo: de duplo clique em um viewport do layout (ou selecione um) "
+                             "e depois ajuste a vista no modelo.")
+            return
+        if self.current is not None:
+            self.win.cli.log("A captura usa a vista do MODELO: entre no viewport (duplo clique), ajuste o zoom "
+                             "e capture a partir da aba Modelo.")
+            return
+        vw = self.win.viewport
+        r = vw.mapToScene(vw.viewport().rect()).boundingRect()
+        self.push_undo()
+        L.capture_view_mode(target, (r.x(), r.y(), r.width(), r.height()), L.unit_mm(lay), mode)
+        lay.scale_note = "1:%d" % int(target.scale)
+        self.win.cli.log("Viewport %s do layout %s atualizado: 1:%g, centro (%.3f, %.3f)." %
+                         (target.name, lay.name, target.scale, target.center_x, target.center_y))
+        self.show_layout(lay.name)
+
+    @_guard
+    def manage(self):
+        from ui.layout_manager import LayoutManagerDialog
+        LayoutManagerDialog(self, self.win).exec()
+        self.refresh_tabs()
+        if self.current is not None:
+            self.rebuild()
+
+    @_guard
+    def print_layout(self):
+        name = self.current or self.model.current_layout
+        self.win._on_print({"source": name})
+
+    # ------------------------------------------------------------ persistencia
+    def save_sidecar(self, dxf_path):
+        try:
+            p = L.save_sidecar(self.model, dxf_path)
+            self.win.cli.log("Layouts salvos em %s" % p)
+        except Exception as exc:                      # noqa: BLE001
+            self.win.cli.log("Falha ao salvar layouts: %s" % exc)
+
+    def load_sidecar(self, dxf_path):
+        try:
+            n = L.load_sidecar(self.model, dxf_path)
+        except Exception as exc:                      # noqa: BLE001
+            self.win.cli.log("Falha ao ler layouts: %s" % exc)
+            n = 0
+        if n:
+            self.win.cli.log("%d layout(s) carregado(s) de %s" % (n, L.sidecar_path(dxf_path)))
+        return n
+
+
+# ---------------------------------------------------------------------- instalacao
+PS_ALIASES = {"PSPACE", "PAPER", "PAPERSPACE", "LAYOUTS"}
+MS_ALIASES = {"MSPACE", "MODELO", "MODEL"}
+
+
+def install(win):
+    ps = PaperSpace(win)
+    win.ps = ps
+    ps.ensure_default()
+    ps.refresh_tabs()
+
+    orig_after = win._after_model_change
+
+    def after():
+        orig_after()
+        ps.on_model_changed()
+
+    win._after_model_change = after
+    cm = win.commands
+    for nm in ("undo", "redo"):
+        orig = getattr(cm, nm)
+
+        def wrap(_o=orig):
+            _o()
+            ps.on_model_changed()
+
+        setattr(cm, nm, wrap)
+    orig_start = cm.start
+
+    def start(token, _o=orig_start):
+        up = (token or "").strip().upper()
+        if up in PS_ALIASES:
+            cm.cancel(silent=True)
+            ps.show_layout(ps.model.current_layout)
+            return
+        if up in MS_ALIASES:
+            cm.cancel(silent=True)
+            ps.show_model()
+            return
+        _o(token)
+
+    cm.start = start
+    QTimer.singleShot(0, lambda: _add_menu(win, ps))
+
+
+def _add_menu(win, ps):
+    try:
+        mb = win.menuBar()
+        m = QMenu("&Layout", win)
+        m.addAction("Modelo", lambda: ps.show_model())
+        m.addAction("Layout atual (Paper Space)", lambda: ps.show_layout(ps.model.current_layout))
+        m.addSeparator()
+        m.addAction("Novo layout", lambda: ps.new_layout())
+        m.addAction("Gerenciar layouts...", lambda: ps.manage())
+        m.addAction("Capturar vista atual (escala exata)", lambda: ps.capture_into_active("exact"))
+        m.addAction("Capturar vista atual (escala da lista mais proxima)", lambda: ps.capture_into_active("nearest"))
+        m.addAction("Imprimir layout...", lambda: ps.print_layout())
+        help_act = next((a for a in mb.actions() if a.text().replace("&", "") == "Help"), None)
+        if help_act is not None:
+            mb.insertMenu(help_act, m)
+        else:
+            mb.addMenu(m)
+    except Exception as exc:                          # noqa: BLE001
+        print("VitaCAD: menu Layout indisponivel:", exc)
+
+===== END FILE: ui/paper_space.py =====
+
+===== FILE: ui/paper_space.py.bak | BINARIO/IGNORADO | 28671 bytes | 4f351cfb69 =====
+
+===== FILE: ui/print_dialog.py | 20722 bytes | 041ba53b1e =====
+"""VitaCAD - Imprimir / Plotar (v3): Modelo (area + escala 1:N) ou Layout (Paper Space, 1:1 em mm).
+
+Origem "Modelo": extensao/tela/selecao/janela, escala padrao/exata/1:N, espessuras em mm.
+Origem "Layout": a folha inteira do layout (papel, margens, carimbo e viewports) sai em 1:1;
+o papel/orientacao do layout sao impostos ao dialogo.
+"""
+from __future__ import annotations
+
+import os
+
+from PySide6.QtCore import QRectF, QSizeF, Qt
+from PySide6.QtGui import QColor, QPageLayout, QPageSize, QPainter, QPen
+from PySide6.QtPrintSupport import QPrintPreviewDialog, QPrinter, QPrinterInfo
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDoubleSpinBox, QFileDialog, QFormLayout,
+                               QGraphicsScene, QHBoxLayout, QLabel, QMessageBox, QPushButton, QSpinBox, QVBoxLayout)
+
+from core import doc_ops
+from core import plot_setup as PS
+from ui.file_ops import items_rect
+from ui.print_render import prepare_items, restore_items
+
+PDF_LABEL = "PDF (arquivo)"
+MODEL_LABEL = "Modelo"
+_PAGE_IDS = {"A0": QPageSize.PageSizeId.A0, "A1": QPageSize.PageSizeId.A1, "A2": QPageSize.PageSizeId.A2,
+             "A3": QPageSize.PageSizeId.A3, "A4": QPageSize.PageSizeId.A4,
+             "Carta": QPageSize.PageSizeId.Letter, "Tabloide": QPageSize.PageSizeId.Tabloid}
+AREAS = ["Extensao do desenho", "Tela (vista atual)", "Selecao", "Janela (coordenadas)"]
+STYLES = [("Colorido (branco vira preto)", "color"), ("Preto e branco", "mono"), ("Tons de cinza", "gray")]
+
+
+def _spin(lo, hi, val, dec=3, step=1.0):
+    s = QDoubleSpinBox()
+    s.setDecimals(dec)
+    s.setRange(lo, hi)
+    s.setSingleStep(step)
+    s.setValue(val)
+    s.setKeyboardTracking(False)
+    return s
+
+
+class PlotDialog(QDialog):
+    def __init__(self, win, state=None):
+        super().__init__(win)
+        self.win = win
+        self.pick_requested = False
+        self._printers = []
+        self.setWindowTitle("VitaCAD - Imprimir / Plotar")
+        self.setMinimumWidth(520)
+        form = QFormLayout()
+
+        self.cb_source = QComboBox()
+        self.cb_source.addItem(MODEL_LABEL)
+        self.cb_source.addItems(list(win.model.layouts))
+        form.addRow("Origem:", self.cb_source)
+
+        self.cb_printer = QComboBox()
+        self.cb_printer.addItem(PDF_LABEL)
+        try:
+            names = list(QPrinterInfo.availablePrinterNames())
+            default = QPrinterInfo.defaultPrinterName()
+        except Exception:
+            names, default = [], ""
+        self.cb_printer.addItems(names)
+        if default in names:
+            self.cb_printer.setCurrentText(default)
+        form.addRow("Impressora:", self.cb_printer)
+        self.cb_paper = QComboBox()
+        self.cb_paper.addItems(list(PS.PAPERS))
+        self.cb_paper.setCurrentText("A3")
+        self.cb_orient = QComboBox()
+        self.cb_orient.addItems(["Paisagem", "Retrato"])
+        self.sp_margin = _spin(0, 50, 10.0, 1)
+        row = QHBoxLayout()
+        for w in (self.cb_paper, self.cb_orient, QLabel("Margem (mm):"), self.sp_margin):
+            row.addWidget(w)
+        form.addRow("Papel:", row)
+        self.cb_area = QComboBox()
+        self.cb_area.addItems(AREAS)
+        self.btn_pick = QPushButton("Desenhar janela na tela...")
+        arow = QHBoxLayout()
+        arow.addWidget(self.cb_area, 1)
+        arow.addWidget(self.btn_pick)
+        form.addRow("Area:", arow)
+        vis = self._view_rect()
+        self.sp_win = [_spin(-1e13, 1e13, v, 3, 1.0) for v in (vis.left(), vis.top(), vis.right(), vis.bottom())]
+        self.win_row = QHBoxLayout()
+        for lbl, sp in zip(("X1", "Y1", "X2", "Y2"), self.sp_win):
+            self.win_row.addWidget(QLabel(lbl))
+            self.win_row.addWidget(sp)
+        form.addRow("Janela:", self.win_row)
+        self.cb_unit = QComboBox()
+        self.cb_unit.addItems(["m", "cm", "mm"])
+        form.addRow("Unidade do desenho:", self.cb_unit)
+        self.scales = [("Ajustar (escala padrao)", "fit_std", 0.0), ("Ajustar (exata)", "fit", 0.0)]
+        self.scales += [("1:%g" % n, "fixed", float(n)) for n in PS.STD_SCALES]
+        self.scales.append(("Personalizada...", "fixed", None))
+        self.cb_scale = QComboBox()
+        self.cb_scale.addItems([s[0] for s in self.scales])
+        self.sp_scale = _spin(0.001, 1e7, 100.0, 3, 10.0)
+        srow = QHBoxLayout()
+        srow.addWidget(self.cb_scale, 1)
+        srow.addWidget(QLabel("1:"))
+        srow.addWidget(self.sp_scale)
+        form.addRow("Escala:", srow)
+        self.cb_style = QComboBox()
+        self.cb_style.addItems([s[0] for s in STYLES])
+        form.addRow("Estilo:", self.cb_style)
+        self.cb_lw = QComboBox()
+        self.cb_lw.addItems(["Espessuras das camadas", "Uniforme"])
+        self.sp_lw = _spin(0.05, 2.0, 0.25, 2, 0.05)
+        lrow = QHBoxLayout()
+        for w in (self.cb_lw, self.sp_lw, QLabel("mm")):
+            lrow.addWidget(w)
+        form.addRow("Espessuras:", lrow)
+        self.ck_frame = QCheckBox("Moldura da area de impressao")
+        self.sp_copies = QSpinBox()
+        self.sp_copies.setRange(1, 99)
+        crow = QHBoxLayout()
+        for w in (self.ck_frame, QLabel("Copias:"), self.sp_copies):
+            crow.addWidget(w)
+        form.addRow("", crow)
+        self.info = QLabel("")
+        self.info.setWordWrap(True)
+        btn_prev, btn_ok, btn_cancel = QPushButton("Pre-visualizar"), QPushButton("Imprimir / Gerar PDF"), QPushButton("Cancelar")
+        btn_ok.setObjectName("accent")
+        brow = QHBoxLayout()
+        brow.addStretch(1)
+        for b in (btn_prev, btn_ok, btn_cancel):
+            brow.addWidget(b)
+        root = QVBoxLayout(self)
+        root.addLayout(form)
+        root.addWidget(self.info)
+        root.addLayout(brow)
+        btn_prev.clicked.connect(self._preview)
+        btn_ok.clicked.connect(self._do_print)
+        btn_cancel.clicked.connect(self.reject)
+        self.btn_pick.clicked.connect(self._request_pick)
+
+        self._defaults_from_drawing()
+        if state:
+            self.set_state(state)
+        for w in (self.cb_source, self.cb_paper, self.cb_orient, self.cb_area, self.cb_unit, self.cb_scale,
+                  self.cb_style, self.cb_lw, self.cb_printer):
+            w.currentIndexChanged.connect(self._refresh)
+        for w in [self.sp_margin, self.sp_scale, self.sp_lw] + self.sp_win:
+            w.valueChanged.connect(self._refresh)
+        self._refresh()
+
+    # ------------------------------------------------------------ estado
+    def get_state(self):
+        return {"source": self.cb_source.currentText(), "printer": self.cb_printer.currentText(),
+                "paper": self.cb_paper.currentText(), "orient": self.cb_orient.currentIndex(),
+                "margin": self.sp_margin.value(), "area": self.cb_area.currentIndex(),
+                "win": tuple(s.value() for s in self.sp_win), "unit": self.cb_unit.currentText(),
+                "scale": self.cb_scale.currentIndex(), "scale_n": self.sp_scale.value(),
+                "style": self.cb_style.currentIndex(), "lw": self.cb_lw.currentIndex(),
+                "lw_mm": self.sp_lw.value(), "frame": self.ck_frame.isChecked(), "copies": self.sp_copies.value()}
+
+    def set_state(self, s):
+        """Aplica apenas as chaves presentes (permite {'source': 'Layout1'})."""
+        if "printer" in s:
+            self.cb_printer.setCurrentText(s["printer"])
+        if "paper" in s:
+            self.cb_paper.setCurrentText(s["paper"])
+        if "orient" in s:
+            self.cb_orient.setCurrentIndex(s["orient"])
+        if "margin" in s:
+            self.sp_margin.setValue(s["margin"])
+        if "unit" in s:
+            self.cb_unit.setCurrentText(s["unit"])
+        if "scale" in s:
+            self.cb_scale.setCurrentIndex(s["scale"])
+        if "scale_n" in s:
+            self.sp_scale.setValue(s["scale_n"])
+        if "style" in s:
+            self.cb_style.setCurrentIndex(s["style"])
+        if "lw" in s:
+            self.cb_lw.setCurrentIndex(s["lw"])
+        if "lw_mm" in s:
+            self.sp_lw.setValue(s["lw_mm"])
+        if "frame" in s:
+            self.ck_frame.setChecked(s["frame"])
+        if "copies" in s:
+            self.sp_copies.setValue(s["copies"])
+        for sp, v in zip(self.sp_win, s.get("win", ())):
+            sp.setValue(v)
+        if "area" in s:
+            self.cb_area.setCurrentIndex(s["area"])
+        if s.get("source") in [self.cb_source.itemText(i) for i in range(self.cb_source.count())]:
+            self.cb_source.setCurrentText(s["source"])
+
+    def _request_pick(self):
+        self.pick_requested = True
+        self.reject()
+
+    # ------------------------------------------------------------ origem
+    def _layout(self):
+        name = self.cb_source.currentText()
+        return None if name == MODEL_LABEL else self.win.model.layouts.get(name)
+
+    def _sync_layout_widgets(self):
+        lay = self._layout()
+        is_lay = lay is not None
+        if is_lay:
+            for w, f in ((self.cb_paper, lambda: self.cb_paper.setCurrentText(lay.size.upper())),
+                         (self.cb_orient, lambda: self.cb_orient.setCurrentIndex(0 if lay.landscape else 1))):
+                w.blockSignals(True)
+                f()
+                w.blockSignals(False)
+        for w in (self.cb_paper, self.cb_orient, self.sp_margin, self.cb_area, self.btn_pick, self.cb_unit,
+                  self.cb_scale, self.ck_frame):
+            w.setEnabled(not is_lay)
+
+    # ------------------------------------------------------------ dados
+    def _view_rect(self):
+        vp = self.win.viewport
+        return vp.mapToScene(vp.viewport().rect()).boundingRect()
+
+    def _defaults_from_drawing(self):
+        b = doc_ops.drawing_bounds(self.win.model)
+        if b is None:
+            return
+        w, h = b[2] - b[0], b[3] - b[1]
+        units = getattr(self.win.model, "dxf_units", None)
+        if units in (4, 5, 6):
+            self.cb_unit.setCurrentText({4: "mm", 5: "cm", 6: "m"}[units])
+        elif max(abs(b[0]), abs(b[1])) >= 1e5 or max(w, h) > 2000:
+            self.cb_unit.setCurrentText("m")
+        else:
+            self.cb_unit.setCurrentText("cm")
+        self.cb_orient.setCurrentText("Paisagem" if w >= h else "Retrato")
+
+    def _area_rect(self):
+        i = self.cb_area.currentIndex()
+        if i == 0:
+            return items_rect(self.win)
+        if i == 1:
+            return self._view_rect()
+        if i == 2:
+            sel = set(self.win.adapter.selected)
+            return items_rect(self.win, sel) if sel else None
+        x1, y1, x2, y2 = PS.window_bounds(*[s.value() for s in self.sp_win])
+        return QRectF(x1, y1, x2 - x1, y2 - y1)
+
+    def _setup(self):
+        _lbl, mode, v = self.scales[self.cb_scale.currentIndex()]
+        n = self.sp_scale.value() if v is None else (v if mode == "fixed" else 100.0)
+        return PS.PlotSetup(
+            paper=self.cb_paper.currentText(), landscape=self.cb_orient.currentIndex() == 0,
+            margin=self.sp_margin.value(), unit=self.cb_unit.currentText(), scale_mode=mode, scale_n=n,
+            style=STYLES[self.cb_style.currentIndex()][1],
+            lw_mode="layer" if self.cb_lw.currentIndex() == 0 else "uniform", uniform_mm=self.sp_lw.value(),
+            frame=self.ck_frame.isChecked(), copies=self.sp_copies.value())
+
+    def _has_content(self):
+        lay = self._layout()
+        return (lay is not None) or (self._area_rect() is not None)
+
+    def _refresh(self, *_):
+        self._sync_layout_widgets()
+        lay = self._layout()
+        self.sp_scale.setEnabled(lay is None and self.scales[self.cb_scale.currentIndex()][2] is None)
+        self.sp_lw.setEnabled(self.cb_lw.currentIndex() == 1)
+        for i in range(self.win_row.count()):
+            w = self.win_row.itemAt(i).widget()
+            if w is not None:
+                w.setEnabled(lay is None and self.cb_area.currentIndex() == 3)
+        if lay is not None:
+            W, H = lay.paper_size()
+            self.info.setText("Layout '%s' | folha %s %s (%.0f x %.0f mm) | %d viewport(s) | impresso em 1:1 "
+                              "(escala de cada viewport definida no layout)" %
+                              (lay.name, lay.size, "paisagem" if lay.landscape else "retrato", W, H, len(lay.viewports)))
+            return
+        rect = self._area_rect()
+        if rect is None or rect.width() < 0 or rect.height() < 0:
+            self.info.setText("Area vazia: desenhe algo, selecione objetos ou ajuste a janela.")
+            return
+        s = self._setup()
+        lay_ = PS.compute_layout(s, (rect.left(), rect.top(), rect.right(), rect.bottom()))
+        msg = "Folha %s %s (%.0f x %.0f mm) | area %.3f x %.3f (%s) | escala %s | impresso %.0f x %.0f mm" % (
+            s.paper, "paisagem" if s.landscape else "retrato", lay_.paper_w, lay_.paper_h, lay_.area_w,
+            lay_.area_h, s.unit, PS.scale_label(lay_.n), lay_.area_w * lay_.k, lay_.area_h * lay_.k)
+        if not lay_.fits:
+            msg += "\nATENCAO: nesta escala o desenho nao cabe na folha (sera cortado)."
+        self.info.setText(msg)
+
+    # ------------------------------------------------------------ impressora
+    def _make_printer(self, pdf_path=None):
+        name = self.cb_printer.currentText()
+        if pdf_path is not None or name == PDF_LABEL:
+            pr = QPrinter(QPrinter.PrinterMode.HighResolution)
+            pr.setOutputFormat(QPrinter.OutputFormat.PdfFormat)
+            if pdf_path:
+                pr.setOutputFileName(pdf_path)
+        else:
+            pr = QPrinter(QPrinterInfo.printerInfo(name), QPrinter.PrinterMode.HighResolution)
+        s = self._setup()
+        pid = _PAGE_IDS.get(s.paper)
+        if pid is not None:
+            pr.setPageSize(QPageSize(pid))
+        else:
+            w, h = PS.PAPERS[s.paper]
+            pr.setPageSize(QPageSize(QSizeF(w, h), QPageSize.Unit.Millimeter, s.paper))
+        pr.setPageOrientation(QPageLayout.Orientation.Landscape if s.landscape else QPageLayout.Orientation.Portrait)
+        pr.setFullPage(True)
+        pr.setCopyCount(s.copies)
+        pr.setColorMode(QPrinter.ColorMode.GrayScale if s.style in ("mono", "gray") else QPrinter.ColorMode.Color)
+        self._printers.append(pr)
+        return pr
+
+    def _paint(self, printer):
+        return self._paint_layout(printer) if self._layout() is not None else self._paint_model(printer)
+
+    def _begin(self, printer):
+        win = self.win
+        sel = set(win.adapter.selected)
+        win.grips.clear()
+        win.adapter.set_selection(set())
+        return sel
+
+    def _end(self, sel):
+        win = self.win
+        win.adapter.set_selection(sel)
+        win.grips.sync(win.adapter.selected)
+        win.viewport.viewport().update()
+
+    def _paint_model(self, printer):
+        s, rect = self._setup(), self._area_rect()
+        if rect is None:
+            raise RuntimeError("Area de impressao vazia.")
+        xmin, ymin, xmax, ymax = rect.left(), rect.top(), rect.right(), rect.bottom()
+        paper = printer.paperRect(QPrinter.Unit.Millimeter)
+        pw, ph = paper.width(), paper.height()
+        lay = PS.compute_layout(s, (xmin, ymin, xmax, ymax), paper=(pw, ph))
+        win = self.win
+        sel = self._begin(printer)
+        saved = prepare_items(win, s.style, s.lw_mode, s.uniform_mm, lay.k)
+        painter = QPainter(printer)
+        if not painter.isActive():
+            restore_items(saved)
+            self._end(sel)
+            raise RuntimeError("Nao foi possivel iniciar a impressao (impressora indisponivel).")
+        try:
+            painter.scale(painter.device().logicalDpiX() / 25.4, painter.device().logicalDpiY() / 25.4)  # 1 un = 1 mm
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+            painter.setRenderHint(QPainter.RenderHint.TextAntialiasing, True)
+            painter.fillRect(QRectF(0, 0, pw, ph), QColor("#FFFFFF"))
+            m = s.margin
+            area = QRectF(m, m, max(1.0, pw - 2 * m), max(1.0, ph - 2 * m))
+            if s.frame:
+                fp = QPen(QColor("#000000"))
+                fp.setWidthF(0.35)
+                painter.setPen(fp)
+                painter.setBrush(Qt.BrushStyle.NoBrush)
+                painter.drawRect(area)
+            painter.save()
+            painter.setClipRect(area)
+            painter.translate(lay.ox, lay.oy)
+            painter.scale(lay.k, -lay.k)
+            painter.translate(-xmin, -ymax)
+            src = QRectF(xmin, ymin, xmax - xmin, ymax - ymin)
+            win.scene.render(painter, src, src, Qt.AspectRatioMode.IgnoreAspectRatio)
+            painter.restore()
+        finally:
+            painter.end()
+            restore_items(saved)
+            self._end(sel)
+        return lay.n
+
+    def _paint_layout(self, printer):
+        from ui.paper_space import populate_scene
+        lay = self._layout()
+        s = self._setup()
+        W, H = lay.paper_size()
+        paper = printer.paperRect(QPrinter.Unit.Millimeter)
+        pw, ph = paper.width(), paper.height()
+        f = min(pw / W, ph / H)
+        ox, oy = (pw - W * f) / 2.0, (ph - H * f) / 2.0
+        win = self.win
+        sel = self._begin(printer)
+        scene = QGraphicsScene()
+        populate_scene(scene, win.ps, lay, False, (s.style, s.lw_mode, s.uniform_mm))
+        painter = QPainter(printer)
+        if not painter.isActive():
+            self._end(sel)
+            raise RuntimeError("Nao foi possivel iniciar a impressao (impressora indisponivel).")
+        try:
+            painter.scale(painter.device().logicalDpiX() / 25.4, painter.device().logicalDpiY() / 25.4)
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+            painter.setRenderHint(QPainter.RenderHint.TextAntialiasing, True)
+            painter.fillRect(QRectF(0, 0, pw, ph), QColor("#FFFFFF"))
+            painter.translate(ox, oy)
+            painter.scale(f, f)
+            src = QRectF(0, 0, W, H)
+            scene.render(painter, src, src, Qt.AspectRatioMode.IgnoreAspectRatio)
+        finally:
+            painter.end()
+            self._end(sel)
+        if abs(f - 1.0) > 1e-3:
+            win.cli.log("AVISO: papel da impressora (%.0f x %.0f mm) difere do layout (%.0f x %.0f mm); "
+                        "fator %.3f aplicado - as escalas dos viewports mudam." % (pw, ph, W, H, f))
+        return None
+
+    # ------------------------------------------------------------ acoes
+    def _preview(self):
+        try:
+            if not self._has_content():
+                QMessageBox.information(self, "VitaCAD", "Area de impressao vazia.")
+                return
+            printer = self._make_printer()
+            dlg = QPrintPreviewDialog(printer, self)
+            self._preview_dlg = dlg
+            dlg.paintRequested.connect(self._safe_paint)
+            dlg.resize(1100, 800)
+            dlg.exec()
+        except Exception as exc:                  # noqa: BLE001
+            self.win.cli.log("Erro na pre-visualizacao: %s" % exc)
+            QMessageBox.warning(self, "VitaCAD", "Erro na pre-visualizacao:\n%s" % exc)
+
+    def _safe_paint(self, printer):
+        try:
+            self._paint(printer)
+        except Exception as exc:                  # noqa: BLE001
+            self.win.cli.log("Erro ao renderizar: %s" % exc)
+
+    def _do_print(self):
+        try:
+            if not self._has_content():
+                QMessageBox.information(self, "VitaCAD", "Area de impressao vazia.")
+                return
+            lay = self._layout()
+            tag = ("layout %s" % lay.name) if lay is not None else None
+            if self.cb_printer.currentText() == PDF_LABEL:
+                dp = getattr(self.win, "_doc_path", None)
+                base = os.path.splitext(os.path.basename(dp))[0] if dp else "planta"
+                if lay is not None:
+                    base += "_" + lay.name
+                path, _ = QFileDialog.getSaveFileName(self, "VitaCAD - Salvar PDF", base + ".pdf", "PDF (*.pdf)")
+                if not path:
+                    return
+                if not path.lower().endswith(".pdf"):
+                    path += ".pdf"
+                n = self._paint(self._make_printer(pdf_path=path))
+                self.win.cli.log("PDF gerado: %s (%s)" % (path, tag or "escala " + PS.scale_label(n)))
+            else:
+                n = self._paint(self._make_printer())
+                self.win.cli.log("Enviado para %s (%s)" % (self.cb_printer.currentText(),
+                                                           tag or "escala " + PS.scale_label(n)))
+            self.accept()
+        except Exception as exc:                  # noqa: BLE001
+            self.win.cli.log("Erro ao imprimir: %s" % exc)
+            QMessageBox.warning(self, "VitaCAD", "Erro ao imprimir:\n%s" % exc)
+
+===== END FILE: ui/print_dialog.py =====
+
+===== FILE: ui/print_render.py | 2042 bytes | 4a64346427 =====
+"""VitaCAD - utilitarios de renderizacao para impressao (compartilhados por Imprimir e Paper Space)."""
+from __future__ import annotations
+
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QBrush, QColor, QPen
+
+from core import plot_setup as PS
+
+
+def qcolor(c, style):
+    n = QColor(PS.print_color(c.name(), style))
+    n.setAlpha(c.alpha())
+    return n
+
+
+def prepare_items(win, style, lw_mode, uniform_mm, k):
+    """Troca penas cosmeticas por penas em mm (k = mm de papel por unidade do desenho) e cores de
+    impressao nos itens do desenho. Retorna a lista para restore_items()."""
+    saved, model = [], win.model
+    for eid, lst in win.adapter.items.items():
+        e = model.entities.get(eid)
+        lw = 0.25
+        if e is not None:
+            try:
+                lw = float(model.effective(e)[2])
+            except Exception:
+                pass
+        w_mm = max(0.10, lw) if lw_mode == "layer" else uniform_mm
+        for it in lst:
+            pen = it.pen() if hasattr(it, "pen") else None
+            brush = it.brush() if hasattr(it, "brush") else None
+            saved.append((it, QPen(pen) if pen is not None else None, QBrush(brush) if brush is not None else None))
+            if pen is not None and pen.style() != Qt.PenStyle.NoPen:
+                np_ = QPen(pen)
+                np_.setCosmetic(False)
+                np_.setWidthF(w_mm / k)
+                np_.setColor(qcolor(pen.color(), style))
+                if pen.style() != Qt.PenStyle.SolidLine and pen.dashPattern():
+                    np_.setDashPattern([max(0.2, v * 0.35 / w_mm) for v in pen.dashPattern()])
+                it.setPen(np_)
+            if brush is not None and brush.style() != Qt.BrushStyle.NoBrush:
+                nb = QBrush(brush)
+                nb.setColor(qcolor(brush.color(), style))
+                it.setBrush(nb)
+    return saved
+
+
+def restore_items(saved):
+    for it, pen, brush in saved:
+        if pen is not None:
+            it.setPen(pen)
+        if brush is not None:
+            it.setBrush(brush)
+
+===== END FILE: ui/print_render.py =====
+
+===== FILE: ui/qt_messages.py | 1129 bytes | e10eb68934 =====
+"""VitaCAD - filtro de mensagens inofensivas do Qt no terminal.
+
+O Qt/Windows avisa 'Failed to create a precise timer with interval 20 ms, downgrading to a coarse one'
+quando o Windows nao concede um timer de alta resolucao a algum timer interno do Qt (animacoes de
+estilo etc.). O Qt cai para um timer comum e nada deixa de funcionar. O mesmo vale para o aviso de
+geometria minima de janelas ('Unable to set geometry ... Resulting geometry').
+
+Defina VITACAD_QT_VERBOSE=1 para ver todas as mensagens. Instalado por main.py antes do QApplication.
+"""
+from __future__ import annotations
+
+import os
+import sys
+
+SUPPRESS = (
+    "Failed to create a precise timer",
+    "QWindowsWindow::setGeometry: Unable to set geometry",
+)
+
+
+def should_suppress(msg):
+    s = str(msg)
+    return any(p in s for p in SUPPRESS)
+
+
+def install():
+    if os.environ.get("VITACAD_QT_VERBOSE"):
+        return False
+    from PySide6.QtCore import qInstallMessageHandler
+
+    def handler(_mode, _ctx, msg):
+        if should_suppress(msg):
+            return
+        sys.stderr.write(str(msg) + "\n")
+
+    qInstallMessageHandler(handler)
+    return True
+
+===== END FILE: ui/qt_messages.py =====
+
+===== FILE: ui/status_bar.py | 1899 bytes | 9c4543fa80 =====
+"""VitaCAD - barra de status sincronizada por sinais de CADState."""
+from __future__ import annotations
+
+from PySide6.QtCore import QSignalBlocker, Qt
+from PySide6.QtGui import QFont
+from PySide6.QtWidgets import QLabel, QPushButton, QStatusBar
+
+FLAGS = [("SNAP", "snap"), ("GRID", "grid"), ("ORTHO", "ortho"),
+         ("POLAR", "polar"), ("OSNAP", "osnap")]
+
+
+class CADStatusBar(QStatusBar):
+    def __init__(self, state, parent=None):
+        super().__init__(parent)
+        self.state = state
+        font = QFont("Consolas", 9)
+        font.setStyleHint(QFont.StyleHint.Monospace)
+        self.coords = QLabel("X: 0.0000, Y: 0.0000, Z: 0.0000")
+        self.coords.setFont(font)
+        self.coords.setMinimumWidth(320)
+        self.addWidget(self.coords)
+        self.buttons = {}
+        for label, attr in FLAGS:
+            b = QPushButton(label)
+            b.setObjectName("toggle")
+            b.setCheckable(True)
+            b.setChecked(bool(getattr(state, attr)))
+            b.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+            b.clicked.connect(lambda _=False, a=attr: state.toggle(a))
+            self.addPermanentWidget(b)
+            self.buttons[attr] = b
+        self.iso = QPushButton(state.isoplane.label)
+        self.iso.setObjectName("toggle")
+        self.iso.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.iso.clicked.connect(lambda: state.cycle_isoplane())
+        self.addPermanentWidget(self.iso)
+        state.changed.connect(self._on_state)
+
+    def _on_state(self, name, value):
+        if name in self.buttons:
+            b = self.buttons[name]
+            if b.isChecked() != bool(value):
+                with QSignalBlocker(b):
+                    b.setChecked(bool(value))
+        elif name == "isoplane":
+            self.iso.setText(value.label)
+
+    def set_coordinates(self, x, y):
+        self.coords.setText(f"X: {x:.4f}, Y: {y:.4f}, Z: 0.0000")
+
+===== END FILE: ui/status_bar.py =====
+
+===== FILE: ui/style.py | 6664 bytes | f10819f854 =====
+"""VitaCAD - QSS grafite/blueprint com barras de rolagem proprias."""
+from __future__ import annotations
+
+TEMPLATE = """
+* { outline: none; }
+QWidget { background: #14181F; color: #D6DCE6; font-size: 12px;
+          font-family: "Segoe UI", "Inter", Arial, sans-serif; }
+QMainWindow, QDialog { background: #0E1218; }
+QMainWindow::separator { background: #232A35; width: 4px; height: 4px; }
+QMainWindow::separator:hover { background: __ACCENT__; }
+QMenuBar { background: qlineargradient(x1:0,y1:0,x2:0,y2:1, stop:0 #1D2430, stop:1 #161C25);
+           border-bottom: 1px solid #262F3D; padding: 2px 4px; }
+QMenuBar::item { padding: 5px 10px; background: transparent; border-radius: 4px; }
+QMenuBar::item:selected { background: __ACCENT__; color: #05070C; }
+QMenu { background: #191F29; border: 1px solid #2C3644; padding: 4px; }
+QMenu::item { padding: 6px 26px 6px 14px; border-radius: 4px; }
+QMenu::item:selected { background: __ACCENT__; color: #05070C; }
+QMenu::separator { height: 1px; background: #2C3644; margin: 5px 8px; }
+QToolBar { background: #171D26; border: 1px solid #242C39; spacing: 3px; padding: 4px; }
+QToolBar::separator { background: #2C3644; width: 1px; margin: 4px 5px; }
+QToolButton { background: transparent; border: 1px solid transparent; padding: 5px;
+              border-radius: 5px; color: #C3CBD8; }
+QToolButton:hover { background: #22303F; border-color: __ACCENT__; color: #FFFFFF; }
+QToolButton:pressed, QToolButton:checked { background: __ACCENT__; color: #05070C; }
+QDockWidget { color: #93A0B4; font-weight: 600; }
+QDockWidget::title { background: #19202B; padding: 6px 10px; border-bottom: 1px solid #262F3D; }
+QDockWidget::close-button, QDockWidget::float-button { background: transparent; border: none; }
+QTextEdit, QLineEdit, QPlainTextEdit, QSpinBox, QDoubleSpinBox, QComboBox {
+    background: #0B0F15; color: #E6ECF5; border: 1px solid #2A3341;
+    border-radius: 4px; padding: 4px 6px; selection-background-color: __ACCENT__;
+    selection-color: #05070C; }
+QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus { border-color: __ACCENT__; }
+QComboBox::drop-down { border: none; width: 16px; }
+QComboBox QAbstractItemView { background: #151B24; border: 1px solid #2C3644;
+    selection-background-color: __ACCENT__; selection-color: #05070C; }
+QSpinBox::up-button, QDoubleSpinBox::up-button, QSpinBox::down-button, QDoubleSpinBox::down-button {
+    background: #1D2531; border: none; width: 14px; }
+QSpinBox::up-button:hover, QDoubleSpinBox::up-button:hover,
+QSpinBox::down-button:hover, QDoubleSpinBox::down-button:hover { background: __ACCENT__; }
+QPushButton { background: #1E2733; border: 1px solid #2E3948; border-radius: 5px;
+              padding: 6px 12px; color: #D6DCE6; }
+QPushButton:hover { background: #26333F; border-color: __ACCENT__; }
+QPushButton:pressed { background: __ACCENT__; color: #05070C; }
+QPushButton#accent { background: __ACCENT__; color: #05070C; border: none; font-weight: 700; }
+QPushButton#accent:hover { background: __ACCENT_LT__; }
+QPushButton#danger { background: #2A1A1E; border: 1px solid #7A2230; color: #FF8A94; }
+QPushButton#danger:hover { background: #FF3B30; color: #FFFFFF; border-color: #FF3B30; }
+QPushButton#toggle { background: #10161E; border: 1px solid #263041; padding: 3px 9px;
+                     font-size: 11px; color: #6E7C90; font-weight: 700; letter-spacing: .5px; }
+QPushButton#toggle:checked { background: __ACCENT__; color: #05070C; border-color: __ACCENT_LT__; }
+QCheckBox { spacing: 7px; color: #B7C1D0; }
+QCheckBox::indicator { width: 15px; height: 15px; border-radius: 3px;
+                       border: 1px solid #38434F; background: #0B0F15; }
+QCheckBox::indicator:checked { background: __ACCENT__; border-color: __ACCENT_LT__; }
+QCheckBox::indicator:hover { border-color: __ACCENT__; }
+QSlider::groove:horizontal { height: 4px; background: #232C39; border-radius: 2px; }
+QSlider::sub-page:horizontal { background: __ACCENT__; border-radius: 2px; }
+QSlider::handle:horizontal { width: 14px; height: 14px; margin: -6px 0; border-radius: 7px;
+                             background: #E6ECF5; border: 2px solid __ACCENT__; }
+QSlider::handle:horizontal:hover { background: __ACCENT_LT__; }
+QTableWidget, QListWidget, QTreeWidget { background: #0B0F15; border: 1px solid #232C39;
+    gridline-color: #1B2330; alternate-background-color: #10161E; }
+QTableWidget::item, QListWidget::item { padding: 4px 6px; }
+QTableWidget::item:selected, QListWidget::item:selected { background: __ACCENT__; color: #05070C; }
+QHeaderView::section { background: #19202B; color: #8C99AC; padding: 5px 6px;
+                       border: none; border-right: 1px solid #232C39; font-weight: 700; }
+QTableCornerButton::section { background: #19202B; border: none; }
+QTabWidget::pane { border: 1px solid #242C39; background: #10151D; top: -1px; }
+QTabBar::tab { background: #151C25; color: #8C99AC; padding: 7px 14px;
+               border: 1px solid #242C39; border-bottom: none; }
+QTabBar::tab:selected { background: #10151D; color: __ACCENT__; border-bottom: 2px solid __ACCENT__; }
+QTabBar::tab:hover:!selected { color: #D6DCE6; }
+QStatusBar { background: #171D26; border-top: 1px solid #262F3D; color: #93A0B4; }
+QStatusBar QLabel { background: transparent; }
+QToolTip { background: #0B0F15; color: #E6ECF5; border: 1px solid __ACCENT__; padding: 5px 8px; }
+QScrollBar:vertical { background: #0B0F15; width: 11px; margin: 0; border-left: 1px solid #1B2330; }
+QScrollBar::handle:vertical { background: #2C3A4B; min-height: 28px; border-radius: 5px; margin: 2px; }
+QScrollBar::handle:vertical:hover { background: __ACCENT__; }
+QScrollBar::handle:vertical:pressed { background: __ACCENT_LT__; }
+QScrollBar:horizontal { background: #0B0F15; height: 11px; margin: 0; border-top: 1px solid #1B2330; }
+QScrollBar::handle:horizontal { background: #2C3A4B; min-width: 28px; border-radius: 5px; margin: 2px; }
+QScrollBar::handle:horizontal:hover { background: __ACCENT__; }
+QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; background: none; border: none; }
+QScrollBar::add-page, QScrollBar::sub-page { background: none; }
+QLabel#h1 { color: __ACCENT__; font-size: 12px; font-weight: 800; letter-spacing: 1.2px; }
+QLabel#muted { color: #6E7C90; font-size: 11px; }
+QLabel#value { color: #E6ECF5; font-family: Consolas, monospace; }
+QFrame#card { background: #10161E; border: 1px solid #232C39; border-radius: 6px; }
+"""
+
+
+def build_qss(accent: str = "#00D3E0") -> str:
+    from PySide6.QtGui import QColor
+    light = QColor(accent).lighter(125).name()
+    return TEMPLATE.replace("__ACCENT_LT__", light).replace("__ACCENT__", accent)
+
+
+QSS = build_qss()
+
+===== END FILE: ui/style.py =====
+
+===== FILE: ui/topo2_panels.py | 21734 bytes | eeb0191fe8 =====
+"""VitaCAD FASE 2 TOPO - painel parametrico generico (spec -> formulario)."""
+from __future__ import annotations
+
+import math
+
+from PySide6.QtCore import QSignalBlocker, Qt, Signal
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog,
+                               QFormLayout, QFrame, QHBoxLayout, QLabel, QLineEdit,
+                               QPushButton, QScrollArea, QSpinBox, QTabWidget,
+                               QTextEdit, QVBoxLayout, QWidget)
+
+from core import raster as raster_mod
+from model import cad_tools, roadwork, sheet, terrain2
+
+
+def _mk_field(spec):
+    key, label, kind, default = spec
+    if kind == "f":
+        w = QDoubleSpinBox()
+        w.setRange(-1e12, 1e12)
+        w.setDecimals(4)
+        w.setValue(float(default))
+        w.setKeyboardTracking(False)
+    elif kind == "i":
+        w = QSpinBox()
+        w.setRange(-1000000, 1000000)
+        w.setValue(int(default))
+    elif kind == "b":
+        w = QCheckBox()
+        w.setChecked(bool(default))
+    elif kind == "c":
+        w = QComboBox()
+        w.addItems([str(x) for x in default[0]])
+        w.setCurrentText(str(default[1]))
+    else:
+        w = QLineEdit(str(default))
+    return key, label, kind, w
+
+
+def _val(kind, w):
+    if kind == "f":
+        return w.value()
+    if kind == "i":
+        return w.value()
+    if kind == "b":
+        return w.isChecked()
+    if kind == "c":
+        return w.currentText()
+    return w.text()
+
+
+class Topo2Panel(QWidget):
+    changed = Signal()
+
+    def __init__(self, model, adapter, commands, viewport, window=None, parent=None):
+        super().__init__(parent)
+        self.model, self.adapter = model, adapter
+        self.commands, self.viewport, self.window = commands, viewport, window
+        self._report = ""
+        root = QVBoxLayout(self)
+        root.setContentsMargins(8, 8, 8, 8)
+        root.setSpacing(6)
+        h = QLabel("VITACAD TOPO - FASE 2")
+        h.setObjectName("h1")
+        root.addWidget(h)
+        self.tabs = QTabWidget()
+        root.addWidget(self.tabs, 3)
+        self._fields = {}
+        for name, specs, runner in self._ops():
+            self.tabs.addTab(self._build_tab(name, specs, runner), name)
+        self.out = QTextEdit()
+        self.out.setReadOnly(True)
+        root.addWidget(self.out, 2)
+        row = QHBoxLayout()
+        for txt, fn in (("Salvar TXT", self._save_txt), ("Salvar CSV", self._save_csv)):
+            b = QPushButton(txt)
+            b.clicked.connect(lambda _=False, f=fn: f())
+            row.addWidget(b)
+        root.addLayout(row)
+
+    def _build_tab(self, name, specs, runner):
+        w = QWidget()
+        lay = QVBoxLayout(w)
+        form = QFormLayout()
+        keys = []
+        for sp in specs:
+            key, label, kind, widget = _mk_field(sp)
+            self._fields[name + "." + key] = (kind, widget)
+            keys.append(key)
+            lb = QLabel(label)
+            lb.setObjectName("muted")
+            form.addRow(lb, widget)
+        host = QWidget()
+        host.setLayout(form)
+        sc = QScrollArea()
+        sc.setWidgetResizable(True)
+        sc.setFrameShape(QFrame.Shape.NoFrame)
+        sc.setWidget(host)
+        lay.addWidget(sc, 1)
+        b = QPushButton("Executar " + name)
+        b.setObjectName("accent")
+        b.clicked.connect(lambda _=False, n=name, ks=keys, r=runner: self._run(n, ks, r))
+        lay.addWidget(b)
+        return w
+
+    def _params(self, name, keys):
+        return {k: _val(*self._fields[name + "." + k]) for k in keys}
+
+    def _run(self, name, keys, runner):
+        try:
+            txt = runner(self._params(name, keys))
+        except Exception as exc:
+            txt = "ERRO em " + name + ": " + str(exc)
+        self._report = txt or "(sem saida)"
+        self.out.setPlainText(self._report)
+        self.commands.cli.log("TOPO2 " + name + " concluido.")
+        self.changed.emit()
+
+    def show_tab(self, i):
+        if 0 <= i < self.tabs.count():
+            self.tabs.setCurrentIndex(i)
+
+    def _sync(self, ids=None):
+        if ids:
+            for i in ids:
+                self.adapter.add(i)
+        else:
+            self.adapter.rebuild()
+        self.viewport.viewport().update()
+
+    def _sel_poly(self, closed=True):
+        for eid in sorted(self.adapter.selected):
+            e = self.model.entities.get(eid)
+            if e is not None and e.kind in ("polyline", "hatch") and len(e.points) >= (3 if closed else 2):
+                return [(p[0], p[1]) for p in e.points]
+        return None
+
+    def _sel_two(self):
+        polys = []
+        for eid in sorted(self.adapter.selected):
+            e = self.model.entities.get(eid)
+            if e is not None and e.kind in ("polyline", "line") and len(e.points) >= 2:
+                polys.append([(p[0], p[1]) for p in e.points])
+        return polys[:2]
+
+    def _tin(self, name="MDT"):
+        pts = self.model.surface_points(name) if hasattr(self.model, "surface_points") else []
+        if not pts and hasattr(self.model, "points_xyz"):
+            pts = self.model.points_xyz()
+        if len(pts) < 3:
+            raise ValueError("Superficie " + name + " inexistente: gere o MDT (aba Topo) ou cadastre pontos.")
+        bl = list(self.model.breaklines.values()) if getattr(self.model, "breaklines", None) else []
+        return terrain2.TIN2(pts, bl, 0.0)
+
+    def _save_txt(self):
+        p, _ = QFileDialog.getSaveFileName(self, "VitaCAD - Relatorio", "topo2.txt", "Texto (*.txt)")
+        if p:
+            with open(p, "wb") as fh:
+                fh.write(self._report.encode("utf-8"))
+            self.commands.cli.log("Relatorio salvo: " + p)
+
+    def _save_csv(self):
+        p, _ = QFileDialog.getSaveFileName(self, "VitaCAD - CSV", "topo2.csv", "CSV (*.csv)")
+        if p:
+            with open(p, "wb") as fh:
+                fh.write(self._report.encode("utf-8"))
+            self.commands.cli.log("CSV salvo: " + p)
+
+    # ------------------------------------------------------------- operacoes
+    def _ops(self):
+        return [
+            ("Edicao", [("radius", "Raio fillet (m)", "f", 5.0),
+                        ("factor", "Fator de escala", "f", 2.0),
+                        ("bx", "Base escala X", "f", 0.0),
+                        ("by", "Base escala Y", "f", 0.0),
+                        ("wx0", "Janela stretch Xmin", "f", 0.0),
+                        ("wy0", "Janela stretch Ymin", "f", 0.0),
+                        ("wx1", "Janela stretch Xmax", "f", 100.0),
+                        ("wy1", "Janela stretch Ymax", "f", 100.0),
+                        ("dx", "Stretch dX", "f", 10.0),
+                        ("dy", "Stretch dY", "f", 0.0),
+                        ("allow_scale", "ALIGN permitir escala", "b", True)], self._op_edit),
+            ("Multilinha/Talude", [("offsets", "Offsets assinados (virgula)", "s", "-1.5,0,1.5"),
+                                   ("spacing", "Espacamento talude (m)", "f", 5.0),
+                                   ("short", "Razao traco curto", "f", 0.45),
+                                   ("closed", "Multilinha fechada", "b", False)], self._op_mline),
+            ("MDT tematico", [("surface", "Superficie", "s", "MDT"),
+                              ("step", "Passo da celula (m)", "f", 5.0),
+                              ("interval", "Equidistancia hipsometrica", "f", 5.0),
+                              ("water", "Cota lamina d agua", "f", 100.0),
+                              ("mode", "Mapa", "c", (["declividade", "hipsometrico", "inundacao"], "declividade")),
+                              ("solid", "Preencher solido", "b", True),
+                              ("blstep", "Densificar breaklines (0=nao)", "f", 0.0)], self._op_theme),
+            ("Plato/Volume", [("surface_a", "Superficie natural", "s", "MDT"),
+                              ("surface_b", "Superficie projeto", "s", "PROJETO"),
+                              ("z0", "Cota do plato", "f", 100.0),
+                              ("gx", "Caimento X (%)", "f", 0.0),
+                              ("gy", "Caimento Y (%)", "f", 0.0),
+                              ("cut", "Talude corte 1V:nH", "f", 1.0),
+                              ("fill", "Talude aterro 1V:nH", "f", 1.5),
+                              ("ring", "Largura faixa talude (m)", "f", 0.0),
+                              ("step", "Passo (m)", "f", 5.0),
+                              ("mode", "Calculo", "c", (["plato", "entre_mdt"], "plato"))], self._op_volume),
+            ("Arruamento", [("step", "Intervalo secoes (m)", "f", 20.0),
+                            ("width", "Meia-largura (m)", "f", 20.0),
+                            ("grade", "Greide inicial (m)", "f", 100.0),
+                            ("gpct", "Rampa greide (%)", "f", 0.0),
+                            ("lane", "Largura faixa (m)", "f", 3.5),
+                            ("lanes", "Numero de faixas", "i", 2),
+                            ("cs", "Abaulamento (%)", "f", -2.0),
+                            ("shoulder", "Acostamento (m)", "f", 1.0),
+                            ("draw", "Desenhar secoes", "b", True)], self._op_road),
+            ("Loteamento", [("frontage", "Testada minima (m)", "f", 12.0),
+                            ("minarea", "Area minima (m2)", "f", 300.0),
+                            ("front", "Indice do lado testada", "i", 0),
+                            ("depth", "Profundidade (0=auto)", "f", 0.0),
+                            ("quadra", "Nome da quadra", "s", "Q01"),
+                            ("labels", "Rotular lotes", "b", True)], self._op_lots),
+            ("Prancha INCRA", [("size", "Formato", "c", (["A0", "A1", "A2", "A3", "A4"], "A3")),
+                               ("scale", "Escala 1:N", "f", 1000.0),
+                               ("grid", "Passo malha UTM (m)", "f", 100.0),
+                               ("ox", "Origem prancha X", "f", 0.0),
+                               ("oy", "Origem prancha Y", "f", 0.0),
+                               ("situation", "Gerar planta de situacao", "b", True),
+                               ("north", "Inserir norte", "b", True)], self._op_sheet),
+            ("Raster", [("path", "Arquivo de imagem", "s", ""),
+                        ("pixel", "Tamanho do pixel (m)", "f", 1.0),
+                        ("xmin", "X minimo (canto sup-esq)", "f", 0.0),
+                        ("ymax", "Y maximo (canto sup-esq)", "f", 0.0),
+                        ("useworld", "Ler world file existente", "b", True),
+                        ("opacity", "Opacidade 0-1", "f", 0.8)], self._op_raster),
+        ]
+
+    def _op_edit(self, p):
+        ids = sorted(self.adapter.selected)
+        if not ids:
+            return "Selecione objetos no desenho antes de executar."
+        self.commands.push_undo()
+        log = []
+        for eid in ids:
+            e = self.model.entities.get(eid)
+            if e is None or not self.model.is_editable(e):
+                continue
+            pts, moved = cad_tools.stretch_points(
+                e.points, (p["wx0"], p["wy0"], p["wx1"], p["wy1"]), p["dx"], p["dy"])
+            if moved:
+                e.points = pts
+                log.append("stretch " + str(eid) + ": " + str(moved) + " vertices")
+            self.adapter.add(eid)
+        self._sync()
+        return ("EDICAO AVANCADA" + chr(10)
+                + "Objetos selecionados: " + str(len(ids)) + chr(10)
+                + "Fillet R=" + str(p["radius"]) + " | escala=" + str(p["factor"]) + chr(10)
+                + "Para FILLET/SCALE/ALIGN/MATCHPROP use tambem a linha de comando." + chr(10)
+                + chr(10).join(log))
+
+    def _op_mline(self, p):
+        polys = self._sel_two()
+        if not polys:
+            return "Selecione uma polilinha (multilinha) ou duas (crista e pe do talude)."
+        self.commands.push_undo()
+        ids = []
+        if len(polys) == 1:
+            offs = [float(x) for x in str(p["offsets"]).replace(";", ",").split(",") if x.strip()]
+            for off, poly in cad_tools.multiline(polys[0], offs, p["closed"]):
+                if len(poly) >= 2:
+                    ids.append(self.model.draw_poly_on("TOPO_MLINE", poly, p["closed"]))
+            txt = "MULTILINHA: " + str(len(ids)) + " linhas paralelas."
+        else:
+            ticks = cad_tools.slope_ticks(polys[0], polys[1], p["spacing"], p["short"])
+            for a, b in ticks:
+                ids.append(self.model.draw_poly_on("TOPO_TALUDE", [a, b], False))
+            txt = "TALUDE: " + str(len(ticks)) + " tracos gerados."
+        self._sync(ids)
+        return txt
+
+    def _op_theme(self, p):
+        poly = self._sel_poly()
+        if poly is None:
+            return "Selecione o poligono limite do mapa tematico."
+        pts = self.model.surface_points(p["surface"])
+        if len(pts) < 3 and hasattr(self.model, "points_xyz"):
+            pts = self.model.points_xyz()
+        if len(pts) < 3:
+            return "Sem pontos 3D para gerar MDT."
+        bl = list(self.model.breaklines.values())
+        tin = terrain2.TIN2(pts, bl, p["blstep"])
+        mode = p["mode"]
+        self.commands.push_undo()
+        if mode == "declividade":
+            res = terrain2.slope_map(tin, poly, p["step"])
+            ids = self.model.draw_thematic(res["cells"], "TEMA_DECL_", p["solid"])
+            lines = ["MAPA DE DECLIVIDADE  passo=" + str(res["step"]) + " m",
+                     "Classe,Faixa_%,Area_m2"]
+            for k, (lo, hi) in enumerate(res["classes"]):
+                lines.append(str(k + 1) + "," + str(lo) + "-" + str(hi) + ","
+                             + f"{res['areas'].get(k, 0.0):.3f}")
+        elif mode == "hipsometrico":
+            res = terrain2.hypsometric_map(tin, poly, p["interval"], p["step"])
+            ids = self.model.draw_thematic(res["cells"], "TEMA_DECL_", p["solid"])
+            lines = ["MAPA HIPSOMETRICO  equidistancia=" + str(res["interval"]),
+                     "Faixa_ini,Area_m2"]
+            for k in sorted(res["areas"]):
+                lines.append(f"{k * res['interval']:.2f},{res['areas'][k]:.3f}")
+        else:
+            res = terrain2.flood_map(tin, poly, p["water"], p["step"])
+            ids = self.model.draw_thematic(res["cells"], "TEMA_AGUA", p["solid"])
+            lines = ["MAPA DE INUNDACAO  cota=" + str(res["water_level"]),
+                     "Area_alagada_m2," + f"{res['area']:.3f}",
+                     "Volume_alagado_m3," + f"{res['volume']:.3f}"]
+        self.model.thematic[mode] = {"areas": res.get("areas", {}), "step": res["step"]}
+        self._sync(ids)
+        lines.append("Entidades desenhadas: " + str(len(ids)))
+        lines.append("Triangulos MDT: " + str(len(tin.tris)))
+        return chr(10).join(lines)
+
+    def _op_volume(self, p):
+        poly = self._sel_poly()
+        if poly is None:
+            return "Selecione o poligono da plataforma / area de comparacao."
+        pa = self.model.surface_points(p["surface_a"])
+        if len(pa) < 3 and hasattr(self.model, "points_xyz"):
+            pa = self.model.points_xyz()
+        if len(pa) < 3:
+            return "Superficie natural sem pontos."
+        ta = terrain2.TIN2(pa, list(self.model.breaklines.values()), 0.0)
+        self.commands.push_undo()
+        if p["mode"] == "entre_mdt":
+            pb = self.model.surface_points(p["surface_b"])
+            if len(pb) < 3:
+                return "Superficie de projeto " + p["surface_b"] + " nao existe."
+            tb = terrain2.TIN2(pb, [], 0.0)
+            v = terrain2.volume_between(ta, tb, poly, p["step"])
+            ids = [self.model.draw_poly_on("PROJETO_PLATO", poly, True)]
+            txt = ["VOLUME ENTRE MDTs", "Corte_m3," + f"{v['corte']:.3f}",
+                   "Aterro_m3," + f"{v['aterro']:.3f}", "Saldo_m3," + f"{v['saldo']:.3f}",
+                   "Celulas," + str(v["celulas"])]
+        else:
+            v = terrain2.plateau_volume(ta, poly, p["z0"], p["gx"], p["gy"], p["step"],
+                                        p["cut"], p["fill"], p["ring"])
+            ids = [self.model.draw_poly_on("PROJETO_PLATO", poly, True)]
+            if p["ring"] > 0:
+                ring = cad_tools.offset_polyline(poly, p["ring"], -1.0, True)
+                if len(ring) >= 3:
+                    ids.append(self.model.draw_poly_on("PROJETO_TALUDE", ring, True))
+            txt = ["PLATO (plano/inclinado)",
+                   "Corte_interno_m3," + f"{v['corte']:.3f}",
+                   "Aterro_interno_m3," + f"{v['aterro']:.3f}",
+                   "Talude_corte_m3," + f"{v['talude_corte']:.3f}",
+                   "Talude_aterro_m3," + f"{v['talude_aterro']:.3f}",
+                   "TOTAL_corte_m3," + f"{v['total_corte']:.3f}",
+                   "TOTAL_aterro_m3," + f"{v['total_aterro']:.3f}",
+                   "AVISO: taludes estimados por faixa de distancia; confira com secoes."]
+        self._sync(ids)
+        return chr(10).join(txt)
+
+    def _op_road(self, p):
+        axis = self._sel_poly(closed=False)
+        if axis is None or len(axis) < 2:
+            return "Selecione a polilinha do eixo viario."
+        tin = self._tin()
+        tpl = roadwork.road_template(p["lane"], p["lanes"], p["cs"], p["shoulder"])
+        res = roadwork.road_earthwork(tin, axis, p["step"], p["width"],
+                                      p["grade"], p["gpct"], tpl)
+        self.commands.push_undo()
+        ids = [self.model.draw_poly_on("VIA_EIXO", axis, False)]
+        if p["draw"]:
+            b = tin.bounds()
+            base_y = (b[1] - 60.0) if b else -100.0
+            for k, r in enumerate(res["secoes"][:60]):
+                ox = (b[0] if b else 0.0) + k * (2.4 * p["width"])
+                pts = [(ox + o, base_y + (z) * 2.0) for o, z in r["samples"]]
+                ids.append(self.model.draw_poly_on("VIA_GABARITO", pts, False))
+                gz = r["greide"]
+                gp = [(ox + o, base_y + (gz + dz) * 2.0) for o, dz in tpl]
+                ids.append(self.model.draw_poly_on("VIA_EIXO", gp, False))
+        self.model.draw_poly_on("VIA_EIXO", axis, False)
+        self._sync(ids)
+        return roadwork.service_note(res)
+
+    def _op_lots(self, p):
+        poly = self._sel_poly()
+        if poly is None:
+            return "Selecione a polilinha fechada da quadra."
+        lots = cad_tools.subdivide_lots(poly, p["frontage"], p["minarea"],
+                                        int(p["front"]), p["depth"] or None)
+        if not lots:
+            return "Nenhum lote gerado (verifique testada/area minima)."
+        self.commands.push_undo()
+        ids = []
+        lines = ["LOTEAMENTO " + p["quadra"], "Lote,Area_m2,Testada_m"]
+        for lt in lots:
+            name = p["quadra"] + "-" + lt["lote"]
+            ids.append(self.model.draw_poly_on("LOTEAMENTO", lt["poligono"], True))
+            if p["labels"]:
+                cx = sum(q[0] for q in lt["poligono"]) / len(lt["poligono"])
+                cy = sum(q[1] for q in lt["poligono"]) / len(lt["poligono"])
+                ids.append(self.model.draw_text_on("LOTE_ROTULOS", (cx, cy), name))
+            lines.append(name + "," + f"{lt['area']:.3f}" + "," + f"{lt['testada']:.3f}")
+            self.model.lots.append({"nome": name, "poligono": lt["poligono"], "area": lt["area"]})
+        total = sum(l["area"] for l in lots)
+        lines.append("TOTAL," + f"{total:.3f}")
+        lines.append("Area quadra," + f"{cad_tools.area(poly):.3f}")
+        self._sync(ids)
+        return chr(10).join(lines)
+
+    def _op_sheet(self, p):
+        poly = self._sel_poly()
+        b = self.model.bounds()
+        origin = (p["ox"], p["oy"])
+        sh = sheet.sheet_polys(p["size"], p["scale"], origin)
+        self.commands.push_undo()
+        ids = self.model.draw_prims(sh["prims"])
+        if b:
+            ids += self.model.draw_prims(sheet.coord_grid(b, p["grid"],
+                                                          max(2.0, p["scale"] / 250.0),
+                                                          max(2.0, p["scale"] / 300.0)))
+        if p["north"]:
+            ids += self.model.draw_prims(sheet.north_arrow(
+                (origin[0] + sh["W"] * 0.08, origin[1] + sh["H"] * 0.80), sh["H"] * 0.06))
+        if p["situation"] and poly:
+            ids += self.model.draw_prims(sheet.situation_plan(
+                poly, (origin[0] + sh["W"] * 0.05, origin[1] + sh["H"] * 0.10),
+                sh["H"] * 0.22))
+        entries = [("Perimetro", "LEGAL_PERIMETRO" if "LEGAL_PERIMETRO" in self.model.layers else "PAREDES"),
+                   ("Eixos", "EIXOS"), ("Cotas", "COTAS")]
+        ids += self.model.draw_prims(sheet.legend(entries,
+                                                  (origin[0] + sh["W"] * 0.05,
+                                                   origin[1] + sh["H"] * 0.55),
+                                                  sh["H"] * 0.02))
+        self.model.sheets.append({"formato": p["size"], "escala": p["scale"]})
+        self._sync(ids)
+        return ("PRANCHA " + p["size"] + " 1:" + str(int(p["scale"])) + chr(10)
+                + "Dimensao no desenho: " + f"{sh['W']:.2f}" + " x " + f"{sh['H']:.2f}" + " m" + chr(10)
+                + "Entidades: " + str(len(ids)) + chr(10)
+                + "AVISO: layout de carimbo/malha e um modelo editavel; adequar a norma vigente.")
+
+    def _op_raster(self, p):
+        path = p["path"].strip()
+        if not path:
+            return "Informe o caminho da imagem (ou use o botao do menu Raster)."
+        if self.window is not None and hasattr(self.window, "add_raster"):
+            msg = self.window.add_raster(path, p["pixel"], p["xmin"], p["ymax"],
+                                         p["useworld"], p["opacity"])
+            return msg
+        return "Janela nao suporta raster nesta configuracao."
+
+===== END FILE: ui/topo2_panels.py =====
+
+===== FILE: ui/topo_panels.py | 42586 bytes | a55b00800b =====
+"""VitaCAD Topo - painel com abas (Pontos, Poligonal, Nivel, Areas, Superficie,
+Curvas, Coordenadas, Quantitativos, Relatorios). Estilo coerente com ui/panels.py.
+"""
+from __future__ import annotations
+
+import math
+
+from PySide6.QtCore import QRectF, QSignalBlocker, Qt, Signal
+from PySide6.QtGui import QColor
+from PySide6.QtWidgets import (QComboBox, QDoubleSpinBox, QFileDialog, QFormLayout,
+                               QHBoxLayout, QHeaderView, QLabel, QLineEdit, QPushButton,
+                               QScrollArea, QTabWidget, QTableWidget, QTableWidgetItem,
+                               QTextEdit, QVBoxLayout, QWidget, QCheckBox, QFrame)
+
+from core import importers, reports
+from model import coordsys, quantities, roadway, survey, terrain
+from model.area_ops import (area_gauss, centroid, divide_by_direction,
+                            divide_parallel_to_side, divide_through_point, perimeter)
+
+TABS = ["Pontos", "Poligonal", "Nivelamento", "Areas", "Superficie",
+        "Curvas", "Coordenadas", "Quantitativos", "Relatorios"]
+
+
+def _lb(text, obj="muted"):
+    w = QLabel(text)
+    w.setObjectName(obj)
+    return w
+
+
+def _sp(value=0.0, lo=-1e9, hi=1e9, step=1.0, dec=3):
+    s = QDoubleSpinBox()
+    s.setRange(lo, hi)
+    s.setDecimals(dec)
+    s.setSingleStep(step)
+    s.setValue(float(value))
+    s.setKeyboardTracking(False)
+    return s
+
+
+def _btn(text, slot, obj=""):
+    b = QPushButton(text)
+    if obj:
+        b.setObjectName(obj)
+    b.clicked.connect(lambda _=False: slot())
+    return b
+
+
+def _scroll(inner):
+    a = QScrollArea()
+    a.setWidgetResizable(True)
+    a.setFrameShape(QFrame.Shape.NoFrame)
+    a.setWidget(inner)
+    return a
+
+
+def _table(headers):
+    t = QTableWidget(0, len(headers))
+    t.setHorizontalHeaderLabels(headers)
+    t.verticalHeader().setVisible(False)
+    t.setAlternatingRowColors(True)
+    t.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
+    t.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+    return t
+
+
+def _fill(t, rows):
+    with QSignalBlocker(t):
+        t.setRowCount(len(rows))
+        for r, row in enumerate(rows):
+            for c, v in enumerate(row):
+                it = QTableWidgetItem(str(v))
+                it.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                t.setItem(r, c, it)
+
+
+class TopoPanel(QWidget):
+    changed = Signal()
+    report_ready = Signal(str)
+
+    def __init__(self, model, adapter, commands, viewport, parent=None):
+        super().__init__(parent)
+        self.model, self.adapter = model, adapter
+        self.commands, self.viewport = commands, viewport
+        self._last_traverse = None
+        self._last_level = None
+        self._last_volume = None
+        self._last_poly = None
+        root = QVBoxLayout(self)
+        root.setContentsMargins(8, 8, 8, 8)
+        root.setSpacing(6)
+        root.addWidget(_lb("VITACAD TOPO / QUANTITATIVOS", "h1"))
+        self.tabs = QTabWidget()
+        root.addWidget(self.tabs, 1)
+        self.tabs.addTab(self._tab_points(), TABS[0])
+        self.tabs.addTab(self._tab_traverse(), TABS[1])
+        self.tabs.addTab(self._tab_level(), TABS[2])
+        self.tabs.addTab(self._tab_area(), TABS[3])
+        self.tabs.addTab(self._tab_surface(), TABS[4])
+        self.tabs.addTab(self._tab_curves(), TABS[5])
+        self.tabs.addTab(self._tab_coords(), TABS[6])
+        self.tabs.addTab(self._tab_takeoff(), TABS[7])
+        self.tabs.addTab(self._tab_reports(), TABS[8])
+        self.refresh_points()
+
+    # ------------------------------------------------------------- helpers
+    def _sync(self, ids=None):
+        if ids:
+            for i in ids:
+                self.adapter.add(i)
+        else:
+            self.adapter.rebuild()
+        self.changed.emit()
+        self.viewport.viewport().update()
+
+    def _log(self, msg):
+        self.commands.cli.log(msg)
+
+    def _selected_polygon(self):
+        for eid in sorted(self.adapter.selected):
+            e = self.model.entities.get(eid)
+            if e is None:
+                continue
+            if e.kind == "polyline" and len(e.points) >= 3:
+                return list(e.points), e.id
+            if e.kind == "hatch" and len(e.points) >= 3:
+                return list(e.points), e.id
+        return None, None
+
+    def show_tab(self, index):
+        if 0 <= index < self.tabs.count():
+            self.tabs.setCurrentIndex(index)
+
+    # ---------------------------------------------------------- 1. PONTOS
+    def _tab_points(self):
+        w = QWidget()
+        lay = QVBoxLayout(w)
+        bar = QHBoxLayout()
+        self.pt_search = QLineEdit()
+        self.pt_search.setPlaceholderText("Buscar ponto / codigo...")
+        self.pt_search.textChanged.connect(self.refresh_points)
+        bar.addWidget(self.pt_search, 1)
+        self.pt_sort = QComboBox()
+        self.pt_sort.addItems(["Nome", "E", "N", "Z", "Codigo"])
+        self.pt_sort.currentIndexChanged.connect(self.refresh_points)
+        bar.addWidget(self.pt_sort)
+        lay.addLayout(bar)
+        self.pt_table = _table(["PONTO", "E (X)", "N (Y)", "Z", "CODIGO"])
+        lay.addWidget(self.pt_table, 1)
+        f = QFormLayout()
+        self.pt_name = QLineEdit()
+        self.pt_e = _sp()
+        self.pt_n = _sp()
+        self.pt_z = _sp()
+        self.pt_code = QLineEdit()
+        f.addRow(_lb("Nome"), self.pt_name)
+        f.addRow(_lb("E / X"), self.pt_e)
+        f.addRow(_lb("N / Y"), self.pt_n)
+        f.addRow(_lb("Z"), self.pt_z)
+        f.addRow(_lb("Codigo"), self.pt_code)
+        lay.addLayout(f)
+        r1 = QHBoxLayout()
+        r1.addWidget(_btn("Adicionar / Atualizar", self._pt_add, "accent"))
+        r1.addWidget(_btn("Carregar selecao", self._pt_load))
+        r1.addWidget(_btn("Excluir", self._pt_del, "danger"))
+        r1.addWidget(_btn("Zoom", self._pt_zoom))
+        lay.addLayout(r1)
+        r2 = QHBoxLayout()
+        self.pt_order = QComboBox()
+        self.pt_order.addItems(list(importers.ORDERS))
+        self.pt_delim = QComboBox()
+        self.pt_delim.addItems([",", ";", " ", "TAB"])
+        r2.addWidget(self.pt_order)
+        r2.addWidget(self.pt_delim)
+        r2.addWidget(_btn("Importar caderneta", self._pt_import))
+        r2.addWidget(_btn("Exportar pontos", self._pt_export))
+        lay.addLayout(r2)
+        self.pt_info = _lb("")
+        lay.addWidget(self.pt_info)
+        return w
+
+    def _delim(self):
+        d = self.pt_delim.currentText()
+        return chr(9) if d == "TAB" else d
+
+    def refresh_points(self):
+        q = self.pt_search.text().strip().upper()
+        pts = self.model.point_list()
+        if q:
+            pts = [p for p in pts if q in p.name.upper() or q in p.code.upper()]
+        key = self.pt_sort.currentText()
+        if key == "E":
+            pts.sort(key=lambda p: p.x)
+        elif key == "N":
+            pts.sort(key=lambda p: p.y)
+        elif key == "Z":
+            pts.sort(key=lambda p: p.z)
+        elif key == "Codigo":
+            pts.sort(key=lambda p: (p.code, p.name))
+        _fill(self.pt_table, [(p.name, f"{p.x:.3f}", f"{p.y:.3f}", f"{p.z:.3f}", p.code)
+                              for p in pts])
+        self.pt_info.setText(str(len(self.model.survey_points)) + " pontos topograficos")
+
+    def _pt_name_sel(self):
+        r = self.pt_table.currentRow()
+        if r < 0:
+            return None
+        it = self.pt_table.item(r, 0)
+        return it.text() if it else None
+
+    def _pt_add(self):
+        self.commands.push_undo()
+        name = self.pt_name.text().strip() or self.model.next_point_name()
+        self.model.add_survey_point(name, self.pt_e.value(), self.pt_n.value(),
+                                    self.pt_z.value(), self.pt_code.text().strip())
+        self._sync()
+        self.refresh_points()
+        self._log("Ponto " + name + " gravado.")
+
+    def _pt_load(self):
+        n = self._pt_name_sel()
+        p = self.model.survey_points.get(n) if n else None
+        if p is None:
+            return
+        self.pt_name.setText(p.name)
+        self.pt_e.setValue(p.x)
+        self.pt_n.setValue(p.y)
+        self.pt_z.setValue(p.z)
+        self.pt_code.setText(p.code)
+
+    def _pt_del(self):
+        n = self._pt_name_sel()
+        if not n:
+            return
+        self.commands.push_undo()
+        if not self.model.remove_survey_point(n):
+            self.commands.pop_undo()
+            return
+        self._sync()
+        self.refresh_points()
+
+    def _pt_zoom(self):
+        n = self._pt_name_sel()
+        p = self.model.survey_points.get(n) if n else None
+        if p is None:
+            return
+        s = max(10.0, self.model.text_height * 6.0)
+        self.viewport.zoom_window(QRectF(p.x - s, p.y - s, 2 * s, 2 * s))
+
+    def _pt_import(self):
+        path, _ = QFileDialog.getOpenFileName(self, "VitaCAD - Importar caderneta", "",
+                                              "Pontos (*.csv *.txt *.gsi *.dat);;Todos (*.*)")
+        if not path:
+            return
+        with open(path, "r", encoding="utf-8", errors="replace") as fh:
+            text = fh.read()
+        fmt = importers.detect_format(text, path)
+        if fmt == "GSI":
+            rows, errs = importers.parse_gsi(text)
+        else:
+            rows, errs = importers.parse_points(text, self.pt_order.currentText(), self._delim())
+        if not rows:
+            self._log("Importacao: nenhum ponto valido (" + str(len(errs)) + " linhas ignoradas).")
+            return
+        self.commands.push_undo()
+        n = self.model.import_points(rows)
+        self._sync()
+        self.refresh_points()
+        self.viewport.zoom_extents()
+        self._log("Importados " + str(n) + " pontos (" + fmt + "); "
+                  + str(len(errs)) + " linhas ignoradas.")
+
+    def _pt_export(self):
+        path, _ = QFileDialog.getSaveFileName(self, "VitaCAD - Exportar pontos",
+                                              "pontos.csv", "CSV (*.csv);;Texto (*.txt)")
+        if not path:
+            return
+        txt = importers.export_points(self.model.point_list(),
+                                      self.pt_order.currentText(), self._delim())
+        reports.save_text(path, txt)
+        self._log("Pontos exportados: " + path)
+
+    # ------------------------------------------------------- 2. POLIGONAL
+    def _tab_traverse(self):
+        w = QWidget()
+        lay = QVBoxLayout(w)
+        lay.addWidget(_lb("POLIGONAL / CAMINHAMENTO", "h1"))
+        f = QFormLayout()
+        self.tv_mode = QComboBox()
+        self.tv_mode.addItems(["Angulos + distancias", "Coordenadas de pontos"])
+        self.tv_e = _sp(0.0)
+        self.tv_n = _sp(0.0)
+        self.tv_z = _sp(0.0)
+        self.tv_az = _sp(0.0, 0.0, 360.0, 1.0, 6)
+        self.tv_closed = QCheckBox("Fechada no ponto de partida")
+        self.tv_closed.setChecked(True)
+        self.tv_names = QLineEdit()
+        self.tv_names.setPlaceholderText("P1,P2,P3 (modo coordenadas)")
+        f.addRow(_lb("Modo"), self.tv_mode)
+        f.addRow(_lb("E estacao"), self.tv_e)
+        f.addRow(_lb("N estacao"), self.tv_n)
+        f.addRow(_lb("Z estacao"), self.tv_z)
+        f.addRow(_lb("Azimute inicial"), self.tv_az)
+        f.addRow(self.tv_closed)
+        f.addRow(_lb("Pontos"), self.tv_names)
+        lay.addLayout(f)
+        lay.addWidget(_lb("Lances: Nome ; Angulo horario (graus) ; Distancia ; dZ"))
+        self.tv_legs = QTextEdit()
+        self.tv_legs.setPlaceholderText("P1;0;52.340;0.12")
+        self.tv_legs.setMaximumHeight(120)
+        lay.addWidget(self.tv_legs)
+        r = QHBoxLayout()
+        r.addWidget(_btn("Calcular e compensar", self._tv_calc, "accent"))
+        r.addWidget(_btn("Gerar pontos + poligonal", self._tv_apply))
+        r.addWidget(_btn("Relatorio", self._tv_report))
+        lay.addLayout(r)
+        self.tv_out = _table(["PONTO", "E", "N", "Z"])
+        lay.addWidget(self.tv_out, 1)
+        self.tv_info = _lb("")
+        lay.addWidget(self.tv_info)
+        return _scroll(w)
+
+    def _tv_calc(self):
+        legs = []
+        for ln in self.tv_legs.toPlainText().splitlines():
+            s = ln.strip()
+            if not s:
+                continue
+            parts = [p.strip() for p in s.replace(",", ";").split(";")]
+            if len(parts) < 3:
+                continue
+            try:
+                legs.append(survey.Leg(parts[0], float(parts[1]), float(parts[2]),
+                                       float(parts[3]) if len(parts) > 3 else 0.0))
+            except ValueError:
+                continue
+        if self.tv_mode.currentIndex() == 1:
+            names = [n.strip() for n in self.tv_names.text().split(",") if n.strip()]
+            pts = [self.model.survey_points[n] for n in names if n in self.model.survey_points]
+            if len(pts) < 2:
+                self._log("Informe ao menos 2 pontos existentes.")
+                return
+            close = (pts[0].x, pts[0].y) if self.tv_closed.isChecked() else None
+            res = survey.traverse_from_coords([p.name for p in pts],
+                                              [(p.x, p.y, p.z) for p in pts], close)
+        else:
+            if not legs:
+                self._log("Informe os lances da poligonal.")
+                return
+            res = survey.traverse_angles((self.tv_e.value(), self.tv_n.value(), self.tv_z.value()),
+                                         self.tv_az.value(), legs,
+                                         closed=self.tv_closed.isChecked())
+        self._last_traverse = res
+        _fill(self.tv_out, [(nm, f"{x:.3f}", f"{y:.3f}", f"{z:.3f}")
+                            for nm, x, y, z in res.adjusted])
+        r = res.report()
+        self.tv_info.setText("Perim " + f"{r['perimetro']:.3f}" + " m | erro "
+                             + f"{r['erro_linear']:.4f}" + " m | 1/"
+                             + (f"{r['precisao_1_N']:.0f}" if r["precisao_1_N"] else "inf"))
+
+    def _tv_apply(self):
+        if self._last_traverse is None:
+            self._tv_calc()
+        if self._last_traverse is None:
+            return
+        self.commands.push_undo()
+        ids = []
+        xy = []
+        for nm, x, y, z in self._last_traverse.adjusted:
+            self.model.add_survey_point(nm, x, y, z, "POLIG")
+            ids.extend(self.model.survey_points[nm].ids)
+            xy.append((x, y))
+        ids.append(self.model.draw_polyline_on("TOPO_POLIGONAL", xy,
+                                               closed=self.tv_closed.isChecked()))
+        self.model.traverses.append(self._last_traverse.report())
+        self._sync(ids)
+        self.refresh_points()
+        self._log("Poligonal materializada: " + str(len(xy)) + " vertices.")
+
+    def _tv_report(self):
+        if self._last_traverse is None:
+            return
+        self.report_ready.emit(reports.traverse_report(self._last_traverse))
+        self.show_tab(8)
+
+    # ------------------------------------------------------ 3. NIVELAMENTO
+    def _tab_level(self):
+        w = QWidget()
+        lay = QVBoxLayout(w)
+        lay.addWidget(_lb("NIVELAMENTO GEOMETRICO", "h1"))
+        f = QFormLayout()
+        self.lv_z0 = _sp(100.0)
+        self.lv_close = _sp(100.0)
+        self.lv_use_close = QCheckBox("Usar cota de fechamento conhecida")
+        f.addRow(_lb("Cota inicial (RN)"), self.lv_z0)
+        f.addRow(self.lv_use_close)
+        f.addRow(_lb("Cota fechamento"), self.lv_close)
+        lay.addLayout(f)
+        lay.addWidget(_lb("Leituras: Ponto ; RE ; INT ; VANTE  (vazio = nao usado)"))
+        self.lv_txt = QTextEdit()
+        self.lv_txt.setPlaceholderText("RN1;1.532;;\nP1;;1.204;\nP2;;;0.987")
+        self.lv_txt.setMaximumHeight(140)
+        lay.addWidget(self.lv_txt)
+        r = QHBoxLayout()
+        r.addWidget(_btn("Calcular / compensar", self._lv_calc, "accent"))
+        r.addWidget(_btn("Atualizar cotas dos pontos", self._lv_apply))
+        r.addWidget(_btn("Relatorio", self._lv_report))
+        lay.addLayout(r)
+        self.lv_out = _table(["PONTO", "ALTITUDE", "AI", "TIPO", "AJUSTADA"])
+        lay.addWidget(self.lv_out, 1)
+        self.lv_info = _lb("")
+        lay.addWidget(self.lv_info)
+        return _scroll(w)
+
+    def _lv_calc(self):
+        sights = []
+        for ln in self.lv_txt.toPlainText().splitlines():
+            s = ln.strip()
+            if not s:
+                continue
+            parts = [p.strip() for p in s.replace(",", ";").split(";")]
+            if not parts or not parts[0]:
+                continue
+
+            def val(i):
+                if i >= len(parts) or not parts[i]:
+                    return None
+                try:
+                    return float(parts[i])
+                except ValueError:
+                    return None
+
+            sights.append(survey.Sight(parts[0], val(1), val(2), val(3)))
+        if not sights:
+            self._log("Informe as leituras de nivelamento.")
+            return
+        close = self.lv_close.value() if self.lv_use_close.isChecked() else None
+        res = survey.level_run(self.lv_z0.value(), sights, close)
+        self._last_level = res
+        adj = {r[0]: r[1] for r in res.adjusted}
+        _fill(self.lv_out, [(nm, f"{z:.4f}", f"{hi:.4f}", kind, f"{adj.get(nm, z):.4f}")
+                            for nm, z, hi, kind, _read in res.rows])
+        self.lv_info.setText("Erro de fechamento: " + f"{res.error:.4f}" + " m")
+
+    def _lv_apply(self):
+        if self._last_level is None:
+            self._lv_calc()
+        if self._last_level is None:
+            return
+        self.commands.push_undo()
+        ids = []
+        for nm, z, _hi, _kind, _r in self._last_level.adjusted:
+            p = self.model.survey_points.get(nm)
+            if p is not None:
+                self.model.move_survey_point(nm, p.x, p.y, z)
+                ids.extend(self.model.survey_points[nm].ids)
+            else:
+                self._log("Ponto " + nm + " nao existe no desenho (cota nao aplicada).")
+        self.model.level_runs.append(self._last_level.report())
+        self._sync(ids)
+        self.refresh_points()
+
+    def _lv_report(self):
+        if self._last_level is None:
+            return
+        self.report_ready.emit(reports.level_report(self._last_level))
+        self.show_tab(8)
+
+    # ------------------------------------------------------------ 4. AREAS
+    def _tab_area(self):
+        w = QWidget()
+        lay = QVBoxLayout(w)
+        lay.addWidget(_lb("AREA / PERIMETRO / DIVISAO DE GLEBA", "h1"))
+        r0 = QHBoxLayout()
+        r0.addWidget(_btn("Ler poligono selecionado", self._ar_read, "accent"))
+        r0.addWidget(_btn("Relatorio de area", self._ar_report))
+        lay.addLayout(r0)
+        self.ar_info = _lb("Nenhum poligono carregado")
+        lay.addWidget(self.ar_info)
+        lay.addWidget(_lb("DIVISAO", "h1"))
+        f = QFormLayout()
+        self.ar_target = _sp(1000.0, 0.0001, 1e12, 10.0)
+        self.ar_mode = QComboBox()
+        self.ar_mode.addItems(["Paralela ao lado", "Por direcao da linha", "Passando por ponto"])
+        self.ar_side = _sp(0, 0, 10000, 1, 0)
+        self.ar_dir = _sp(0.0, 0.0, 360.0, 5.0, 4)
+        self.ar_px = _sp(0.0)
+        self.ar_py = _sp(0.0)
+        f.addRow(_lb("Area alvo (m2)"), self.ar_target)
+        f.addRow(_lb("Criterio"), self.ar_mode)
+        f.addRow(_lb("Indice do lado"), self.ar_side)
+        f.addRow(_lb("Direcao (graus)"), self.ar_dir)
+        f.addRow(_lb("Ponto E"), self.ar_px)
+        f.addRow(_lb("Ponto N"), self.ar_py)
+        lay.addLayout(f)
+        lay.addWidget(_btn("Dividir e desenhar", self._ar_divide))
+        self.ar_out = QTextEdit()
+        self.ar_out.setReadOnly(True)
+        lay.addWidget(self.ar_out, 1)
+        return _scroll(w)
+
+    def _ar_read(self):
+        pts, eid = self._selected_polygon()
+        if pts is None:
+            self._log("Selecione uma polilinha fechada ou hachura no desenho.")
+            return
+        self._last_poly = pts
+        a = abs(area_gauss(pts))
+        c = centroid(pts)
+        self.ar_info.setText(str(len(pts)) + " vertices | area " + f"{a:.3f}"
+                             + " m2 (" + f"{a / 10000.0:.6f}" + " ha) | perim "
+                             + f"{perimeter(pts, True):.3f}" + " m | centroide "
+                             + f"{c[0]:.2f},{c[1]:.2f}")
+        self.ar_target.setValue(max(0.0001, a / 2.0))
+        self.ar_px.setValue(c[0])
+        self.ar_py.setValue(c[1])
+
+    def _ar_report(self):
+        if self._last_poly is None:
+            self._ar_read()
+        if self._last_poly is None:
+            return
+        self.report_ready.emit(reports.area_report(self._last_poly))
+        self.show_tab(8)
+
+    def _ar_divide(self):
+        if self._last_poly is None:
+            self._ar_read()
+        if self._last_poly is None:
+            return
+        pts = self._last_poly
+        target = self.ar_target.value()
+        m = self.ar_mode.currentIndex()
+        if m == 0:
+            pa, pb, seg = divide_parallel_to_side(pts, target, int(self.ar_side.value()))
+        elif m == 1:
+            pa, pb, seg = divide_by_direction(pts, target, self.ar_dir.value())
+        else:
+            pa, pb, seg = divide_through_point(pts, target, (self.ar_px.value(), self.ar_py.value()))
+        self.commands.push_undo()
+        ids = []
+        if len(pa) >= 3:
+            ids.append(self.model.draw_polyline_on("TOPO_DIVISAO", pa, True))
+        if len(pb) >= 3:
+            ids.append(self.model.draw_polyline_on("TOPO_DIVISAO", pb, True))
+        if seg:
+            ids.append(self.model.draw_polyline_on("TOPO_EIXO", [seg[0], seg[1]], False))
+        rep = reports.division_report(pa, pb, seg, target)
+        self.model.divisions.append(rep)
+        self.ar_out.setPlainText(rep)
+        self._sync(ids)
+        self._log("Divisao: A=" + f"{abs(area_gauss(pa)):.3f}"
+                  + " m2  B=" + f"{abs(area_gauss(pb)):.3f}" + " m2")
+
+    # -------------------------------------------------------- 5. SUPERFICIE
+    def _tab_surface(self):
+        w = QWidget()
+        lay = QVBoxLayout(w)
+        lay.addWidget(_lb("MDT / CURVAS / PERFIL / SECAO / VOLUME", "h1"))
+        f = QFormLayout()
+        self.sf_interval = _sp(1.0, 0.01, 1000.0, 0.5, 2)
+        self.sf_index = _sp(5, 0, 20, 1, 0)
+        self.sf_step = _sp(10.0, 0.1, 500.0, 1.0, 2)
+        self.sf_width = _sp(20.0, 1.0, 500.0, 1.0, 2)
+        self.sf_plat = _sp(100.0)
+        self.sf_vscale = _sp(10.0, 0.1, 200.0, 1.0, 1)
+        f.addRow(_lb("Equidistancia (m)"), self.sf_interval)
+        f.addRow(_lb("Mestra a cada"), self.sf_index)
+        f.addRow(_lb("Passo perfil/celula"), self.sf_step)
+        f.addRow(_lb("Meia-largura secao"), self.sf_width)
+        f.addRow(_lb("Cota plataforma"), self.sf_plat)
+        f.addRow(_lb("Exagero vertical"), self.sf_vscale)
+        lay.addLayout(f)
+        r1 = QHBoxLayout()
+        r1.addWidget(_btn("Gerar MDT dos pontos", self._sf_tin, "accent"))
+        r1.addWidget(_btn("Curvas de nivel", self._sf_contours))
+        lay.addLayout(r1)
+        r2 = QHBoxLayout()
+        r2.addWidget(_btn("Perfil do eixo selecionado", self._sf_profile))
+        r2.addWidget(_btn("Secoes no eixo", self._sf_sections))
+        lay.addLayout(r2)
+        r3 = QHBoxLayout()
+        r3.addWidget(_btn("Volume plataforma (poligono sel.)", self._sf_vol_platform))
+        r3.addWidget(_btn("Volume por secoes", self._sf_vol_sections))
+        lay.addLayout(r3)
+        self.sf_out = QTextEdit()
+        self.sf_out.setReadOnly(True)
+        lay.addWidget(self.sf_out, 1)
+        self._sections_cache = []
+        return _scroll(w)
+
+    def _sf_tin(self):
+        tin = self.model.build_surface("MDT")
+        if tin is None:
+            self._log("MDT requer ao menos 3 pontos topograficos com Z.")
+            return None
+        self.sf_out.setPlainText("MDT gerado: " + str(len(tin.pts)) + " pontos, "
+                                 + str(len(tin.tris)) + " triangulos.")
+        self._log("MDT: " + str(len(tin.tris)) + " triangulos.")
+        return tin
+
+    def _get_tin(self):
+        tin = self.model.get_tin("MDT")
+        return tin if tin is not None else self._sf_tin()
+
+    def _sf_contours(self):
+        tin = self._get_tin()
+        if tin is None:
+            return
+        levels = terrain.contours(tin, self.sf_interval.value())
+        if not levels:
+            self._log("Nenhuma curva gerada (verifique equidistancia e cotas).")
+            return
+        self.commands.push_undo()
+        ids = self.model.draw_contours(levels, int(self.sf_index.value()))
+        self._sync(ids)
+        n = sum(len(pl) for _lv, pl in levels)
+        self.sf_out.setPlainText("Curvas: " + str(len(levels)) + " niveis, "
+                                 + str(n) + " polilinhas, " + str(len(ids)) + " entidades.")
+        self._log("Curvas de nivel: " + str(n) + " polilinhas.")
+
+    def _sf_profile(self):
+        tin = self._get_tin()
+        path, _eid = self._selected_polygon()
+        if tin is None or path is None:
+            self._log("Selecione uma polilinha (eixo) e gere o MDT.")
+            return
+        rows = terrain.profile(tin, path, self.sf_step.value())
+        if not rows:
+            self._log("Perfil fora do MDT.")
+            return
+        self.commands.push_undo()
+        b = tin.bounds()
+        origin = (b[0], b[1] - max(30.0, self.model.text_height * 6.0))
+        ids = self.model.draw_profile(rows, origin, 1.0, self.sf_vscale.value())
+        self.model.alignments["PERFIL"] = path
+        self._sync(ids)
+        txt = ["Estaca,Dist,X,Y,Z"]
+        for st, d, x, y, z in rows:
+            txt.append(f"{st:.2f},{d:.2f},{x:.3f},{y:.3f},{z:.3f}")
+        self.sf_out.setPlainText(chr(10).join(txt))
+
+    def _sf_sections(self):
+        tin = self._get_tin()
+        path, _eid = self._selected_polygon()
+        if tin is None or path is None:
+            self._log("Selecione o eixo e gere o MDT.")
+            return
+        step = self.sf_step.value()
+        width = self.sf_width.value()
+        self._sections_cache = []
+        ids = []
+        self.commands.push_undo()
+        b = tin.bounds()
+        base_y = b[1] - max(40.0, self.model.text_height * 8.0)
+        acc = 0.0
+        k = 0
+        for i in range(len(path) - 1):
+            a, bb = path[i], path[i + 1]
+            L = math.hypot(bb[0] - a[0], bb[1] - a[1])
+            if L < 1e-9:
+                continue
+            az = math.degrees(math.atan2(bb[1] - a[1], bb[0] - a[0]))
+            n = max(1, int(L / step))
+            for j in range(n + 1):
+                f = j / n
+                cx, cy = a[0] + f * (bb[0] - a[0]), a[1] + f * (bb[1] - a[1])
+                samples = terrain.cross_section(tin, (cx, cy), az, width, max(0.5, width / 10.0))
+                if len(samples) < 2:
+                    continue
+                st = acc + f * L
+                cut, fill = terrain.section_areas(samples, self.sf_plat.value())
+                self._sections_cache.append((st, cut, fill))
+                origin = (b[0] + k * (2.4 * width), base_y)
+                ids.extend(self.model.draw_section(samples, self.sf_plat.value(), origin,
+                                                   self.sf_vscale.value(),
+                                                   "EST " + f"{st:.1f}"))
+                k += 1
+            acc += L
+        self._sync(ids)
+        txt = ["Estaca,Corte_m2,Aterro_m2"]
+        for st, c, fl in self._sections_cache:
+            txt.append(f"{st:.2f},{c:.3f},{fl:.3f}")
+        self.sf_out.setPlainText(chr(10).join(txt))
+        self._log("Secoes geradas: " + str(len(self._sections_cache)))
+
+    def _sf_vol_platform(self):
+        tin = self._get_tin()
+        poly, _eid = self._selected_polygon()
+        if tin is None or poly is None:
+            self._log("Selecione o poligono da plataforma e gere o MDT.")
+            return
+        vol = terrain.volume_platform(tin, poly, self.sf_plat.value(), self.sf_step.value())
+        self._last_volume = vol
+        rep = reports.volume_report(vol, "VOLUME POR PLATAFORMA")
+        self.sf_out.setPlainText(rep)
+        self.report_ready.emit(rep)
+
+    def _sf_vol_sections(self):
+        if not self._sections_cache:
+            self._sf_sections()
+        if len(self._sections_cache) < 2:
+            self._log("Gere ao menos 2 secoes.")
+            return
+        vol = terrain.volume_sections(self._sections_cache)
+        self._last_volume = vol
+        rep = reports.volume_report(vol, "VOLUME POR SECOES")
+        self.sf_out.setPlainText(rep)
+        self.report_ready.emit(rep)
+
+    # ----------------------------------------------------------- 6. CURVAS
+    def _tab_curves(self):
+        w = QWidget()
+        lay = QVBoxLayout(w)
+        lay.addWidget(_lb("CURVA HORIZONTAL CIRCULAR", "h1"))
+        f = QFormLayout()
+        self.ch_delta = _sp(45.0, 0.001, 359.0, 5.0, 4)
+        self.ch_r = _sp(200.0, 0.1, 1e6, 10.0)
+        self.ch_pi = _sp(1000.0, 0.0, 1e9, 20.0)
+        self.ch_chord = _sp(20.0, 1.0, 100.0, 5.0)
+        f.addRow(_lb("Delta (graus)"), self.ch_delta)
+        f.addRow(_lb("Raio (m)"), self.ch_r)
+        f.addRow(_lb("Estaca PI"), self.ch_pi)
+        f.addRow(_lb("Corda (m)"), self.ch_chord)
+        lay.addLayout(f)
+        lay.addWidget(_btn("Calcular curva horizontal", self._ch_calc, "accent"))
+        self.ch_out = QTextEdit()
+        self.ch_out.setReadOnly(True)
+        self.ch_out.setMaximumHeight(150)
+        lay.addWidget(self.ch_out)
+        lay.addWidget(_lb("CURVA VERTICAL PARABOLICA", "h1"))
+        f2 = QFormLayout()
+        self.cv_pvi = _sp(1000.0, 0.0, 1e9, 20.0)
+        self.cv_z = _sp(100.0)
+        self.cv_g1 = _sp(-2.0, -30.0, 30.0, 0.5, 4)
+        self.cv_g2 = _sp(3.0, -30.0, 30.0, 0.5, 4)
+        self.cv_l = _sp(200.0, 1.0, 1e5, 20.0)
+        self.cv_step = _sp(20.0, 1.0, 200.0, 5.0)
+        f2.addRow(_lb("Estaca PVI"), self.cv_pvi)
+        f2.addRow(_lb("Cota PVI"), self.cv_z)
+        f2.addRow(_lb("Rampa g1 (%)"), self.cv_g1)
+        f2.addRow(_lb("Rampa g2 (%)"), self.cv_g2)
+        f2.addRow(_lb("Comprimento L"), self.cv_l)
+        f2.addRow(_lb("Passo tabela"), self.cv_step)
+        lay.addLayout(f2)
+        r = QHBoxLayout()
+        r.addWidget(_btn("Calcular curva vertical", self._cv_calc, "accent"))
+        r.addWidget(_btn("Desenhar greide", self._cv_draw))
+        lay.addLayout(r)
+        self.cv_out = QTextEdit()
+        self.cv_out.setReadOnly(True)
+        lay.addWidget(self.cv_out, 1)
+        self._last_vc = None
+        return _scroll(w)
+
+    def _ch_calc(self):
+        c = roadway.circular_curve(self.ch_delta.value(), self.ch_r.value())
+        if c is None:
+            self._log("Curva horizontal invalida.")
+            return
+        st = roadway.curve_stations(self.ch_pi.value(), c)
+        lines = ["CURVA HORIZONTAL CIRCULAR",
+                 "Delta = " + survey.dms(c["delta"]),
+                 "R = " + f"{c['R']:.3f}" + " m",
+                 "T = " + f"{c['T']:.3f}" + " m",
+                 "L = " + f"{c['L']:.3f}" + " m",
+                 "E = " + f"{c['E']:.3f}" + " m",
+                 "M = " + f"{c['M']:.3f}" + " m",
+                 "Grau (corda 20 m) = " + survey.dms(c["G20"]),
+                 "PC = " + f"{st['PC']:.3f}",
+                 "PI = " + f"{st['PI']:.3f}",
+                 "PT = " + f"{st['PT']:.3f}", "",
+                 "Estaca,Corda,Deflexao"]
+        for s, chord, defl in roadway.deflection_table(c, self.ch_chord.value()):
+            lines.append(f"{st['PC'] + s:.3f},{chord:.3f},{survey.dms(defl)}")
+        self.ch_out.setPlainText(chr(10).join(lines))
+        self.report_ready.emit(chr(10).join(lines))
+
+    def _cv_calc(self):
+        vc = roadway.vertical_curve(self.cv_pvi.value(), self.cv_z.value(),
+                                    self.cv_g1.value(), self.cv_g2.value(), self.cv_l.value())
+        if vc is None:
+            self._log("Curva vertical invalida.")
+            return
+        self._last_vc = vc
+        rows = roadway.vertical_table(vc, self.cv_step.value())
+        lines = ["CURVA VERTICAL PARABOLICA",
+                 "PVC = " + f"{vc['PVC']:.3f}",
+                 "PVI = " + f"{vc['PVI']:.3f}" + "  cota " + f"{self.cv_z.value():.3f}",
+                 "PVT = " + f"{vc['PVT']:.3f}",
+                 "L = " + f"{vc['L']:.3f}" + " m",
+                 "A = " + f"{vc['A']:.4f}" + " %"]
+        if vc["extremo"]:
+            ex = vc["extremo"]
+            lines.append("Ponto " + ex["tipo"] + ": estaca " + f"{ex['estaca']:.3f}"
+                         + "  cota " + f"{ex['cota']:.3f}")
+        lines.append("")
+        lines.append("Estaca,Cota")
+        for st, z in rows:
+            lines.append(f"{st:.3f},{z:.4f}")
+        self.cv_out.setPlainText(chr(10).join(lines))
+        self.report_ready.emit(chr(10).join(lines))
+
+    def _cv_draw(self):
+        if self._last_vc is None:
+            self._cv_calc()
+        if self._last_vc is None:
+            return
+        rows = roadway.vertical_table(self._last_vc, self.cv_step.value())
+        b = self.model.bounds()
+        ox = b[0] if b else 0.0
+        oy = (b[1] - 80.0) if b else 0.0
+        self.commands.push_undo()
+        pts = [(ox + st - self._last_vc["PVC"], oy + z * 1.0) for st, z in rows]
+        ids = [self.model.draw_polyline_on("TOPO_PERFIL", pts, False)]
+        self._sync(ids)
+        self._log("Greide desenhado (" + str(len(pts)) + " vertices).")
+
+    # ------------------------------------------------------- 7. COORDENADAS
+    def _tab_coords(self):
+        w = QWidget()
+        lay = QVBoxLayout(w)
+        lay.addWidget(_lb("GEODESICAS <-> UTM", "h1"))
+        f = QFormLayout()
+        self.co_lat = _sp(-23.55, -90.0, 90.0, 0.1, 8)
+        self.co_lon = _sp(-46.63, -180.0, 180.0, 0.1, 8)
+        self.co_e = _sp(334000.0)
+        self.co_n = _sp(7395000.0)
+        self.co_zone = _sp(23, 1, 60, 1, 0)
+        self.co_datum = QComboBox()
+        self.co_datum.addItems(list(coordsys.DATUMS))
+        self.co_south = QCheckBox("Hemisferio Sul")
+        self.co_south.setChecked(True)
+        f.addRow(_lb("Latitude"), self.co_lat)
+        f.addRow(_lb("Longitude"), self.co_lon)
+        f.addRow(_lb("UTM E"), self.co_e)
+        f.addRow(_lb("UTM N"), self.co_n)
+        f.addRow(_lb("Fuso"), self.co_zone)
+        f.addRow(_lb("Datum"), self.co_datum)
+        f.addRow(self.co_south)
+        lay.addLayout(f)
+        r = QHBoxLayout()
+        r.addWidget(_btn("Geo -> UTM", self._co_fwd, "accent"))
+        r.addWidget(_btn("UTM -> Geo", self._co_inv))
+        lay.addLayout(r)
+        self.co_out = _lb("")
+        lay.addWidget(self.co_out)
+        lay.addWidget(_lb("HELMERT 2D (4 parametros)", "h1"))
+        lay.addWidget(_lb("Pares: E_orig ; N_orig ; E_dest ; N_dest"))
+        self.hm_txt = QTextEdit()
+        self.hm_txt.setMaximumHeight(120)
+        self.hm_txt.setPlaceholderText("0;0;100;100\n10;0;110;100")
+        lay.addWidget(self.hm_txt)
+        r2 = QHBoxLayout()
+        r2.addWidget(_btn("Calcular parametros", self._hm_calc, "accent"))
+        r2.addWidget(_btn("Aplicar a todos os pontos", self._hm_apply))
+        lay.addLayout(r2)
+        self.hm_out = QTextEdit()
+        self.hm_out.setReadOnly(True)
+        lay.addWidget(self.hm_out, 1)
+        self._hm_par = None
+        return _scroll(w)
+
+    def _co_fwd(self):
+        e, n, z = coordsys.latlon_to_utm(self.co_lat.value(), self.co_lon.value(),
+                                        int(self.co_zone.value()), self.co_south.isChecked(),
+                                        self.co_datum.currentText())
+        self.co_e.setValue(e)
+        self.co_n.setValue(n)
+        self.co_out.setText("E=" + f"{e:.3f}" + "  N=" + f"{n:.3f}" + "  fuso " + str(z))
+
+    def _co_inv(self):
+        lat, lon = coordsys.utm_to_latlon(self.co_e.value(), self.co_n.value(),
+                                         int(self.co_zone.value()), self.co_south.isChecked(),
+                                         self.co_datum.currentText())
+        self.co_lat.setValue(lat)
+        self.co_lon.setValue(lon)
+        self.co_out.setText("Lat=" + f"{lat:.8f}" + "  Lon=" + f"{lon:.8f}")
+
+    def _hm_calc(self):
+        src, dst = [], []
+        for ln in self.hm_txt.toPlainText().splitlines():
+            parts = [p.strip() for p in ln.strip().replace(",", ";").split(";")]
+            if len(parts) < 4:
+                continue
+            try:
+                v = [float(x) for x in parts[:4]]
+            except ValueError:
+                continue
+            src.append((v[0], v[1]))
+            dst.append((v[2], v[3]))
+        par = coordsys.helmert2d(src, dst)
+        if par is None:
+            self._log("Helmert requer ao menos 2 pares homologos.")
+            return
+        self._hm_par = par
+        self.hm_out.setPlainText("a=" + f"{par['a']:.9f}" + chr(10)
+                                 + "b=" + f"{par['b']:.9f}" + chr(10)
+                                 + "tx=" + f"{par['tx']:.4f}" + chr(10)
+                                 + "ty=" + f"{par['ty']:.4f}" + chr(10)
+                                 + "escala=" + f"{par['escala']:.9f}" + chr(10)
+                                 + "rotacao=" + survey.dms(par["rotacao_deg"]) + chr(10)
+                                 + "RMS=" + f"{par['rms']:.4f}" + " m")
+
+    def _hm_apply(self):
+        if self._hm_par is None:
+            self._hm_calc()
+        if self._hm_par is None or not self.model.survey_points:
+            return
+        self.commands.push_undo()
+        names = [p.name for p in self.model.point_list()]
+        src = [(self.model.survey_points[n].x, self.model.survey_points[n].y) for n in names]
+        out = coordsys.apply_helmert(src, self._hm_par)
+        for n, (x, y) in zip(names, out):
+            p = self.model.survey_points[n]
+            self.model.move_survey_point(n, x, y, p.z)
+        self._sync()
+        self.refresh_points()
+        self.viewport.zoom_extents()
+        self._log("Helmert aplicado a " + str(len(names)) + " pontos.")
+
+    # ----------------------------------------------------- 8. QUANTITATIVOS
+    def _tab_takeoff(self):
+        w = QWidget()
+        lay = QVBoxLayout(w)
+        lay.addWidget(_lb("QUANTITATIVOS POR CAMADA", "h1"))
+        r = QHBoxLayout()
+        r.addWidget(_btn("Recalcular", self._tk_calc, "accent"))
+        r.addWidget(_btn("Exportar CSV", self._tk_export))
+        r.addWidget(_btn("Enviar ao relatorio", self._tk_report))
+        lay.addLayout(r)
+        self.tk_table = _table(["CAMADA", "ENTID", "COMPR (m)", "AREA (m2)",
+                                "LIN", "POL", "CIR", "ARC", "TXT", "HAC", "COT", "BLC"])
+        lay.addWidget(self.tk_table, 1)
+        self.tk_info = _lb("")
+        lay.addWidget(self.tk_info)
+        self._tk_data = None
+        return w
+
+    def _tk_calc(self):
+        t = quantities.takeoff(self.model)
+        self._tk_data = t
+        rows = []
+        for k in sorted(t["por_camada"]):
+            r = t["por_camada"][k]
+            rows.append((k, r["entidades"], f"{r['comprimento']:.3f}", f"{r['area']:.3f}",
+                         r["linhas"], r["polilinhas"], r["circulos"], r["arcos"],
+                         r["textos"], r["hachuras"], r["cotas"], r["blocos"]))
+        _fill(self.tk_table, rows)
+        tt = t["total"]
+        self.tk_info.setText("TOTAL: " + str(tt["entidades"]) + " entidades | "
+                             + f"{tt['comprimento']:.3f}" + " m | "
+                             + f"{tt['area']:.3f}" + " m2 ("
+                             + f"{tt['area'] / 10000.0:.6f}" + " ha)")
+
+    def _tk_export(self):
+        if self._tk_data is None:
+            self._tk_calc()
+        path, _ = QFileDialog.getSaveFileName(self, "VitaCAD - Quantitativos",
+                                              "quantitativos.csv", "CSV (*.csv)")
+        if path:
+            reports.save_text(path, reports.takeoff_report(self._tk_data))
+            self._log("Quantitativos exportados: " + path)
+
+    def _tk_report(self):
+        if self._tk_data is None:
+            self._tk_calc()
+        self.report_ready.emit(reports.takeoff_report(self._tk_data))
+        self.show_tab(8)
+
+    # -------------------------------------------------------- 9. RELATORIOS
+    def _tab_reports(self):
+        w = QWidget()
+        lay = QVBoxLayout(w)
+        lay.addWidget(_lb("RELATORIOS / MEMORIAL / QUADRO", "h1"))
+        r = QHBoxLayout()
+        r.addWidget(_btn("Memorial descritivo", self._rp_memorial, "accent"))
+        r.addWidget(_btn("Quadro de coordenadas", self._rp_quadro))
+        lay.addLayout(r)
+        r2 = QHBoxLayout()
+        r2.addWidget(_btn("Salvar TXT", self._rp_txt))
+        r2.addWidget(_btn("Salvar HTML", self._rp_html))
+        lay.addLayout(r2)
+        self.rp_out = QTextEdit()
+        lay.addWidget(self.rp_out, 1)
+        self.report_ready.connect(self.rp_out.setPlainText)
+        return w
+
+    def _rp_memorial(self):
+        pts, _eid = self._selected_polygon()
+        if pts is None:
+            names = [p.name for p in self.model.point_list()]
+            objs = [self.model.survey_points[n] for n in names]
+        else:
+            objs = []
+            for i, xy in enumerate(pts):
+                best, bd = None, 1e-6
+                for p in self.model.survey_points.values():
+                    d = math.hypot(p.x - xy[0], p.y - xy[1])
+                    if d < bd:
+                        best, bd = p, d
+                objs.append(best or type("V", (), {"name": "V" + str(i + 1),
+                                                   "x": xy[0], "y": xy[1], "z": 0.0})())
+        if len(objs) < 3:
+            self._log("Memorial requer poligono selecionado ou 3+ pontos.")
+            return
+        self.rp_out.setPlainText(quantities.memorial(objs))
+
+    def _rp_quadro(self):
+        rows = quantities.coordinate_table(self.model.point_list())
+        if not rows:
+            self._log("Nenhum ponto topografico cadastrado.")
+            return
+        self.rp_out.setPlainText(reports.coordinate_report(rows))
+
+    def _rp_txt(self):
+        path, _ = QFileDialog.getSaveFileName(self, "VitaCAD - Relatorio",
+                                              "relatorio.txt", "Texto (*.txt);;CSV (*.csv)")
+        if path:
+            reports.save_text(path, self.rp_out.toPlainText())
+            self._log("Relatorio salvo: " + path)
+
+    def _rp_html(self):
+        path, _ = QFileDialog.getSaveFileName(self, "VitaCAD - Relatorio HTML",
+                                              "relatorio.html", "HTML (*.html)")
+        if path:
+            reports.save_text(path, reports.to_html(self.rp_out.toPlainText()))
+            self._log("Relatorio HTML salvo: " + path)
+
+===== END FILE: ui/topo_panels.py =====
+
+===== FILE: ui/ui_groups.py | 3847 bytes | 1b32df770b =====
+"""VitaCAD - agrupamento da interface por conjuntos funcionais. Sem Qt.
+
+Regra: cada ferramenta aparece UMA vez, na sua versao mais recente. Comandos
+substituidos por versoes novas ficam em SUPERSEDED (continuam funcionando se digitados
+na linha de comando, mas saem de menus e barras).
+"""
+from __future__ import annotations
+
+OLD_MENUS = {"Topografia", "Legal", "Topo 2", "Legal 2", "Fase 3", "Fase 4"}
+OLD_TOOLBARS = {"Topo", "Legal", "Topo2", "Legal2", "Fase3", "Fase4"}
+
+SUPERSEDED = {"DXF2000": "DXFNATIVE"}
+
+GROUPS = [
+    {"key": "topo", "menu": "&Topografia", "bar": "Topografia",
+     "sections": [
+         ("Levantamento", ["TOPO", "POLIG", "NIVEL", "CADERNETA", "DESCARREGAR", "LOCACAO",
+                           "NIVELTRIG", "RASTER", "MOSAICO"]),
+         ("Coordenadas", ["UTM", "HELMERT", "FUSO", "SGL"]),
+         ("Terreno / MDT", ["CURVAS", "SUAVIZAR", "BREAKLINE", "DECLIV", "HIPSO", "INUNDA",
+                            "PERFIL", "SECAO", "VOLUME", "VOL2MDT", "PLATO", "CLOUD"]),
+         ("Projeto viario", ["CURVAH", "CURVAV", "ESPIRAL", "SUPERELEV", "INTERSEC", "ARRU",
+                             "TALUDE"]),
+         ("Areas e lotes", ["AREA", "DIVAREA", "LOTE", "QUANT", "FOLHA", "SITUACAO"]),
+     ],
+     "extras": [("Importar caderneta...", "IMPORTPTS", "open"),
+                ("Exportar pontos...", "EXPORTPTS", "save"),
+                ("Inserir imagem georreferenciada...", "@raster", "open")],
+     "panels": [("Painel Topo", "Ctrl+4", "_show_topo"), ("Painel Topo 2", "Ctrl+6", "_show_topo2"),
+                ("Painel Campo / Vias", "Ctrl+8", "_show_f3")]},
+    {"key": "legal", "menu": "&Dimensor / Legal", "bar": "Dimensor / Legal",
+     "sections": [
+         ("Restituicao", ["LERMEMO", "FECHA", "ROTEIRO", "PERIMAZ"]),
+         ("Analise", ["SOBREPOE", "DESMEM", "LAUDO", "RETIFICA", "VISTORIA"]),
+         ("SIG e intercambio", ["SIG", "SIGADV", "SHPIN", "KMLOUT", "EXPORTIMG", "CROQUI2"]),
+         ("Documentos", ["MEMORIAL", "MEMORIALOUT", "ODSOUT", "ONR", "SIGEF"]),
+     ],
+     "extras": [],
+     "panels": [("Painel Legal", "Ctrl+5", "_show_legal"), ("Painel Dimensor", "Ctrl+7", "_show_dim2")]},
+    {"key": "cad", "menu": "CAD A&vancado", "bar": "CAD avancado",
+     "sections": [
+         ("Edicao", ["MLINE", "FILLET", "ALIGN", "STRETCH", "SC", "MA"]),
+         ("Cotas", ["DAN", "DCO", "DBA", "DOR", "DIMSTYLE"]),
+         ("Anotacao", ["MTEXT", "TABLE", "HPATTERN"]),
+         ("Layout e arquivo", ["LAYOUT", "PLOT", "UNDOHIST", "DXFNATIVE"]),
+     ],
+     "extras": [],
+     "panels": [("Painel CAD avancado", "Ctrl+9", "_show_f4")]},
+]
+
+
+def assigned_commands():
+    out = []
+    for g in GROUPS:
+        for _title, cmds in g["sections"]:
+            out += cmds
+    return out
+
+
+def build_layout(registry):
+    """registry: {cmd: (label, icon)} -> grupos com secoes resolvidas.
+
+    Comandos do registro fora dos grupos vao para 'Outros' do primeiro grupo (nada se
+    perde). Comandos substituidos sao omitidos.
+    """
+    hidden = set(SUPERSEDED)
+    used = set()
+    result = []
+    for g in GROUPS:
+        secs = []
+        for title, cmds in g["sections"]:
+            items = []
+            for c in cmds:
+                if c in hidden or c not in registry or c in used:
+                    continue
+                used.add(c)
+                label, ic = registry[c]
+                items.append((c, label, ic))
+            if items:
+                secs.append((title, items))
+        result.append({"key": g["key"], "menu": g["menu"], "bar": g["bar"], "sections": secs,
+                       "extras": list(g["extras"]), "panels": list(g["panels"])})
+    leftover = [(c, registry[c][0], registry[c][1]) for c in registry
+                if c not in used and c not in hidden]
+    if leftover:
+        result[0]["sections"].append(("Outros", leftover))
+    return result
+
+===== END FILE: ui/ui_groups.py =====
+
+===== FILE: ui/uid_ui.py | 13445 bytes | dbbfd7ba09 =====
+"""VitaCAD - UID e proveniencia na interface (Onda 1A/1B). Instalado por file_ops.install().
+
+Comandos (linha de comando): UID, FINDUID <texto>, UIDREPORT, PROVLOG, SELORIGIN [id].
+Menu "Dados": UID da selecao, Localizar por UID, Selecionar por origem, Log de proveniencia, Relatorio CSV.
+Persistencia: XDATA no DXF salvo (validado com o leitor atual antes de gravar) + <arquivo>.vitameta.json.
+Desativar o XDATA: variavel de ambiente VITACAD_NO_XDATA=1 (o .vitameta.json continua).
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import sys
+import tempfile
+import traceback
+
+from PySide6.QtCore import QTimer
+from PySide6.QtWidgets import (QDialog, QFileDialog, QHBoxLayout, QHeaderView, QInputDialog, QLabel, QMenu,
+                               QMessageBox, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout)
+
+from core import dxf, dxf_read
+from core import provenance as prov
+from core import uid_ops as U
+
+UID_COMMANDS = {"UID", "FINDUID", "UIDREPORT", "PROVLOG", "SELORIGIN"}
+
+
+def _guard(fn):
+    def wrapper(win, *a, **k):
+        try:
+            return fn(win, *a, **k)
+        except Exception as exc:               # noqa: BLE001
+            sys.stderr.write(traceback.format_exc())
+            try:
+                win.cli.log("ERRO UID/proveniencia (%s): %s: %s" % (fn.__name__, type(exc).__name__, exc))
+            except Exception:
+                pass
+    wrapper.__name__ = fn.__name__
+    return wrapper
+
+
+def _show_in_model(win, ids):
+    ps = getattr(win, "ps", None)
+    if ps is not None and ps.current is not None:
+        ps.show_model()
+    sel = set(ids)
+    win.adapter.set_selection(sel)
+    try:
+        win.grips.sync(win.adapter.selected)
+    except Exception:
+        pass
+    from ui.file_ops import items_rect
+    r = items_rect(win, sel)
+    if r is not None and sel:
+        pad = max(r.width(), r.height(), 1.0) * 0.15
+        win.viewport.zoom_window(r.adjusted(-pad, -pad, pad, pad))
+    win.viewport.viewport().update()
+
+
+@_guard
+def cmd_uid(win):
+    sel = sorted(win.adapter.selected)
+    if not sel:
+        win.cli.log("UID: selecione objetos primeiro.")
+        return
+    for eid in sel[:10]:
+        for ln in U.describe(win.model, eid):
+            win.cli.log(ln)
+    if len(sel) > 10:
+        win.cli.log("... e mais %d objeto(s). Use UIDREPORT para a lista completa." % (len(sel) - 10))
+
+
+@_guard
+def cmd_find(win, text=None):
+    if not text:
+        text, ok = QInputDialog.getText(win, "Localizar por UID", "UID (ou os primeiros caracteres, min. 4):")
+        if not ok:
+            return
+    ids = U.find(win.model, text)
+    if not ids:
+        win.cli.log("FINDUID: nenhum objeto com UID iniciado por '%s'." % text.strip())
+        return
+    _show_in_model(win, ids)
+    win.cli.log("FINDUID: %d objeto(s) localizado(s)." % len(ids))
+    if len(ids) <= 3:
+        for eid in ids:
+            for ln in U.describe(win.model, eid):
+                win.cli.log(ln)
+
+
+@_guard
+def cmd_report(win):
+    U.ensure_uids(win.model, win._uid_origin)
+    base = os.path.splitext(os.path.basename(win._doc_path))[0] if getattr(win, "_doc_path", None) else "planta"
+    path, _ = QFileDialog.getSaveFileName(win, "Relatorio de UIDs", base + "_uids.csv", "CSV (*.csv)")
+    if not path:
+        return
+    n = U.write_csv(path, U.report_rows(win.model))
+    win.cli.log("Relatorio de UIDs: %d linha(s) -> %s" % (n, path))
+
+
+@_guard
+def cmd_select_origin(win, origin=None):
+    if not origin:
+        ProvDialog(win, pick=True).exec()
+        return
+    ids = U.ids_by_origin(win.model, origin.strip())
+    if not ids:
+        win.cli.log("SELORIGIN: nenhuma entidade com origem '%s'." % origin.strip())
+        return
+    _show_in_model(win, ids)
+    win.cli.log("SELORIGIN: %d objeto(s) de %s selecionado(s)." % (len(ids), origin.strip()))
+
+
+class ProvDialog(QDialog):
+    COLS = ["Origem", "Entidades", "Data/hora", "Acao", "Metodo", "Arquivo", "SHA-256"]
+
+    def __init__(self, win, pick=False):
+        super().__init__(win)
+        self.win = win
+        self.setWindowTitle("VitaCAD - Proveniencia dos dados")
+        self.setMinimumSize(860, 420)
+        root = QVBoxLayout(self)
+        root.addWidget(QLabel("Cada linha e uma origem (importacao, seed ou comando). Selecione uma e use "
+                              "'Selecionar entidades' para ver o que veio dela."))
+        self.tbl = QTableWidget(0, len(self.COLS))
+        self.tbl.setHorizontalHeaderLabels(self.COLS)
+        self.tbl.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        self.tbl.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
+        self.tbl.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+        root.addWidget(self.tbl, 1)
+        row = QHBoxLayout()
+        b_sel, b_json, b_close = QPushButton("Selecionar entidades"), QPushButton("Exportar log (JSON)"), QPushButton("Fechar")
+        b_sel.setObjectName("accent")
+        for b in (b_sel, b_json):
+            row.addWidget(b)
+        row.addStretch(1)
+        row.addWidget(b_close)
+        root.addLayout(row)
+        b_sel.clicked.connect(self._select)
+        b_json.clicked.connect(self._export)
+        b_close.clicked.connect(self.accept)
+        self.tbl.doubleClicked.connect(lambda _i: self._select())
+        self._fill()
+
+    def _fill(self):
+        model = self.win.model
+        summ = {o: n for o, n, _d in U.origins_summary(model)}
+        origins = [r["id"] for r in prov.log(model)] + sorted(o for o in summ if not o.startswith("P"))
+        seen, rows = set(), []
+        for o in origins:
+            if o in seen:
+                continue
+            seen.add(o)
+            rec = prov.find(model, o) or {}
+            rows.append((o, summ.get(o, 0), rec.get("ts", ""), rec.get("action", "comando" if o.startswith("cmd:") else ""),
+                         rec.get("method", ""), os.path.basename(rec.get("source", "")), (rec.get("sha256", "") or "")[:16]))
+        self.tbl.setRowCount(len(rows))
+        for r, vals in enumerate(rows):
+            for c, v in enumerate(vals):
+                self.tbl.setItem(r, c, QTableWidgetItem(str(v)))
+
+    def _select(self):
+        r = self.tbl.currentRow()
+        if r < 0:
+            return
+        origin = self.tbl.item(r, 0).text()
+        ids = U.ids_by_origin(self.win.model, origin)
+        if not ids:
+            QMessageBox.information(self, "VitaCAD", "Nenhuma entidade atual tem a origem %s." % origin)
+            return
+        self.accept()
+        _show_in_model(self.win, ids)
+        self.win.cli.log("Origem %s: %d objeto(s) selecionado(s)." % (origin, len(ids)))
+
+    def _export(self):
+        path, _ = QFileDialog.getSaveFileName(self, "Exportar log", "proveniencia.json", "JSON (*.json)")
+        if path:
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump(prov.log(self.win.model), fh, ensure_ascii=False, indent=1)
+
+
+@_guard
+def cmd_provlog(win):
+    ProvDialog(win).exec()
+
+
+# ------------------------------------------------------------------ hooks de arquivo
+def _xdata_enabled():
+    return os.environ.get("VITACAD_NO_XDATA", "") not in ("1", "true", "TRUE")
+
+
+def install(win):
+    model, ctx = win.model, {"origin": None, "last_cmd": None, "ids_before": set(), "rec": None}
+    win._uid_ctx = ctx
+
+    def origin_fn():
+        if ctx["origin"]:
+            return ctx["origin"]
+        c = getattr(win.commands, "_cmd", None) or ctx["last_cmd"]
+        return "cmd:%s" % c if c else "draw"
+
+    win._uid_origin = origin_fn
+    seed = prov.add(model, "seed", "seed_project", n=len(model.entities)) if not prov.log(model) else None
+    U.install_stamping(model, origin_fn)
+    U.ensure_uids(model, lambda: seed["id"] if seed else "draw")
+
+    orig_after = win._after_model_change
+
+    def after():
+        orig_after()
+        try:
+            U.ensure_uids(model, origin_fn)
+        except Exception:
+            pass
+
+    win._after_model_change = after
+
+    cm = win.commands
+    orig_start = cm.start
+
+    def start(token, _o=orig_start):
+        text = (token or "").strip()
+        parts = text.split(None, 1)
+        up = parts[0].upper() if parts else ""
+        if up in UID_COMMANDS:
+            keep = set(win.adapter.selected)       # cancel() limpa a selecao
+            cm.cancel(silent=True)
+            win.adapter.set_selection(keep)
+            arg = parts[1].strip() if len(parts) > 1 else None
+            if up == "UID":
+                cmd_uid(win)
+            elif up == "FINDUID":
+                cmd_find(win, arg)
+            elif up == "UIDREPORT":
+                cmd_report(win)
+            elif up == "PROVLOG":
+                cmd_provlog(win)
+            elif up == "SELORIGIN":
+                cmd_select_origin(win, arg)
+            return
+        if up:
+            ctx["last_cmd"] = up
+        _o(token)
+
+    cm.start = start
+
+    h = win._hooks
+
+    def after_new():
+        prov.reset(model)
+        ctx["origin"] = None
+        ctx["last_cmd"] = None
+        rec = prov.add(model, "new", "novo desenho")
+        for e in model.entities.values():
+            if not getattr(e, "uid", None):
+                U.stamp(e, rec["id"])
+
+    def before_import(path, kind="open"):
+        if kind == "open":
+            hist, _ents, ok = U.load_meta(path)
+            if hist:
+                model.provenance = hist
+            ctx["meta_ok"] = ok
+        rec = prov.add(model, "import_dxf" if kind == "open" else "merge_dxf", "dxf_read", source=path, with_hash=True)
+        ctx["rec"], ctx["origin"] = rec, rec["id"]
+        ctx["ids_before"] = set(model.entities)
+
+    def after_import(path, kind="open"):
+        ctx["origin"] = None
+        rec = ctx.get("rec")
+        new_ids = sorted(set(model.entities) - ctx["ids_before"])
+        if rec is not None:
+            rec["n"] = len(new_ids)
+        try:
+            with open(path, "r", encoding="utf-8", errors="replace") as fh:
+                text = fh.read()
+            matched, total, with_uid = U.apply_xdata(model, text, new_ids)
+        except Exception as exc:               # noqa: BLE001
+            matched, total, with_uid = 0, len(new_ids), 0
+            win.cli.log("UID: leitura do XDATA falhou (%s); novos UIDs atribuidos." % exc)
+        U.ensure_uids(model, lambda: rec["id"] if rec else "draw")
+        if kind == "open":
+            hist, ents, ok = U.load_meta(path)
+            n_meta = U.apply_meta(model, ents)
+            if with_uid:
+                win.cli.log("UID: %d de %d entidade(s) recuperaram o UID do arquivo; %d com origem restaurada." %
+                            (matched, total, n_meta))
+            else:
+                win.cli.log("UID: arquivo sem XDATA do VitaCAD - UIDs novos (origem %s)." % (rec["id"] if rec else "-"))
+            if ok is False:
+                win.cli.log("AVISO: o DXF foi alterado fora do VitaCAD depois do ultimo salvamento "
+                            "(SHA-256 difere do .vitameta.json); origens podem estar defasadas.")
+
+    def after_save(path):
+        model_ids = len(model.entities)
+        U.ensure_uids(model, origin_fn)
+        if _xdata_enabled():
+            tmp = tempfile.mkdtemp(prefix="vitacad_")
+            try:
+                xtext = U.dumps_with_xdata(model, dxf)
+                p_x = os.path.join(tmp, "x.dxf")
+                with open(p_x, "wb") as fh:
+                    fh.write(xtext.encode("utf-8"))
+                n_plain = len(dxf_read.parse_file(path).prims)
+                n_x = len(dxf_read.parse_file(p_x).prims)
+                if n_plain != n_x:
+                    raise ValueError("leitor atual leu %d entidades sem XDATA e %d com XDATA" % (n_plain, n_x))
+                shutil.copyfile(p_x, path)
+                win.cli.log("UID: XDATA gravado no DXF (%d entidade(s) no modelo)." % model_ids)
+            except Exception as exc:           # noqa: BLE001
+                win.cli.log("UID: XDATA NAO gravado (%s). DXF mantido sem XDATA; metadados vao so no .vitameta.json." % exc)
+            finally:
+                shutil.rmtree(tmp, ignore_errors=True)
+        prov.add(model, "save_dxf", "dxf.save", source=path, n=model_ids, with_hash=True)
+        try:
+            mp = U.save_meta(model, path)
+            win.cli.log("Metadados salvos em %s" % mp)
+        except Exception as exc:               # noqa: BLE001
+            win.cli.log("Falha ao salvar metadados: %s" % exc)
+
+    for name, fn in (("after_new", after_new), ("before_import", before_import),
+                     ("after_import", after_import), ("after_save", after_save)):
+        h.setdefault(name, []).append(fn)
+
+    QTimer.singleShot(0, lambda: _add_menu(win))
+
+
+def _add_menu(win):
+    try:
+        mb = win.menuBar()
+        m = QMenu("&Dados", win)
+        m.addAction("UID da selecao", lambda: cmd_uid(win))
+        m.addAction("Localizar por UID...", lambda: cmd_find(win))
+        m.addAction("Selecionar por origem...", lambda: cmd_select_origin(win))
+        m.addAction("Log de proveniencia...", lambda: cmd_provlog(win))
+        m.addSeparator()
+        m.addAction("Relatorio de UIDs (CSV)...", lambda: cmd_report(win))
+        help_act = next((a for a in mb.actions() if a.text().replace("&", "") == "Help"), None)
+        if help_act is not None:
+            mb.insertMenu(help_act, m)
+        else:
+            mb.addMenu(m)
+    except Exception as exc:                   # noqa: BLE001
+        print("VitaCAD: menu Dados indisponivel:", exc)
+
+===== END FILE: ui/uid_ui.py =====
+
+===== FILE: ui/uid_ui.py.bak | BINARIO/IGNORADO | 13666 bytes | d6ecafd866 =====
+
+===== FILE: ui/width_guard.py | 4185 bytes | cb28e86a3e =====
+"""VitaCAD - guarda de largura dos paineis laterais.
+
+Texto longo (resultado do assistente, caminho do GGUF, JSON) em QLabel sem quebra de linha aumenta o
+minimumSizeHint do painel e o QMainWindow alarga o dock, espremendo o model space. Aqui:
+- QLabel: quebra de linha + politica horizontal Ignored (largura nao depende do texto) + selecionavel;
+- QComboBox: largura minima por conteudo fixa; QTextEdit/QPlainTextEdit: quebra em qualquer ponto;
+- cada widget e tratado UMA vez (propriedade vc_wg); a varredura periodica so age quando surgem
+  widgets novos (timer grosso de 2 s, sem relayout repetido);
+- comando DOCKDIAG: lista os widgets que mais exigem largura no painel (diagnostico).
+"""
+from __future__ import annotations
+
+import sys
+import traceback
+
+from PySide6.QtCore import QTimer, Qt
+from PySide6.QtGui import QTextOption
+from PySide6.QtWidgets import (QComboBox, QLabel, QPlainTextEdit, QSizePolicy, QTextEdit, QWidget)
+
+_DOCKS = ("dock_left", "dock_right")
+
+
+def fix_widget(root):
+    for lb in root.findChildren(QLabel):
+        if lb.property("vc_wg"):
+            continue
+        lb.setProperty("vc_wg", True)
+        lb.setWordWrap(True)
+        sp = lb.sizePolicy()
+        sp.setHorizontalPolicy(QSizePolicy.Policy.Ignored)
+        lb.setSizePolicy(sp)
+        lb.setMinimumWidth(0)
+        lb.setTextInteractionFlags(lb.textInteractionFlags() | Qt.TextInteractionFlag.TextSelectableByMouse)
+    for cb in root.findChildren(QComboBox):
+        if cb.property("vc_wg"):
+            continue
+        cb.setProperty("vc_wg", True)
+        cb.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        cb.setMinimumContentsLength(10)
+    for cls in (QTextEdit, QPlainTextEdit):
+        for te in root.findChildren(cls):
+            if te.property("vc_wg"):
+                continue
+            te.setProperty("vc_wg", True)
+            te.setLineWrapMode(cls.LineWrapMode.WidgetWidth)
+            te.setWordWrapMode(QTextOption.WrapMode.WrapAtWordBoundaryOrAnywhere)
+
+
+def _count(win):
+    n = 0
+    for name in _DOCKS:
+        d = getattr(win, name, None)
+        if d is not None and d.widget() is not None:
+            n += len(d.widget().findChildren(QWidget))
+    return n
+
+
+def apply_all(win):
+    try:
+        for name in _DOCKS:
+            d = getattr(win, name, None)
+            if d is not None and d.widget() is not None:
+                fix_widget(d.widget())
+        win._wg_count = _count(win)
+    except Exception:                                      # noqa: BLE001
+        sys.stderr.write(traceback.format_exc())
+
+
+def _tick(win):
+    try:
+        if _count(win) != getattr(win, "_wg_count", -1):
+            apply_all(win)
+    except Exception:                                      # noqa: BLE001
+        sys.stderr.write(traceback.format_exc())
+
+
+def diag(win, top=8):
+    rows = []
+    for name in _DOCKS:
+        d = getattr(win, name, None)
+        if d is None or d.widget() is None:
+            continue
+        for w in [d.widget()] + d.widget().findChildren(QWidget):
+            if not w.isVisibleTo(d):
+                continue
+            rows.append((w.minimumSizeHint().width(), w.minimumWidth(), type(w).__name__,
+                         (w.objectName() or getattr(w, "text", lambda: "")() or "")[:40], name))
+    rows.sort(key=lambda r: -r[0])
+    out = ["DOCKDIAG - widgets que mais exigem largura (minimumSizeHint):"]
+    for mh, mw, cls, txt, name in rows[:top]:
+        out.append("  %4d px (min %d)  %s  %r  [%s]" % (mh, mw, cls, txt, name))
+    return out
+
+
+def install(win):
+    apply_all(win)
+    tabs = getattr(win, "tabs", None)
+    if tabs is not None:
+        tabs.currentChanged.connect(lambda _i: QTimer.singleShot(0, lambda: _tick(win)))
+    t = QTimer(win)
+    t.setTimerType(Qt.TimerType.CoarseTimer)
+    t.setInterval(2000)
+    t.timeout.connect(lambda: _tick(win))
+    t.start()
+    win._width_guard_timer = t
+    cm = win.commands
+    orig_start = cm.start
+
+    def start(token, _o=orig_start):
+        if (token or "").strip().upper() == "DOCKDIAG":
+            for ln in diag(win):
+                win.cli.log(ln)
+            return
+        _o(token)
+
+    cm.start = start
+
+===== END FILE: ui/width_guard.py =====

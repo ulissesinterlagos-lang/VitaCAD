@@ -1,0 +1,113 @@
+# -*- coding: utf-8 -*-
+"""VitaCAD - barra de espaco inteligente na linha de comando (regras em core/space_rules.py).
+
+Corrige o "espaco sempre vira Enter": agora ele insere espaco comum quando faz sentido (comandos com argumento, conteudo
+de TEXT, entrada com varias palavras). Ctrl+Espaco / Shift+Espaco sempre inserem espaco comum.
+ESPACO              mostra o modo atual
+ESPACO SMART|TEXTO|ENTER   troca o modo (fica salvo): SMART = espaco envia, exceto nos casos acima (padrao);
+                           TEXTO = espaco sempre e espaco comum; ENTER = comportamento antigo.
+"""
+from __future__ import annotations
+
+import sys
+import traceback
+
+from PySide6.QtCore import QEvent, QObject, QSettings, Qt
+
+from core import space_rules as R
+
+ALIASES = {"ESPACO", "SPACEMODE"}
+
+
+class _Store:
+    def __init__(self):
+        self.q = QSettings("VitaCAD", "VitaCAD")
+
+    def get(self, key, default=None):
+        try:
+            v = self.q.value(key, default)
+            return default if v is None else v
+        except Exception:                                   # noqa: BLE001
+            return default
+
+    def set(self, key, value):
+        try:
+            self.q.setValue(key, value)
+        except Exception:                                   # noqa: BLE001
+            pass
+
+
+class SpaceKey(QObject):
+    def __init__(self, win, store=None):
+        super().__init__(win)
+        self.win = win
+        self.cli = win.cli
+        self.store = store or _Store()
+        self.mode = R.normalize_mode(self.store.get("cli/space_mode", "smart"))
+
+    def set_mode(self, mode):
+        self.mode = R.normalize_mode(mode, self.mode)
+        self.store.set("cli/space_mode", self.mode)
+        self.cli.log("Barra de espaco: modo %s (%s)." % (self.mode.upper(), {
+            "smart": "envia como Enter, exceto comandos com argumento e textos",
+            "texto": "sempre espaco comum; use Enter para enviar",
+            "enter": "sempre envia, como antes"}[self.mode]))
+
+    def context(self):
+        cm = self.win.commands
+        pe = getattr(cm, "_pe", None)
+        return {"idle": cm._cmd is None, "cmd": cm._cmd, "join_stage": bool(pe is not None and getattr(pe, "stage", "") == "join")}
+
+    def on_space(self):
+        inp = self.cli.input
+        text = inp.text()
+        act = R.decide(text, self.mode, **self.context())
+        if act == "literal":
+            inp.insert(" ")
+        elif act == "enter":
+            self.cli._submit()
+        else:
+            self.cli.repeat_last_requested.emit()
+
+    def eventFilter(self, obj, ev):
+        try:
+            if ev.type() == QEvent.Type.KeyPress and ev.key() == Qt.Key.Key_Space:
+                mods = ev.modifiers()
+                if mods & (Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier):
+                    self.cli.input.insert(" ")
+                    return True
+        except Exception:                                   # noqa: BLE001
+            sys.stderr.write(traceback.format_exc())
+        return False
+
+
+def install(win, store=None):
+    try:
+        if getattr(win, "space_key", None) is not None:
+            return
+        cli, cm = win.cli, win.commands
+        sk = SpaceKey(win, store)
+        try:
+            cli.input.space_pressed.disconnect(cli._on_space)
+        except (TypeError, RuntimeError) as exc:
+            print("VitaCAD: nao consegui religar a barra de espaco (%s); mantido o comportamento antigo." % exc)
+            return
+        cli.input.space_pressed.connect(sk.on_space)
+        cli.input.installEventFilter(sk)
+        win.space_key = sk
+        orig = cm.start
+
+        def start(token):
+            parts = (token or "").strip().split(None, 1)
+            if parts and parts[0].upper() in ALIASES:
+                cm.cancel(silent=True)
+                if len(parts) > 1:
+                    sk.set_mode(parts[1].strip())
+                else:
+                    cli.log("Barra de espaco: modo %s. Use ESPACO SMART|TEXTO|ENTER. Ctrl+Espaco insere espaco comum." % sk.mode.upper())
+                return
+            orig(token)
+        cm.start = start
+    except Exception as exc:                                # noqa: BLE001
+        sys.stderr.write(traceback.format_exc())
+        print("VitaCAD: barra de espaco inteligente indisponivel:", exc)

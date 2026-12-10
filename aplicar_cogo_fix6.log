@@ -1,0 +1,14 @@
+2026-12-05 14:02:51 ui/cogo_tools.py: editado (cogo_view as V)
+2026-12-05 14:02:51 ui/cogo_tools.py: editado (V.finish_cm(cm))
+2026-12-05 14:02:51 ui/cogo_install.py: editado (cogo_view as V)
+2026-12-05 14:02:51 ui/cogo_install.py: editado (V.view_lines(win))
+2026-12-05 14:02:51 ui/cogo_install.py: editado (V.patch_view_limits(win, report))
+2026-12-05 14:02:51 OK (--check): ui/cogo_install.py, ui/cogo_tools.py
+2026-12-05 14:02:56 ui/cogo_tools.py: editado (cogo_view as V)
+2026-12-05 14:02:56 ui/cogo_tools.py: editado (V.finish_cm(cm))
+2026-12-05 14:02:56 ui/cogo_install.py: editado (cogo_view as V)
+2026-12-05 14:02:56 ui/cogo_install.py: editado (V.view_lines(win))
+2026-12-05 14:02:56 ui/cogo_install.py: editado (V.patch_view_limits(win, report))
+2026-12-05 14:02:56 editado: ui/cogo_tools.py
+2026-12-05 14:02:56 editado: ui/cogo_install.py
+2026-12-05 14:02:56 Concluido. Rode: python -m pytest tests -q

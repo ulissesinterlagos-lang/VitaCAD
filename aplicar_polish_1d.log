@@ -1,0 +1,11 @@
+2026-12-04 16:52:44 ui/qt_messages.py: editado
+2026-12-04 16:52:44 core/gpkg_bridge.py: editado
+2026-12-04 16:52:44 core/gpkg_bridge_cmd.py: editado
+2026-12-04 16:52:44 OK (--check): core/gpkg_bridge.py, core/gpkg_bridge_cmd.py, ui/qt_messages.py
+2026-12-04 16:52:48 ui/qt_messages.py: editado
+2026-12-04 16:52:48 core/gpkg_bridge.py: editado
+2026-12-04 16:52:48 core/gpkg_bridge_cmd.py: editado
+2026-12-04 16:52:48 editado: ui/qt_messages.py
+2026-12-04 16:52:48 editado: core/gpkg_bridge.py
+2026-12-04 16:52:48 editado: core/gpkg_bridge_cmd.py
+2026-12-04 16:52:48 Concluido. Rode: python -m pytest tests -q

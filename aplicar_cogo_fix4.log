@@ -1,0 +1,9 @@
+2026-12-05 12:07:09 tests/test_cogo.py: editado (def test_install_end_to_end_with_fakes(monkeypatch):)
+2026-12-05 12:07:09 tests/test_cogo.py: editado (_fake_read = NS()
+2026-12-05 12:07:09 tests/test_cogo.py: editado (survives_garbage(monkeypatch))
+2026-12-05 12:07:09 OK (--check): tests/test_cogo.py
+2026-12-05 12:07:14 tests/test_cogo.py: editado (def test_install_end_to_end_with_fakes(monkeypatch):)
+2026-12-05 12:07:14 tests/test_cogo.py: editado (_fake_read = NS()
+2026-12-05 12:07:14 tests/test_cogo.py: editado (survives_garbage(monkeypatch))
+2026-12-05 12:07:14 editado: tests/test_cogo.py
+2026-12-05 12:07:14 Concluido. Rode: python -m pytest tests -q

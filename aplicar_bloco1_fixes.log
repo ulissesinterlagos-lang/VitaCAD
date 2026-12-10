@@ -1,0 +1,13 @@
+2026-12-07 16:56:07 core/cogo_cmd.py: editado (if pre not in used:)
+2026-12-07 16:56:07 tests/test_cogo_d2.py: editado ({"PT", "PT1", "PT2"})
+2026-12-07 16:56:07 tests/test_cogo_d2.py: editado (rs["PT2"]["desc"])
+2026-12-07 16:56:07 main.py: editado (form_labels.install(win))
+2026-12-07 16:56:07 OK (--check): core/cogo_cmd.py, main.py, tests/test_cogo_d2.py
+2026-12-07 16:56:14 core/cogo_cmd.py: editado (if pre not in used:)
+2026-12-07 16:56:14 tests/test_cogo_d2.py: editado ({"PT", "PT1", "PT2"})
+2026-12-07 16:56:14 tests/test_cogo_d2.py: editado (rs["PT2"]["desc"])
+2026-12-07 16:56:14 main.py: editado (form_labels.install(win))
+2026-12-07 16:56:14 gravado: core/cogo_cmd.py
+2026-12-07 16:56:14 gravado: tests/test_cogo_d2.py
+2026-12-07 16:56:14 gravado: main.py
+2026-12-07 16:56:14 Concluido. Rode: python -m pytest tests -q

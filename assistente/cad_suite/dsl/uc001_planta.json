@@ -1,0 +1,98 @@
+{
+  "projeto": "UC-001_residencia_unifamiliar_terrea",
+  "versao_assistente": "1.0",
+  "unidade": "m",
+  "sistema_coordenadas": "origem=vertice_frontal_esquerdo_lote, X=testada, Y=profundidade",
+  "layers": [
+    {"nome": "LOTE", "cor": 8, "espessura_linha": 0.25},
+    {"nome": "PAREDE_EXT", "cor": 7, "espessura_linha": 0.50},
+    {"nome": "PAREDE_INT", "cor": 7, "espessura_linha": 0.35},
+    {"nome": "ESQUADRIA", "cor": 4, "espessura_linha": 0.25},
+    {"nome": "LOUCAS", "cor": 4, "espessura_linha": 0.18},
+    {"nome": "COTAS", "cor": 3, "espessura_linha": 0.18},
+    {"nome": "TEXTO", "cor": 2, "espessura_linha": 0.18},
+    {"nome": "HACHURA", "cor": 251, "espessura_linha": 0.09},
+    {"nome": "CARIMBO", "cor": 7, "espessura_linha": 0.50}
+  ],
+  "elementos": [
+    {"grupo": "LOTE", "tipo": "polilinha_fechada", "layer": "LOTE",
+     "vertices": [[0, 0], [10, 0], [10, 20], [0, 20]],
+     "observacao": "alinhamento frontal em Y=0"},
+    {"grupo": "ENVOLTORIA", "tipo": "polilinha_fechada", "layer": "PAREDE_EXT",
+     "vertices": [[1.50, 5.00], [8.50, 5.00], [8.50, 18.50], [1.50, 18.50]],
+     "offset_parede": 0.15, "offset_lado": "interno",
+     "observacao": "aberturas de esquadria recortam a parede automaticamente"},
+    {"grupo": "PAREDES_INTERNAS", "tipo": "retangulo", "layer": "PAREDE_INT",
+     "itens": [
+      {"id": "W1", "x1": 2.95, "y1": 8.15, "x2": 8.35, "y2": 8.25},
+      {"id": "W2", "x1": 2.95, "y1": 10.50, "x2": 8.35, "y2": 10.60},
+      {"id": "W3", "x1": 2.95, "y1": 13.10, "x2": 8.35, "y2": 13.20},
+      {"id": "W4", "x1": 2.95, "y1": 15.70, "x2": 8.35, "y2": 15.80},
+      {"id": "VA", "x1": 2.85, "y1": 5.15, "x2": 2.95, "y2": 15.80,
+       "aberturas": [6.20, 9.00, 11.50, 14.10, 16.80]},
+      {"id": "VB1", "x1": 1.65, "y1": 15.80, "x2": 2.95, "y2": 15.90, "aberturas_x": [1.85]},
+      {"id": "VB2", "x1": 2.85, "y1": 15.80, "x2": 2.95, "y2": 18.35}
+     ]},
+    {"grupo": "PORTAS", "tipo": "bloco", "layer": "ESQUADRIA", "bloco_base": "PORTA_80x210",
+     "itens": [
+      {"id": "P_ENTRADA", "insercao": [1.85, 5.00], "rotacao": 0, "parede": "frontal"},
+      {"id": "P_SALA", "insercao": [2.85, 6.20], "rotacao": 90, "parede": "VA"},
+      {"id": "P_COZINHA", "insercao": [2.85, 9.00], "rotacao": 90, "parede": "VA"},
+      {"id": "P_QUARTO1", "insercao": [2.85, 11.50], "rotacao": 90, "parede": "VA"},
+      {"id": "P_QUARTO2", "insercao": [2.85, 14.10], "rotacao": 90, "parede": "VA"},
+      {"id": "P_QUARTO3", "insercao": [2.85, 16.80], "rotacao": 90, "parede": "VB2"},
+      {"id": "P_BANHEIRO", "insercao": [1.85, 15.80], "rotacao": 0, "parede": "VB1"}
+     ]},
+    {"grupo": "JANELAS", "tipo": "bloco", "layer": "ESQUADRIA", "bloco_base": "JANELA_200x120", "peitoril_padrao": 0.90,
+     "itens": [
+      {"id": "J_SALA_F", "insercao": [5.00, 5.00], "rotacao": 0, "fachada": "frontal"},
+      {"id": "J_SALA_D", "insercao": [8.50, 6.00], "rotacao": 90, "fachada": "lateral_direita"},
+      {"id": "J_COZINHA", "insercao": [8.50, 8.45], "rotacao": 90, "fachada": "lateral_direita"},
+      {"id": "J_QUARTO1", "insercao": [8.50, 11.10], "rotacao": 90, "fachada": "lateral_direita"},
+      {"id": "J_QUARTO2", "insercao": [8.50, 13.60], "rotacao": 90, "fachada": "lateral_direita"},
+      {"id": "J_QUARTO3", "insercao": [8.50, 16.20], "rotacao": 90, "fachada": "lateral_direita"},
+      {"id": "J_BANHEIRO", "bloco_base": "JANELA_BASC_60x60", "insercao": [1.90, 18.50], "rotacao": 0,
+       "fachada": "fundos", "peitoril": 1.50, "observacao": "desvio do bloco padrão do usuário — justificado na auditoria"}
+     ]},
+    {"grupo": "LOUCAS_METAIS", "tipo": "bloco", "layer": "LOUCAS",
+     "itens": [
+      {"bloco": "VASO_SANITARIO_40x65", "insercao": [1.85, 17.65], "rotacao": 0},
+      {"bloco": "LAVATORIO_40x35", "insercao": [1.70, 17.00], "rotacao": 0},
+      {"bloco": "BOX_CHUVEIRO_80x80", "insercao": [1.65, 15.90], "rotacao": 0},
+      {"bloco": "PIA_COZINHA_60x200", "insercao": [7.75, 8.30], "rotacao": 90}
+     ]},
+    {"grupo": "COTAS", "tipo": "cota", "layer": "COTAS", "estilo": "linear",
+     "itens": [
+      {"id": "C_GERAL_TESTADA", "p1": [0, 0], "p2": [10, 0], "offset": -0.8, "texto": "10,00"},
+      {"id": "C_GERAL_PROF", "p1": [0, 0], "p2": [0, 20], "offset": -0.8, "texto": "20,00"},
+      {"id": "C_RECUO_FRENTE", "p1": [0.7, 0], "p2": [0.7, 5.0], "texto": "5,00"},
+      {"id": "C_RECUO_FUNDO", "p1": [0.7, 18.5], "p2": [0.7, 20], "texto": "1,50"},
+      {"id": "C_RECUO_LAT_E", "p1": [0, 4.6], "p2": [1.5, 4.6], "texto": "1,50"},
+      {"id": "C_RECUO_LAT_D", "p1": [8.5, 4.6], "p2": [10, 4.6], "texto": "1,50"},
+      {"id": "C_EDIF_LARG", "p1": [1.5, 18.5], "p2": [8.5, 18.5], "offset": 0.8, "texto": "7,00"},
+      {"id": "C_EDIF_PROF", "p1": [8.5, 5.0], "p2": [8.5, 18.5], "offset": 0.8, "texto": "13,50"},
+      {"id": "C_SALA_L", "p1": [2.95, 5.15], "p2": [8.35, 5.15], "offset_interno": 0.4, "texto": "5,40"},
+      {"id": "C_SALA_P", "p1": [8.35, 5.15], "p2": [8.35, 8.15], "offset_interno": 0.4, "texto": "3,00"},
+      {"id": "C_CORREDOR", "p1": [1.65, 5.15], "p2": [2.85, 5.15], "offset_interno": 0.4, "texto": "1,20"}
+     ]},
+    {"grupo": "ROTULOS", "tipo": "texto", "layer": "TEXTO", "altura": 0.25,
+     "itens": [
+      {"conteudo": "SALA 16,20 m²", "insercao": [4.80, 6.50]},
+      {"conteudo": "COZINHA 12,15 m²", "insercao": [4.80, 9.25]},
+      {"conteudo": "QUARTO 1 13,50 m²", "insercao": [4.80, 11.75]},
+      {"conteudo": "QUARTO 2 13,50 m²", "insercao": [4.80, 14.35]},
+      {"conteudo": "QUARTO 3 13,50 m²", "insercao": [4.80, 16.95]},
+      {"conteudo": "BANHEIRO 3,00 m²", "insercao": [1.70, 16.60], "altura": 0.15},
+      {"conteudo": "CORREDOR", "insercao": [1.75, 10.00], "altura": 0.15, "rotacao": 90}
+     ]},
+    {"grupo": "ANOTACOES_GERAIS",
+     "itens": [
+      {"tipo": "bloco", "nome": "NORTE", "insercao": [9.3, 1.0], "layer": "TEXTO"},
+      {"tipo": "texto", "layer": "TEXTO", "altura": 0.30, "insercao": [0, -1.8],
+       "conteudo": "PLANTA BAIXA — RESIDÊNCIA UNIFAMILIAR — ESC 1:50"},
+      {"tipo": "bloco", "nome": "CARIMBO_NBR10068_A4", "insercao": [10.5, 0], "layer": "CARIMBO",
+       "campos": {"titulo": "UC-001", "escala": "1:50", "data": "<DATA>", "resp": "<RESPONSÁVEL/CREA>",
+                  "status": "APOIO TÉCNICO — REQUER VALIDAÇÃO"}}
+     ]}
+  ]
+}

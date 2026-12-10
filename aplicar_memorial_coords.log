@@ -1,0 +1,20 @@
+2026-12-04 09:00:57 model/memoparse.py: editado (_info=None)
+2026-12-04 09:00:57 model/memoparse.py: editado (coordparse.find_coordinates)
+2026-12-04 09:00:57 model/memoparse.py: editado (def parse_memo(text, datum)
+2026-12-04 09:00:57 model/memoparse.py: editado (cinfo = {})
+2026-12-04 09:00:57 model/memoparse.py: editado (cur.end_coord)
+2026-12-04 09:00:57 model/memoparse.py: editado (_declared_summary(start)
+2026-12-04 09:00:57 model/memoparse.py: editado (def _declared_summary)
+2026-12-04 09:00:57 ui/legal_panels.py: editado (LerMemo aviso)
+2026-12-04 09:00:57 OK (--check): model/memoparse.py, ui/legal_panels.py
+2026-12-04 09:02:22 model/memoparse.py: editado (_info=None)
+2026-12-04 09:02:22 model/memoparse.py: editado (coordparse.find_coordinates)
+2026-12-04 09:02:22 model/memoparse.py: editado (def parse_memo(text, datum)
+2026-12-04 09:02:22 model/memoparse.py: editado (cinfo = {})
+2026-12-04 09:02:22 model/memoparse.py: editado (cur.end_coord)
+2026-12-04 09:02:22 model/memoparse.py: editado (_declared_summary(start)
+2026-12-04 09:02:22 model/memoparse.py: editado (def _declared_summary)
+2026-12-04 09:02:22 ui/legal_panels.py: editado (LerMemo aviso)
+2026-12-04 09:02:22 editado: model/memoparse.py
+2026-12-04 09:02:22 editado: ui/legal_panels.py
+2026-12-04 09:02:22 Concluido. Rode: python -m pytest tests -q

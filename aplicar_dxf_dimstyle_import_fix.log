@@ -1,0 +1,8 @@
+=== VERIFICAÇÃO (--check) ===
+ÂNCORA OK: D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\core\dxf_read.py - Adiciona função _parse_dimstyle_record para parsing de DIMSTYLE
+=== APLICAÇÃO ===
+Backup: D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\core\dxf_read.py -> D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\core\dxf_read.py.bak.dimstyleimp2
+Aplicado: D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\core\dxf_read.py
+=== COMPILAÇÃO (validação de sintaxe) ===
+OK sintaxe: D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\core\dxf_read.py
+SUCESSO: Função _parse_dimstyle_record adicionada.

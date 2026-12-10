@@ -1,0 +1,5 @@
+2026-12-08 10:54:22 main.py: editado
+2026-12-08 10:54:22 OK --check
+2026-12-08 10:54:26 main.py: editado
+2026-12-08 10:54:26 gravado main.py
+2026-12-08 10:54:26 Concluido. Rode: python -m pytest tests -q ; exporte DXF 2000 e abra no AutoCAD.

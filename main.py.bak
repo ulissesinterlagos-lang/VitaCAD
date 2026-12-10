@@ -1,0 +1,20 @@
+"""VitaCAD - ponto de entrada."""
+import sys
+
+from PySide6.QtWidgets import QApplication
+
+from ui.main_window_ext import VitaCADExtWindow as VitaCADMainWindow
+
+
+def main() -> int:
+    app = QApplication(sys.argv)
+    app.setApplicationName("VitaCAD")
+    app.setApplicationDisplayName("VitaCAD 1.0")
+    app.setOrganizationName("VitaCAD")
+    win = VitaCADMainWindow()
+    win.show()
+    return app.exec()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

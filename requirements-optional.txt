@@ -1,0 +1,6 @@
+# Opcional: descarregamento fisico de estacao total / GNSS.
+# Instale somente se for usar porta serial/USB real.
+pyserial>=3.5
+# Opcional: imagens de fundo (BASEMAP)
+Pillow>=10.0
+numpy>=1.24

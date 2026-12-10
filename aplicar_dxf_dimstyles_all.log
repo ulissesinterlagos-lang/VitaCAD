@@ -1,0 +1,27 @@
+=== VERIFICAÇÃO (--check) ===
+ÂNCORA OK: D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\core\dxf_native.py - Exporta todos os estilos de cota customizados do modelo para a tabela DIMSTYLE do DXF
+ÂNCORA OK: D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\core\dxf_native.py - Atualiza assinatura do _dimstyle para aceitar todos os campos do DimStyle
+ÂNCORA OK: D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\core\dxf_native.py - Adiciona campos estendidos do DIMSTYLE (AutoCAD 2000+) com valores do modelo
+ÂNCORA FALHOU: D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\core\dxf_native.py - Cria _write_dimstyle_from_model para exportar estilo do modelo e atualiza _dimstyle para usar
+=== VERIFICAÇÃO (--check) ===
+ÂNCORA OK: D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\core\dxf_native.py - Exporta todos os estilos de cota customizados do modelo para a tabela DIMSTYLE do DXF
+ÂNCORA OK: D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\core\dxf_native.py - Substitui _dimstyle por _write_dimstyle_from_model (lê do modelo) + _dimstyle wrapper compatível
+=== APLICAÇÃO ===
+Backup: D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\core\dxf_native.py -> D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\core\dxf_native.py.bak.dxfdimall
+Aplicado: D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\core\dxf_native.py
+Backup: D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\core\dxf_native.py -> D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\core\dxf_native.py.bak.dxfdimall
+Aplicado: D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\core\dxf_native.py
+=== COMPILAÇÃO (validação de sintaxe) ===
+OK sintaxe: D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\core\dxf_native.py
+OK sintaxe: D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\core\dxf_native.py
+SUCESSO: Exportação de todos os estilos de cota aplicado com sucesso.
+Execute: python -m pytest tests -q -k dxf
+=== REVERSÃO (--reverter) ===
+Restaurado: D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\core\dxf_native.py.bak.dxfdimall -> D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\core\dxf_native.py
+Restaurado: D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\core\dxf_native.py.bak.dxfdimall -> D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\core\dxf_native.py
+Arquivos novos mantidos (remover manualmente se desejado):
+=== APLICAÇÃO ===
+ERRO: Âncora não confere para D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\core\dxf_native.py - Exporta todos os estilos de cota customizados do modelo para a tabela DIMSTYLE do DXF (inclui style_name se nao estiver na biblioteca)
+Backup: D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\core\dxf_native.py -> D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\core\dxf_native.py.bak.dxfdimall
+Aplicado: D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\core\dxf_native.py
+FALHA: Verifique o log acima.

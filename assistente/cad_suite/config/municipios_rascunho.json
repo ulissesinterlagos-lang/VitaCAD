@@ -1,0 +1,41 @@
+{
+  "modulo": "parametrizacao_municipal",
+  "versao": "0.1-rascunho",
+  "modo_operacao": "consultivo",
+  "bloqueio_reprovacao": false,
+  "regra_global": "nenhum valor deste arquivo ativa status ❌ sem validacao_profissional_previa",
+  "municipios": [
+    {"nome": "Sao Paulo", "uf": "SP", "legislacao_referencia": ["Lei 16.050/2014 (PDE)", "Lei 16.642/2017 (COE)"],
+     "R-001": {"diurna": "1/6", "noturna": "1/8"}, "R-002": {"min": "1/12", "exaustao_mecanica": "admitida_em_banheiros"},
+     "R-003": {"area_min": 8.0, "dim_min": 2.50}, "R-004": {"area_min": 1.50}, "R-005": {"larg_min": 0.90},
+     "R-006": {"estar": 2.50, "servico": 2.40},
+     "R-007": {"exemplos": {"ZER-1": 0.50, "ZEU": "sem_limite"}}, "R-008": {"exemplos": {"ZER-1": 1.0, "ZEU": 4.0}},
+     "R-009": {"por_zona": true}, "R-011": {"frontal_tipico": 5.0, "laterais_fundos": "por_zona"},
+     "R-012": {"por_zona": true, "exemplo_ZER": 10.0}, "status_validacao": "pendente"},
+    {"nome": "Rio de Janeiro", "uf": "RJ", "legislacao_referencia": ["PDE 2011", "LC 111/2011 e complementares"],
+     "R-001": {"geral": "1/6"}, "R-002": {"min": "1/12"}, "R-003": {"area_min": 8.0, "dim_min": 2.50},
+     "R-004": {"area_min": 1.50}, "R-005": {"larg_min": 0.90}, "R-006": {"estar": 2.70, "servico": 2.40},
+     "R-007": {"por_zona": true}, "R-008": {"por_zona": true}, "R-009": {"tipico": 0.30},
+     "R-011": {"frontal_tipico": 5.0}, "R-012": {"por_zona": true}, "status_validacao": "pendente"},
+    {"nome": "Belo Horizonte", "uf": "MG", "legislacao_referencia": ["Lei 9.725/2009 (Código de Edificações)", "Lei 11.181/2019 (PDE)"],
+     "R-001": {"geral": "1/6"}, "R-002": {"min": "1/12"}, "R-003": {"area_min": 8.0, "dim_min": 2.50},
+     "R-004": {"area_min": 1.50}, "R-005": {"larg_min": 0.90}, "R-006": {"estar": 2.60, "servico": 2.40},
+     "R-007": {"por_zona": true}, "R-008": {"por_zona": true}, "R-009": {"tipico": 0.20},
+     "R-011": {"frontal_tipico": 5.0}, "R-012": {"por_zona": true}, "status_validacao": "pendente"},
+    {"nome": "Curitiba", "uf": "PR", "legislacao_referencia": ["Lei 11.095/2004 (Código de Edificações)", "Lei 9.806/2000 (Zoneamento)"],
+     "R-001": {"geral": "1/6"}, "R-002": {"min": "1/12"}, "R-003": {"area_min": 8.0, "dim_min": 2.50},
+     "R-004": {"area_min": 1.50}, "R-005": {"larg_min": 0.90}, "R-006": {"estar": 2.50, "servico": 2.40},
+     "R-007": {"por_zona": true}, "R-008": {"por_zona": true}, "R-009": {"tipico": 0.25},
+     "R-011": {"frontal_tipico": 5.0}, "R-012": {"por_zona": true}, "status_validacao": "pendente"},
+    {"nome": "Recife", "uf": "PE", "legislacao_referencia": ["Lei 16.292/1997 (Código de Edificações)", "Lei 17.511/2008 (PDE)"],
+     "R-001": {"geral": "1/6"}, "R-002": {"min": "1/12"}, "R-003": {"area_min": 8.0, "dim_min": 2.50},
+     "R-004": {"area_min": 1.50}, "R-005": {"larg_min": 0.90}, "R-006": {"estar": 2.60, "servico": 2.40},
+     "R-007": {"por_zona": true}, "R-008": {"por_zona": true}, "R-009": {"tipico": 0.30},
+     "R-011": {"frontal_tipico": 5.0}, "R-012": {"por_zona": true}, "status_validacao": "pendente"}
+  ],
+  "comportamento_assistente": {
+    "sem_municipio_informado": "perguntar_municipio_antes_de_qualquer_auditoria_urbanistica",
+    "municipio_nao_cadastrado": "usar_valores_tipicos_nacionais_conservadores_com_flag_rascunho",
+    "conflito_entre_usuario_e_parametro": "aplicar_modulo_de_negociacao"
+  }
+}

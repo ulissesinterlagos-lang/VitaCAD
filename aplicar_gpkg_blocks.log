@@ -1,0 +1,21 @@
+2026-12-04 18:53:14 core/gpkg_bridge.py: editado (gpkg_blocks.insert_features)
+2026-12-04 18:53:14 core/gpkg_bridge.py: editado (gpkg_blocks.dumps_blocks)
+2026-12-04 18:53:14 core/gpkg_bridge.py: editado (gpkg_blocks.insert_spec)
+2026-12-04 18:53:14 core/gpkg_bridge.py: editado (gpkg_blocks.same_insert)
+2026-12-04 18:53:14 core/gpkg_bridge.py: editado (gpkg_blocks.filter_resolvable)
+2026-12-04 18:53:14 core/gpkg_bridge.py: editado (gpkg_blocks.loads_blocks)
+2026-12-04 18:53:14 core/gpkg_bridge.py: editado (s["block_defs"] = defs)
+2026-12-04 18:53:14 core/gpkg_bridge.py: editado (gpkg_blocks.create_insert)
+2026-12-04 18:53:14 core/gpkg_bridge.py: editado (gpkg_blocks.ensure_block)
+2026-12-04 18:53:14 OK (--check): core/gpkg_bridge.py
+2026-12-04 18:53:19 core/gpkg_bridge.py: editado (gpkg_blocks.insert_features)
+2026-12-04 18:53:19 core/gpkg_bridge.py: editado (gpkg_blocks.dumps_blocks)
+2026-12-04 18:53:19 core/gpkg_bridge.py: editado (gpkg_blocks.insert_spec)
+2026-12-04 18:53:19 core/gpkg_bridge.py: editado (gpkg_blocks.same_insert)
+2026-12-04 18:53:19 core/gpkg_bridge.py: editado (gpkg_blocks.filter_resolvable)
+2026-12-04 18:53:19 core/gpkg_bridge.py: editado (gpkg_blocks.loads_blocks)
+2026-12-04 18:53:19 core/gpkg_bridge.py: editado (s["block_defs"] = defs)
+2026-12-04 18:53:19 core/gpkg_bridge.py: editado (gpkg_blocks.create_insert)
+2026-12-04 18:53:19 core/gpkg_bridge.py: editado (gpkg_blocks.ensure_block)
+2026-12-04 18:53:19 editado: core/gpkg_bridge.py
+2026-12-04 18:53:19 Concluido. Rode: python -m pytest tests -q

@@ -1,0 +1,5 @@
+2026-12-07 22:26:22 main.py: editado (dxf_appid.install)
+2026-12-07 22:26:22 OK --check: main.py
+2026-12-07 22:26:26 main.py: editado (dxf_appid.install)
+2026-12-07 22:26:26 gravado main.py
+2026-12-07 22:26:26 Concluido. Rode: python -m pytest tests -q

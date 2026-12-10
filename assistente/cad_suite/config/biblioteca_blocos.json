@@ -1,0 +1,49 @@
+{
+  "biblioteca": "blocos_assistente_cad",
+  "unidade": "m",
+  "regras_de_uso": [
+    "blocos carregam a norma: ao inserir, as regras vinculadas são aplicadas automaticamente",
+    "parametrização validada: dimensões fora do mínimo normativo acionam o módulo de negociação",
+    "todo bloco tem âncora declarada para snap de inserção em paredes",
+    "geometria definida em metros reais; fator de escala aplicado apenas na plotagem"
+  ],
+  "blocos": [
+    {"nome": "PORTA_70x210", "categoria": "esquadria", "parametros": {"largura": 0.70, "altura": 2.10, "mao": "direita"}, "camada": "ESQUADRIA", "norma": "codigo municipal", "regras_vinculadas": ["R-013"], "uso": "restrito (deposito) — verificar código municipal"},
+    {"nome": "PORTA_80x210", "categoria": "esquadria", "parametros": {"largura": 0.80, "altura": 2.10, "mao": "direita", "angulo_abertura": 90}, "camada": "ESQUADRIA", "norma": "NBR 9050", "regras_vinculadas": ["R-013", "R-022"], "uso": "padrão residencial e acessível"},
+    {"nome": "PORTA_90x210", "categoria": "esquadria", "parametros": {"largura": 0.90, "altura": 2.10}, "camada": "ESQUADRIA", "norma": "NBR 9050", "regras_vinculadas": ["R-013"], "uso": "entradas e ambientes amplos"},
+    {"nome": "PORTA_DESLIZANTE", "categoria": "esquadria", "parametros": {"largura": "variavel", "trilho": true}, "camada": "ESQUADRIA", "norma": "NBR 9050", "regras_vinculadas": ["R-022"], "uso": "vão livre conforme NBR 9050"},
+    {"nome": "JANELA_100x120", "categoria": "esquadria", "parametros": {"largura": 1.00, "altura": 1.20, "peitoril": 0.90}, "camada": "ESQUADRIA", "norma": "NBR 15575", "regras_vinculadas": ["R-001", "R-002"], "uso": "ambientes pequenos"},
+    {"nome": "JANELA_200x120", "categoria": "esquadria", "parametros": {"largura": 2.00, "altura": 1.20, "peitoril": 0.90}, "camada": "ESQUADRIA", "norma": "NBR 15575", "regras_vinculadas": ["R-001", "R-002"], "uso": "padrão dormitórios/salas/cozinha"},
+    {"nome": "JANELA_BASC_60x60", "categoria": "esquadria", "parametros": {"largura": 0.60, "altura": 0.60, "peitoril": 1.50}, "camada": "ESQUADRIA", "norma": "codigo municipal", "regras_vinculadas": ["R-002"], "uso": "banheiros"},
+    {"nome": "JANELA_VITRO", "categoria": "esquadria", "parametros": {"largura": "variavel"}, "camada": "ESQUADRIA", "norma": "NBR 15575", "regras_vinculadas": ["R-001"], "uso": "iluminação complementar"},
+    {"nome": "VASO_SANITARIO_40x65", "categoria": "louca", "parametros": {"largura": 0.40, "profundidade": 0.65, "altura_assento": 0.45}, "camada": "LOUCAS", "norma": "NBR 9050", "regras_vinculadas": ["R-024"], "uso": "banheiros"},
+    {"nome": "VASO_PCD", "categoria": "louca", "parametros": {"altura_assento": 0.46, "barras": true}, "camada": "LOUCAS", "norma": "NBR 9050", "regras_vinculadas": ["R-023", "R-024"], "uso": "banheiro acessível"},
+    {"nome": "LAVATORIO_40x35", "categoria": "louca", "parametros": {"largura": 0.40, "profundidade": 0.35}, "camada": "LOUCAS", "norma": "NBR 9050", "regras_vinculadas": ["R-025"], "uso": "banheiros"},
+    {"nome": "BOX_CHUVEIRO_80x80", "categoria": "louca", "parametros": {"largura": 0.80, "profundidade": 0.80}, "camada": "LOUCAS", "norma": "pratica", "regras_vinculadas": [], "uso": "banheiros comuns"},
+    {"nome": "BOX_PCD_90x95", "categoria": "louca", "parametros": {"largura": 0.90, "profundidade": 0.95, "banco_articulado": true}, "camada": "LOUCAS", "norma": "NBR 9050", "regras_vinculadas": ["R-026"], "uso": "banheiro acessível"},
+    {"nome": "PIA_COZINHA_60x200", "categoria": "louca", "parametros": {"profundidade": 0.60, "comprimento": 2.00}, "camada": "LOUCAS", "norma": "ergonomia", "regras_vinculadas": ["R-010"], "uso": "cozinhas"},
+    {"nome": "TANQUE_50x40", "categoria": "louca", "parametros": {"largura": 0.50, "profundidade": 0.40}, "camada": "LOUCAS", "norma": "pratica", "regras_vinculadas": [], "uso": "área de serviço"},
+    {"nome": "PILAR_20x20", "categoria": "estrutura", "parametros": {"b": 0.20, "h": 0.20}, "camada": "ESTRUTURA", "norma": "NBR 6118", "regras_vinculadas": ["R-038"], "uso": "estruturas de concreto"},
+    {"nome": "PILAR_RETANGULAR", "categoria": "estrutura", "parametros": {"b": "variavel", "h": "variavel"}, "camada": "ESTRUTURA", "norma": "NBR 6118", "regras_vinculadas": ["R-038"], "uso": "estruturas de concreto"},
+    {"nome": "VIGA", "categoria": "estrutura", "parametros": {"b": "variavel", "h": "variavel", "vao": "variavel"}, "camada": "ESTRUTURA", "norma": "NBR 6118", "regras_vinculadas": ["R-037"], "uso": "estruturas de concreto"},
+    {"nome": "SAPATA", "categoria": "fundacao", "parametros": {"base": "variavel", "altura": "variavel"}, "camada": "FUNDACAO", "norma": "NBR 6122", "regras_vinculadas": ["R-042"], "uso": "fundação rasa"},
+    {"nome": "ESTACA", "categoria": "fundacao", "parametros": {"diametro": "variavel", "comprimento": "variavel"}, "camada": "FUNDACAO", "norma": "NBR 6122", "regras_vinculadas": ["R-042"], "uso": "fundação profunda"},
+    {"nome": "QUADRO_DISTRIBUICAO", "categoria": "eletrica", "parametros": {"largura": 0.40, "altura": 0.60, "modulos": "variavel"}, "camada": "ELETRICA", "norma": "NBR 5410", "regras_vinculadas": ["R-048", "R-051"], "uso": "QDC"},
+    {"nome": "TOMADA_TUG", "categoria": "eletrica", "parametros": {"altura": "0,40/1,20"}, "camada": "ELETRICA", "norma": "NBR 5410", "regras_vinculadas": ["R-047", "R-054"], "uso": "tomada de uso geral"},
+    {"nome": "TOMADA_TUE", "categoria": "eletrica", "parametros": {"circuito": "exclusivo"}, "camada": "ELETRICA", "norma": "NBR 5410", "regras_vinculadas": ["R-050"], "uso": "tomada de uso específico"},
+    {"nome": "PONTO_LUZ", "categoria": "eletrica", "parametros": {"posicao": "teto/parede"}, "camada": "ELETRICA", "norma": "NBR 5410", "regras_vinculadas": ["R-046"], "uso": "iluminação"},
+    {"nome": "INTERRUPTOR", "categoria": "eletrica", "parametros": {"altura": 1.00}, "camada": "ELETRICA", "norma": "NBR 5410", "regras_vinculadas": ["R-029"], "uso": "comando de iluminação"},
+    {"nome": "CAIXA_DAGUA", "categoria": "hidraulica", "parametros": {"volume_L": "variavel"}, "camada": "HIDRAULICA", "norma": "NBR 5626", "regras_vinculadas": ["R-059", "R-060"], "uso": "reservatório"},
+    {"nome": "REGISTRO_GAVETA", "categoria": "hidraulica", "parametros": {"DN": "variavel"}, "camada": "HIDRAULICA", "norma": "NBR 5626", "regras_vinculadas": ["R-061"], "uso": "registro de fechamento"},
+    {"nome": "VALVULA_DESCARGA", "categoria": "hidraulica", "parametros": {}, "camada": "HIDRAULICA", "norma": "NBR 5626", "regras_vinculadas": ["R-061"], "uso": "bacia sanitária"}
+  ],
+  "exemplo_geometria": {
+    "nome": "PORTA_80x210",
+    "geometria": [
+      {"tipo": "linha", "p1": [0, 0], "p2": [0.80, 0]},
+      {"tipo": "arco", "centro": [0, 0], "raio": 0.80, "angulo_inicio": 0, "angulo_fim": 90}
+    ],
+    "ancora": "canto_esquerdo_base",
+    "observacao": "vão livre mínimo 0,80 m para acessibilidade (R-022)"
+  }
+}

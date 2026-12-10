@@ -1,0 +1,12 @@
+=== VERIFICAÇÃO (--check) ===
+ÂNCORA OK: D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\core\project_mode.py - Adiciona função install() para inicializar modo de projeto na janela e hook after_new
+ÂNCORA OK: D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\main.py - Adiciona instalação do project_mode no main.py antes de win.show()
+=== APLICAÇÃO ===
+Backup: D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\core\project_mode.py -> D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\core\project_mode.py.bak.pmode
+Aplicado: D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\core\project_mode.py
+Backup: D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\main.py -> D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\main.py.bak.pmode
+Aplicado: D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\main.py
+=== COMPILAÇÃO (validação de sintaxe) ===
+OK sintaxe: D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\core\project_mode.py
+OK sintaxe: D:\Novo CAD pessoal\11 Versão Lima\VitaCAD\main.py
+SUCESSO: Modo de Projeto DXF/GIS/Híbrido aplicado com sucesso.

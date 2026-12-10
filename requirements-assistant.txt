@@ -1,0 +1,3 @@
+# Opcional: inferencia local GGUF. Sem isto o assistente usa o motor de regras.
+# Instale apenas se for carregar um modelo local.
+llama-cpp-python>=0.2.70

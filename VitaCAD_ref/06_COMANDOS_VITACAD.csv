@@ -1,0 +1,455 @@
+﻿comando;forca;alvo;arquivos
+A;FORTE;ARC;core/command_manager.py
+AA;FORTE;AREACALC;"core/area_fillet_cmd.py;core/survey_commands.py"
+AJUDA;FORTE;HELP;core/command_manager.py
+AJUDA_LACUNAS;FORTE;LISTA COMANDOS SEM AJUDA REGISTRADA;core/cmd_catalog_extra.py
+AL;FORTE;ALIGN;core/topo2_commands.py
+ALIGN;FORTE;ALIGN;core/topo2_commands.py
+ALINHAR;FORTE;ALIGN;core/topo2_commands.py
+ALONGAR;FORTE;LENGTHEN (ALONGAR/ENCURTAR);"core/cmd_catalog_extra.py;core/lengthen_cmd.py"
+ANUENCIA;FORTE;ANUENCIA;core/command_manager.py
+AP;FORTE;APPLOAD|APPLOAD (CARREGAR EXTENSAO .PY);"core/cmd_catalog_extra.py;core/command_manager.py"
+APPID;MEDIA;;core/dxf_check.py
+APPLOAD;FORTE;APPLOAD|CARREGAR EXTENSAO (.PY);"core/cmd_catalog_extra.py;core/command_manager.py"
+AR;FORTE;ARRAY (MATRIZ);"core/array_cmd.py;core/cmd_catalog_extra.py"
+ARC;FORTE;ARC;"core/command_manager.py;core/preview_shapes.py"
+AREA;FORTE;AREACALC;"core/area_fillet_cmd.py;core/survey_commands.py"
+AREACALC;FORTE;AREACALC;"core/area_fillet_cmd.py;core/survey_commands.py"
+ARRAY;FORTE;MATRIZ RETANGULAR, POLAR OU POR CAMINHO;"core/array_cmd.py;core/cmd_catalog_extra.py"
+ARRU;FORTE;ARRU;core/topo2_commands.py
+ARRUAMENTO;FORTE;ARRU;core/topo2_commands.py
+ASSISTENTE;FORTE;SUÍTE ASSISTENTE_CAD_SUITE: ASSISTENTE ANALISAR_PEDIDO|VERIFICAR_VIABILIDADE|AUDITAR_AMBIENTE|AUDITAR_CASO_UC001|PROPOR_CORRECOES|APLICAR_CORRECAO|ORCAR|GERAR_DSL_UC001|REGISTRAR_DECISAO;core/cmd_catalog_extra.py
+AZIM;FORTE;AZIM;core/survey_commands.py
+AZIMUTE;FORTE;AZIM;core/survey_commands.py
+B;FORTE;BLOCK;core/commands_ext.py
+BASEMAP;FORTE;SATELITE;"core/space_rules.py;ui/basemap_ui.py"
+BH;FORTE;HATCH;core/command_manager.py
+BLOCK;FORTE;BLOCK;core/commands_ext.py
+BLOCKS;FORTE;BLOCKS;core/commands_ext.py
+BLOCOS;FORTE;BLOCOS NATIVOS DO ASSISTENTE (28);core/cmd_catalog_extra.py
+BLOCOS_CATEGORIA;FORTE;FILTRA POR CATEGORIA;core/cmd_catalog_extra.py
+BLOCOS_INFO;FORTE;DETALHES DO BLOCO;core/cmd_catalog_extra.py
+BLOCOS_INSERIR;FORTE;INSERE BLOCO COM AUDITORIA;core/cmd_catalog_extra.py
+BLOCOS_LISTA;FORTE;LISTA TODOS OS 28 BLOCOS;core/cmd_catalog_extra.py
+BLOCOS_REGRA;FORTE;BLOCOS VINCULADOS À REGRA;core/cmd_catalog_extra.py
+BM;FORTE;BLOCKS;core/commands_ext.py
+BR;FORTE;BREAK (QUEBRAR OBJETO);"core/break_cmd.py;core/cmd_catalog_extra.py"
+BREAK;FORTE;QUEBRAR OBJETO EM 1 OU 2 PONTOS (EDICAO 2D);"core/break_cmd.py;core/cmd_catalog_extra.py"
+BREAKLINE;FORTE;BREAKLINE;core/topo2_commands.py
+C;FORTE;CIRCLE;core/command_manager.py
+CADAVANCADO;FORTE;PAINEL CAD AVANCADO (IGUAL AO FASE4);core/cmd_catalog_extra.py
+CADERNETA;FORTE;CADERNETA;core/fase3_commands.py
+CALC;FORTE;CALCULADORA (CTRL+SHIFT+K);core/cmd_catalog_extra.py
+CAMADA;SUB;;ui/point_style_layers.py
+CAMADAS;SUB;;ui/point_style_layers.py
+CAMPOVIAS;FORTE;PAINEL CAMPO E VIAS (IGUAL AO FASE3);core/cmd_catalog_extra.py
+CARTORIO;FORTE;SIG;core/legal_commands.py
+CERTIFICACAO;FORTE;CERTIFICACAO;core/command_manager.py
+CH;FORTE;PROPERTIES;core/commands_ext.py
+CHA;FORTE;CHAMFER (CHANFRO);"core/chamfer_cmd.py;core/cmd_catalog_extra.py"
+CHAMFER;FORTE;CHANFRO ENTRE DUAS LINHAS: DISTANCIA, TRIM, MULTIPLE;"core/chamfer_cmd.py;core/cmd_catalog_extra.py"
+CHANFRO;FORTE;CHAMFER (CHANFRO);"core/chamfer_cmd.py;core/cmd_catalog_extra.py"
+CHECK;MEDIA;;core/cogo_cmd.py
+CIRCLE;FORTE;CIRCLE;"core/command_manager.py;core/preview_shapes.py"
+CLOTHOID;FORTE;ESPIRAL;core/fase3_commands.py
+CLOUD;FORTE;CLOUD;core/fase4_commands.py
+CO;FORTE;COPY;core/command_manager.py
+COGO;FORTE;COGOPOINTS: COGO ON/OFF (DESENHO NATIVO DOS PONTOS);"core/cmd_catalog_extra.py;ui/cogo_install.py"
+COGOCACHE;FORTE;COGOPOINTS: CACHE DE DESENHO;"core/cmd_catalog_extra.py;ui/cogo_install.py"
+COGOCAMADA;FORTE;COGOPOINTS: CAMADA DOS PONTOS;"core/cmd_catalog_extra.py;ui/cogo_install.py"
+COGODIAG;FORTE;COGOPOINTS: DIAGNOSTICO;"core/cmd_catalog_extra.py;ui/cogo_install.py"
+COGOLAYER;FORTE;COGOPOINTS: CAMADA DOS PONTOS;"core/cmd_catalog_extra.py;ui/cogo_install.py"
+COGOMOUSE;FORTE;COGOPOINTS: ALTERNA O MODO DE MOUSE;"core/cmd_catalog_extra.py;ui/cogo_install.py"
+COGOPERF;FORTE;COGOPOINTS: MODO DE DESEMPENHO SEGURO;"core/cmd_catalog_extra.py;ui/cogo_install.py"
+COGOSTYLE;FORTE;COGOPOINTS: ESTILO DOS PONTOS;"core/cmd_catalog_extra.py;ui/cogo_install.py;ui/point_style_ui.py"
+COGOVIEW;FORTE;COGOPOINTS: VISUALIZACAO;"core/cmd_catalog_extra.py;ui/cogo_install.py"
+COMPARA;FORTE;LAUDO;core/legal_commands.py
+CONCORD;FORTE;FILLET;"core/area_fillet_cmd.py;core/topo2_commands.py"
+CONF;SUB;;core/rtk_proc_cmd.py
+CONFIG;SUB;;core/rtk_ntrip.py
+CONVERT;SUB;;"core/rtk_async.py;core/rtk_tools_cmd.py"
+COPY;FORTE;COPY;"core/command_manager.py;core/preview_shapes.py"
+CP;FORTE;COPY;core/command_manager.py
+CPCONV;FORTE;COGOPOINTS: CONVERTER PONTOS ANTIGOS (CRUZ+TEXTO);"core/cmd_catalog_extra.py;core/cogo_cmd.py"
+CPEDIT;FORTE;COGOPOINTS: EDITAR PONTO (NOME, COTA, COD, DESC, GRUPOS);"core/cmd_catalog_extra.py;core/cogo_cmd.py"
+CPGROUP;FORTE;COGOPOINTS: GRUPOS DE PONTOS;"core/cmd_catalog_extra.py;core/cogo_cmd.py"
+CPLIST;FORTE;COGOPOINTS: LISTAR, FILTRAR E EXPORTAR CSV;"core/cmd_catalog_extra.py;core/cogo_cmd.py"
+CPOINT;FORTE;COGOPOINTS: CRIAR PONTOS (CLIQUE OU X,Y,Z);"core/cmd_catalog_extra.py;core/cogo_cmd.py"
+CPTABLE;FORTE;COGOPOINTS: TABELA DE PONTOS EDITAVEL;"core/cmd_catalog_extra.py;core/cogo_cmd.py"
+CROQUI;FORTE;SITUACAO;"core/dimensor2_commands.py;core/topo2_commands.py"
+CROQUI2;FORTE;CROQUI;core/dimensor2_commands.py
+CURVAH;FORTE;CURVAH;core/survey_commands.py
+CURVAS;FORTE;CURVAS;core/survey_commands.py
+CURVAV;FORTE;CURVAV;core/survey_commands.py
+D;FORTE;DIMSTYLE|DIMSTYLE (BIBLIOTECA DE ESTILOS DE COTA);"core/cmd_catalog_extra.py;core/command_manager.py"
+DAL;FORTE;DIMALIGNED;core/command_manager.py
+DAN;FORTE;DIMANG;core/fase4_commands.py
+DBA;FORTE;DIMBASE;core/fase4_commands.py
+DCO;FORTE;DIMCONT;core/fase4_commands.py
+DDI;FORTE;DIMDIAMETER;core/command_manager.py
+DDIM;MEDIA;;ui/dimstyle_ui.py
+DDINSERT;FORTE;INSERT;core/commands_ext.py
+DDPTYPE;FORTE;ESTILO DOS PONTOS (IGUAL AO POINTSTYLE);"core/cmd_catalog_extra.py;ui/point_style_layers.py;ui/point_style_ui.py"
+DECISION_LOG;FORTE;LOG DE DECISÕES POR PROJETO;core/cmd_catalog_extra.py
+DECLIV;FORTE;DECLIV;core/topo2_commands.py
+DECLIVIDADE;FORTE;DECLIV;core/topo2_commands.py
+DEDUP;SUB;;core/rtk_async.py
+DEL;FORTE;ERASE;core/command_manager.py
+DESCARREGAR;FORTE;SERIAL;core/fase3_commands.py
+DESLIGAR;MEDIA;;ui/osnap_ui.py
+DESMEM;FORTE;DESMEM;core/legal_commands.py
+DESMEMBRAMENTO;FORTE;DESMEM;core/legal_commands.py
+DETECT;SUB;;core/rtk_tools_cmd.py
+DGPS;ALVO;;core/rtk_proc.py
+DI;FORTE;DIST;core/command_manager.py
+DIALOG;MEDIA;;ui/point_style_ui.py
+DIM;FORTE;DIMLINEAR;core/command_manager.py
+DIMALIGNED;FORTE;DIMALIGNED;core/command_manager.py
+DIMANG;FORTE;DIMANG;core/fase4_commands.py
+DIMANGULAR;FORTE;DIMANG;core/fase4_commands.py
+DIMBASE;FORTE;DIMBASE;core/fase4_commands.py
+DIMBASELINE;FORTE;DIMBASE;core/fase4_commands.py
+DIMCONT;FORTE;DIMCONT;core/fase4_commands.py
+DIMCONTINUE;FORTE;DIMCONT;core/fase4_commands.py
+DIMDIAMETER;FORTE;DIMDIAMETER;core/command_manager.py
+DIMENSOR;FORTE;LEGAL;core/legal_commands.py
+DIMENSOR2;FORTE;PANEL;core/dimensor2_commands.py
+DIMLINEAR;FORTE;DIMLINEAR;core/command_manager.py
+DIMORD;FORTE;DIMORD;core/fase4_commands.py
+DIMORDINATE;FORTE;DIMORD;core/fase4_commands.py
+DIMRADIUS;FORTE;DIMRADIUS;core/command_manager.py
+DIMSTYLE;FORTE;DIMSTYLE;"core/command_manager.py;core/dxf_check.py;core/fase3_commands.py;core/space_rules.py"
+DIST;FORTE;DIST;"core/command_manager.py;core/preview_shapes.py"
+DIST3D;FORTE;DIST3D;core/survey_commands.py
+DIV;FORTE;DIVIDE (DIVIDIR EM N PARTES);"core/cmd_catalog_extra.py;core/divide_cmd.py"
+DIVAREA;FORTE;DIVAREA;core/survey_commands.py
+DIVIDE;FORTE;DIVIDIR OBJETO EM N PARTES IGUAIS COM MARCAS OU BLOCOS;"core/cmd_catalog_extra.py;core/divide_cmd.py"
+DIVIDIR;FORTE;DIVIDE (DIVIDIR EM N PARTES);"core/cmd_catalog_extra.py;core/divide_cmd.py"
+DIVISAO;FORTE;DIVAREA;core/survey_commands.py
+DLI;FORTE;DIMLINEAR;core/command_manager.py
+DOR;FORTE;DIMORD;core/fase4_commands.py
+DR;FORTE;DRAWORDER;core/selection_tools.py
+DRA;FORTE;DIMRADIUS;core/command_manager.py
+DRAWORDER;FORTE;DRAWORDER;core/selection_tools.py
+DSLRENDER;FORTE;RENDERIZA DSL UC-001 NO CANVAS;core/cmd_catalog_extra.py
+DSTYLE;FORTE;DSTYLE;"core/dimstyle_cmd.py;core/space_rules.py;ui/dimstyle_ui.py"
+DT;FORTE;TEXT;core/fase4_commands.py
+DXF;ALVO;;core/fase4_commands.py
+DXF2000;FORTE;DXF2000;core/fase3_commands.py
+DXFCHECK;MEDIA;;core/dxf_check.py
+DXFDIM;FORTE;DXF;core/fase4_commands.py
+DXFIN;FORTE;DXFIN;core/command_manager.py
+DXFNATIVE;FORTE;DXF;core/fase4_commands.py
+DXFOUT;FORTE;DXFOUT;core/command_manager.py
+DXFPONTOS;MEDIA;;core/dxf_labels.py
+DXFR2000;FORTE;DXF2000;core/fase3_commands.py
+E;FORTE;ERASE;core/command_manager.py
+EDIT2DDIAG;FORTE;DIAGNOSTICO DOS COMANDOS DE EDICAO 2D (MODULOS, SUGESTAO, MENU);core/cmd_catalog_extra.py
+ENCAIXE;FORTE;RETIFICA;core/dimensor2_commands.py
+ERASE;FORTE;ERASE;core/command_manager.py
+ESCALAR;FORTE;SCALE;core/topo2_commands.py
+ESPACO;FORTE;SPACEMODE;"core/space_rules.py;ui/space_key.py"
+ESPIRAL;FORTE;ESPIRAL;core/fase3_commands.py
+ESTICAR;FORTE;STRETCH;core/topo2_commands.py
+ESTILOCOTA;FORTE;DIMSTYLE;"core/fase3_commands.py;ui/dimstyle_ui.py"
+ESTILOPONTO;FORTE;ESTILO DOS PONTOS (IGUAL AO POINTSTYLE);"core/cmd_catalog_extra.py;ui/point_style_layers.py;ui/point_style_ui.py"
+ESTILOSCOTA;FORTE;DSTYLE;"core/dimstyle_cmd.py;core/space_rules.py;ui/dimstyle_ui.py"
+EX;FORTE;EXTEND;core/command_manager.py
+EXPLODE;FORTE;EXPLODE;core/commands_ext.py
+EXPORT;ALVO;;"core/dimensor2_commands.py;core/gpkg_bridge_cmd.py"
+EXPORTAR;SUB;;core/gpkg_bridge_cmd.py
+EXPORTIMG;FORTE;EXPORT;core/dimensor2_commands.py
+EXPORTPTS;FORTE;EXPORTPTS;core/survey_commands.py
+EXTEND;FORTE;EXTEND;core/command_manager.py
+EXTLIST;FORTE;LISTAR EXTENSOES CARREGADAS;core/cmd_catalog_extra.py
+EXTRELOAD;FORTE;RECARREGAR EXTENSOES;core/cmd_catalog_extra.py
+F;FORTE;FILLET;core/topo2_commands.py
+FANTASMA;FORTE;FANTASMA;"core/space_rules.py;ui/preview_ui.py"
+FASE3;FORTE;PANEL;core/fase3_commands.py
+FASE4;FORTE;PANEL;core/fase4_commands.py
+FECHA;FORTE;FECHAMENTO;core/legal_commands.py
+FECHAMENTO;FORTE;FECHAMENTO;core/legal_commands.py
+FILA;FORTE;SIGEF;core/fase3_commands.py
+FILLET;FORTE;FILLET;"core/area_fillet_cmd.py;core/topo2_commands.py"
+FILTRO;FORTE;SELFILTER;core/selection_tools.py
+FINDUID;FORTE;LOCALIZAR ENTIDADE POR UID;"core/cmd_catalog_extra.py;ui/uid_ui.py"
+FOLHA;FORTE;FOLHA;core/topo2_commands.py
+FORMATOS;SUB;;core/rtk_tools_cmd.py
+FORMDIAG;FORTE;FORMDIAG;ui/form_labels.py
+FORMFIX;FORTE;FORMFIX;ui/form_labels.py
+FUNDO;FORTE;SATELITE;ui/basemap_ui.py
+FUSO;FORTE;FUSO;core/legal_commands.py
+GAPS;FORTE;SOBREPOE;core/legal_commands.py
+GEO;FORTE;UTM;core/survey_commands.py
+GEOPACKAGE;FORTE;GEOPACKAGE;"core/gpkg_bridge_cmd.py;core/gpkg_cmd.py;core/space_rules.py"
+GEORREF;FORTE;RASTER;core/topo2_commands.py
+GERENCIADOR;MEDIA;;ui/point_style_ui.py
+GERENCIAL;FORTE;SIG;core/dimensor2_commands.py
+GHOST;FORTE;FANTASMA;"core/space_rules.py;ui/preview_ui.py"
+GIRO;FORTE;INTERSEC;core/fase3_commands.py
+GPKG;FORTE;GEOPACKAGE;"core/gpkg_bridge_cmd.py;core/gpkg_cmd.py;core/space_rules.py"
+GTS;FORTE;CADERNETA;core/fase3_commands.py
+H;FORTE;HATCH;core/command_manager.py
+HATCH;FORTE;HATCH;"core/command_manager.py;core/fase4_commands.py"
+HATCHASSOC;FORTE;HATCH;core/fase4_commands.py
+HATCHISL;FORTE;HATCH;core/fase4_commands.py
+HATCHTOBACK;FORTE;HATCHTOBACK;core/selection_tools.py
+HELMERT;FORTE;HELMERT;core/survey_commands.py
+HELP;FORTE;HELP;core/command_manager.py
+HGEOHNOR;FORTE;ALTITUDE ORTOMETRICA VIA HGEOHNOR: CARREGAR CONVERTER APLICAR DIAG VALIDAR|HGEOHNOR;"core/cmd_catalog_extra.py;core/command_manager.py;core/hnor_cmd.py"
+HIPSO;FORTE;HIPSO;core/topo2_commands.py
+HIPSOMETRICO;FORTE;HIPSO;core/topo2_commands.py
+HISTORY;FORTE;UNDO;core/fase4_commands.py
+HPATTERN;FORTE;HATCH;core/fase4_commands.py
+I;FORTE;INSERT;core/commands_ext.py
+IGUALAR;FORTE;MATCHPROP;core/topo2_commands.py
+IMAGEM;FORTE;RASTER;core/topo2_commands.py
+IMPORT;SUB;;core/gpkg_bridge_cmd.py
+IMPORTAR;SUB;;core/gpkg_bridge_cmd.py
+IMPORTPTS;FORTE;IMPORTPTS;core/survey_commands.py
+IMPRIMIR;FORTE;IMPRIMIR;ui/file_ops.py
+INCRA;FORTE;FOLHA;core/topo2_commands.py
+INFO;SUB;;core/rtk_tools_cmd.py
+INICIAR;SUB;;core/rtk_ntrip.py
+INSERT;FORTE;INSERT;core/commands_ext.py
+INTERSEC;FORTE;INTERSEC;core/fase3_commands.py
+INUNDA;FORTE;INUNDA;core/topo2_commands.py
+INUNDACAO;FORTE;INUNDA;core/topo2_commands.py
+IRRAD;FORTE;IRRAD;core/survey_commands.py
+J;FORTE;JOIN (UNIR OBJETOS);core/cmd_catalog_extra.py
+JANELA;MEDIA;;ui/point_style_ui.py
+JOBXML;FORTE;CADERNETA;core/fase3_commands.py
+JOIN;FORTE;UNIR LINHAS, ARCOS E POLILINHAS CONTIGUAS;"core/cmd_catalog_extra.py;core/join_cmd.py"
+JUNTAR;FORTE;JOIN (UNIR OBJETOS);"core/cmd_catalog_extra.py;core/join_cmd.py"
+KMLIN;FORTE;KMLIN;core/legal_commands.py
+KMLOUT;FORTE;KMLOUT;core/legal_commands.py
+L;FORTE;LINE;core/command_manager.py
+LA;FORTE;LAYER;core/commands_ext.py
+LACUNAS;SUB;;core/rtk_async.py
+LANDXML;FORTE;CADERNETA;core/fase3_commands.py
+LAS;FORTE;CLOUD;core/fase4_commands.py
+LAUDO;FORTE;LAUDO;core/legal_commands.py
+LAYER;FORTE;LAYER;"core/commands_ext.py;core/dxf_check.py;ui/point_style_layers.py"
+LAYERS;SUB;;ui/point_style_layers.py
+LAYOUT;FORTE;LAYOUT;core/fase4_commands.py
+LAYOUTS;FORTE;PAPERSPACE;ui/paper_space.py
+LEGAL;FORTE;LEGAL;core/legal_commands.py
+LEGAL2;FORTE;PANEL;core/dimensor2_commands.py
+LEN;FORTE;LENGTHEN (ALONGAR/ENCURTAR);"core/cmd_catalog_extra.py;core/lengthen_cmd.py"
+LENGTHEN;FORTE;ALONGAR OU ENCURTAR: DELTA, PERCENT, TOTAL, DYNAMIC;"core/cmd_catalog_extra.py;core/lengthen_cmd.py"
+LERMEMO;FORTE;LERMEMO;core/legal_commands.py
+LI;FORTE;LIST;ui/list_ui.py
+LIGAR;MEDIA;;ui/osnap_ui.py
+LINE;FORTE;LINE;"core/command_manager.py;core/preview_shapes.py"
+LIST;FORTE;LIST;ui/list_ui.py
+LO;FORTE;LAYOUT;core/fase4_commands.py
+LOCACAO;FORTE;LOCACAO;core/legal_commands.py
+LOTE;FORTE;LOTE;core/topo2_commands.py
+LOTEAMENTO;FORTE;LOTE;core/topo2_commands.py
+LS;FORTE;LIST;ui/list_ui.py
+M;FORTE;MOVE;core/command_manager.py
+MA;FORTE;MATCHPROP;core/topo2_commands.py
+MACRO;FORTE;UNDO;core/fase4_commands.py
+MAP;FORTE;MAPA;"core/space_rules.py;ui/live_basemap_ui.py"
+MAPA;FORTE;MAPA;"core/space_rules.py;ui/live_basemap_ui.py"
+MATCHPROP;FORTE;MATCHPROP;core/topo2_commands.py
+MDT;FORTE;MDT;core/survey_commands.py
+MEA;FORTE;MEASURE (MEDIR EM INTERVALOS);"core/cmd_catalog_extra.py;core/divide_cmd.py"
+MEASURE;FORTE;MEDIR OBJETO COM MARCAS A CADA DISTANCIA L;"core/cmd_catalog_extra.py;core/divide_cmd.py"
+MED;FORTE;MEASURE (MEDIR EM INTERVALOS);"core/cmd_catalog_extra.py;core/divide_cmd.py"
+MEDIR;FORTE;MEASURE (MEDIR EM INTERVALOS);"core/cmd_catalog_extra.py;core/divide_cmd.py"
+MEMORIAL;FORTE;MEMORIAL;core/survey_commands.py
+MEMORIALIN;FORTE;LERMEMO;core/legal_commands.py
+MEMORIALOUT;FORTE;MEMORIALOUT;core/legal_commands.py
+MI;FORTE;MIRROR;core/command_manager.py
+MIRROR;FORTE;MIRROR;"core/command_manager.py;core/preview_shapes.py"
+ML;FORTE;MLINE;core/topo2_commands.py
+MLINE;FORTE;MLINE;core/topo2_commands.py
+MO;FORTE;PROPERTIES;core/commands_ext.py
+MODEL;FORTE;MSPACE;ui/paper_space.py
+MODELO;FORTE;MSPACE;ui/paper_space.py
+MODELOS;SUB;;core/rtk_proc_cmd.py
+MODOPROJETO;FORTE;PROJECTMODE;core/command_manager.py
+MOSAICO;FORTE;MOSAICO|SIG;"core/fase3_commands.py;core/legal_commands.py"
+MOVE;FORTE;MOVE;"core/command_manager.py;core/preview_shapes.py"
+MS;FORTE;MSPACE;ui/paper_space.py
+MSPACE;FORTE;MSPACE;ui/paper_space.py
+MT;FORTE;TEXT;core/fase4_commands.py
+MTEXT;FORTE;TEXT;"core/fase4_commands.py;core/space_rules.py"
+MULT;FORTE;MULTIPLE;"core/pedit_cmd.py;core/space_rules.py"
+MULTILINE;FORTE;MLINE;core/topo2_commands.py
+MULTILINHA;FORTE;MLINE;core/topo2_commands.py
+MULTIPLE;FORTE;MULTIPLE;"core/pedit_cmd.py;core/space_rules.py"
+MULTIPLO;FORTE;MULTIPLE;"core/pedit_cmd.py;core/space_rules.py"
+NEW;FORTE;QNEW;ui/file_ops.py
+NIVEL;FORTE;NIVEL;core/survey_commands.py
+NIVELAMENTO;FORTE;NIVEL;core/survey_commands.py
+NIVELTRIG;FORTE;NIVELTRIG;core/legal_commands.py
+NOMESDIAG;FORTE;DIAGNOSTICO DOS NOMES DE PAINEIS E MENUS;core/cmd_catalog_extra.py
+NOVO;FORTE;QNEW;ui/file_ops.py
+O;FORTE;OFFSET;core/command_manager.py
+ODSIN;FORTE;ODSIN;core/legal_commands.py
+ODSOUT;FORTE;ODSOUT;core/legal_commands.py
+OFF;MEDIA;;ui/osnap_ui.py
+OFFSET;FORTE;OFFSET;core/command_manager.py
+ON;MEDIA;;ui/osnap_ui.py
+ONR;FORTE;ONR;core/dimensor2_commands.py
+ONRJOB;FORTE;SIGEF;core/fase3_commands.py
+OPEN;FORTE;DXFIN;core/command_manager.py
+OS;FORTE;OSNAP;ui/osnap_ui.py
+OSMODE;FORTE;OSMODE;"core/space_rules.py;ui/osnap_ui.py"
+OSNAP;FORTE;OSNAP;"core/space_rules.py;ui/osnap_ui.py"
+P;FORTE;PAN|PAN (DESLOCAR A VISTA);"core/cmd_catalog_extra.py;core/command_manager.py"
+PADRAO;MEDIA;;model/dimstyle.py
+PAN;FORTE;PAN|PAN (DESLOCAR A VISTA);"core/cmd_catalog_extra.py;core/command_manager.py;ui/cogo_install.py"
+PANEL;ALVO;;"core/dimensor2_commands.py;core/fase3_commands.py;core/fase4_commands.py;core/topo2_commands.py"
+PAPER;FORTE;LAYOUT|PAPERSPACE;"core/fase4_commands.py;ui/paper_space.py"
+PAPERSPACE;FORTE;PAPERSPACE;ui/paper_space.py
+PARAR;SUB;;core/rtk_ntrip.py
+PC;FORTE;CLOUD;core/fase4_commands.py
+PE;FORTE;PEDIT;core/pedit_cmd.py
+PEDIT;FORTE;PEDIT;core/pedit_cmd.py
+PEDITAR;FORTE;PEDIT;core/pedit_cmd.py
+PERFIL;FORTE;PERFIL;core/survey_commands.py
+PERIM;FORTE;PERIM;core/survey_commands.py
+PERIMAZ;FORTE;PERIMAZ;core/legal_commands.py
+PL;FORTE;PLINE;core/command_manager.py
+PLATAFORMA;FORTE;PLATO;core/topo2_commands.py
+PLATO;FORTE;PLATO;core/topo2_commands.py
+PLINE;FORTE;PLINE;"core/command_manager.py;core/preview_shapes.py"
+PLOT;FORTE;LAYOUT;core/fase4_commands.py
+PLOTAR;FORTE;IMPRIMIR;ui/file_ops.py
+POINTCLOUD;FORTE;CLOUD;core/fase4_commands.py
+POINTSTYLE;FORTE;ESTILO DOS PONTOS: SIMBOLO, TAMANHO, FONTE (MENU FORMAT > POINT STYLE);"core/cmd_catalog_extra.py;ui/point_style_layers.py;ui/point_style_ui.py"
+POL;FORTE;POLYGON (POLIGONO REGULAR);"core/cmd_catalog_extra.py;core/polygon_cmd.py"
+POLIG;FORTE;POLIG;core/survey_commands.py
+POLIGENQ;FORTE;POLIGENQ;core/legal_commands.py
+POLIGONAL;FORTE;POLIG;core/survey_commands.py
+POLIGONO;FORTE;POLYGON (POLIGONO REGULAR);"core/cmd_catalog_extra.py;core/polygon_cmd.py"
+POLYGON;FORTE;POLIGONO REGULAR: INSCRITO, CIRCUNSCRITO OU POR ARESTA;"core/cmd_catalog_extra.py;core/polygon_cmd.py"
+PONTO;FORTE;PT;core/survey_commands.py
+POSICAO;SUB;;core/rtk_ntrip.py
+POSSTATS;SUB;;core/rtk_proc_cmd.py
+PPK;SUB;;"core/rtk_async.py;core/rtk_proc_cmd.py"
+PPP;ALVO;;"core/rtk_async.py;core/rtk_proc.py;core/rtk_proc_cmd.py"
+PR;FORTE;PROPERTIES;core/commands_ext.py
+PRANCHA;FORTE;FOLHA;core/topo2_commands.py
+PREVIA;SUB;;core/gpkg_bridge_cmd.py
+PRINT;FORTE;IMPRIMIR;ui/file_ops.py
+PROJECTMODE;FORTE;PROJECTMODE;core/command_manager.py
+PROPERTIES;FORTE;PROPERTIES;core/commands_ext.py
+PROVLOG;FORTE;LOG DE PROVENIENCIA;"core/cmd_catalog_extra.py;ui/uid_ui.py"
+PS;FORTE;PAPERSPACE;ui/paper_space.py
+PSPACE;FORTE;LAYOUT|PAPERSPACE;"core/fase4_commands.py;ui/paper_space.py"
+PT;FORTE;PT;core/survey_commands.py
+PTSTYLE;FORTE;ESTILO DOS PONTOS (IGUAL AO POINTSTYLE);"core/cmd_catalog_extra.py;ui/point_style_layers.py;ui/point_style_ui.py"
+Q;FORTE;QSAVE|QSAVE (SALVAR ARQUIVO ATUAL, CTRL+S);"core/cmd_catalog_extra.py;core/command_manager.py"
+QNEW;FORTE;QNEW;ui/file_ops.py
+QSAVE;FORTE;QSAVE|SALVAR NO ARQUIVO ATUAL (CTRL+S);"core/cmd_catalog_extra.py;core/command_manager.py;ui/qsave.py"
+QUADRO;FORTE;QUADRO;core/survey_commands.py
+QUADROAREA;FORTE;CROQUI;core/dimensor2_commands.py
+QUANT;FORTE;QUANT;core/survey_commands.py
+QUANTITATIVOS;FORTE;QUANT;core/survey_commands.py
+RASTER;FORTE;RASTER;core/topo2_commands.py
+RE;FORTE;REGEN;core/command_manager.py
+REC;FORTE;RECTANG;core/command_manager.py
+RECTANG;FORTE;RECTANG;"core/command_manager.py;core/preview_shapes.py"
+REDO;FORTE;REDO;core/command_manager.py
+REGEN;FORTE;REGEN;core/command_manager.py
+REMEMB;FORTE;DESMEM;core/legal_commands.py
+RESTITUI;FORTE;LERMEMO;core/legal_commands.py
+RESUMO;SUB;;core/rtk_proc_cmd.py
+RETIFICA;FORTE;RETIFICA;core/dimensor2_commands.py
+RETIFICACAO;FORTE;RETIFICA;core/dimensor2_commands.py
+RIB;FORTE;ONR;core/dimensor2_commands.py
+RO;FORTE;ROTATE;core/command_manager.py
+ROTATE;FORTE;ROTATE;"core/command_manager.py;core/preview_shapes.py"
+ROTEIRO;FORTE;ROTEIRO;core/legal_commands.py
+ROTULARCURVAS;FORTE;SUAVIZAR;core/fase3_commands.py
+RTK;FORTE;RTKLIB: SETUP INFO FORMATOS DETECT CONVERT PPK PPP RESUMO POSSTATS MODELOS CONF LACUNAS DEDUP POSIMP CANCELAR;"core/cmd_catalog_extra.py;core/rtk_async.py;core/rtk_proc_cmd.py;core/rtk_tools_cmd.py"
+S;FORTE;STRETCH;core/topo2_commands.py
+SAEC;FORTE;ONR;core/dimensor2_commands.py
+SATELITE;FORTE;SATELITE;ui/basemap_ui.py
+SAVE;FORTE;DXFOUT;core/command_manager.py
+SAVEAS;FORTE;DXFOUT;core/command_manager.py
+SBAS;ALVO;;core/rtk_proc.py
+SC;FORTE;SCALE;core/topo2_commands.py
+SCALE;FORTE;SCALE;core/topo2_commands.py
+SDR;FORTE;CADERNETA;core/fase3_commands.py
+SECAO;FORTE;SECAO;core/survey_commands.py
+SEL;MEDIA;;core/cogo_cmd.py
+SELFILT;FORTE;SELFILTER;core/selection_tools.py
+SELFILTER;FORTE;SELFILTER;core/selection_tools.py
+SELORIGIN;FORTE;SELECIONAR ENTIDADES POR ORIGEM;"core/cmd_catalog_extra.py;ui/uid_ui.py"
+SERIAL;FORTE;SERIAL;core/fase3_commands.py
+SETA;FORTE;CROQUI;core/dimensor2_commands.py
+SETUP;SUB;;core/rtk_tools_cmd.py
+SGL;FORTE;SGL;core/legal_commands.py
+SHAPEFILE;FORTE;SHP;core/dimensor2_commands.py
+SHP;FORTE;SHP;core/dimensor2_commands.py
+SHPIN;FORTE;SHP;core/dimensor2_commands.py
+SHPOUT;FORTE;SHP;core/dimensor2_commands.py
+SIG;FORTE;SIG;"core/dimensor2_commands.py;core/legal_commands.py"
+SIG2;FORTE;SIG;core/dimensor2_commands.py
+SIGADV;FORTE;SIG;core/dimensor2_commands.py
+SIGEF;FORTE;SIGEF;core/fase3_commands.py
+SITUACAO;FORTE;SITUACAO;core/topo2_commands.py
+SOBREPOE;FORTE;SOBREPOE;core/legal_commands.py
+SOBREPOSICAO;FORTE;SOBREPOE;core/legal_commands.py
+SPACEMODE;FORTE;SPACEMODE;ui/space_key.py
+STAKEOUT;FORTE;LOCACAO;core/legal_commands.py
+STATUS;MEDIA;;"core/dxf_labels.py;core/rtk_ntrip.py"
+STREETVIEW;FORTE;VISTORIA;core/dimensor2_commands.py
+STRETCH;FORTE;STRETCH;core/topo2_commands.py
+SUAVIZAR;FORTE;SUAVIZAR;core/fase3_commands.py
+SUGESTOES;FORTE;SUGESTOES;"core/space_rules.py;ui/cmd_suggest_ui.py"
+SUGGEST;FORTE;SUGESTOES;"core/space_rules.py;ui/cmd_suggest_ui.py"
+SUPERELEV;FORTE;SUPERELEV;core/fase3_commands.py
+SUPERLARGURA;FORTE;SUPERELEV;core/fase3_commands.py
+T;FORTE;TEXT;core/fase4_commands.py
+TABLE;FORTE;TEXT;"core/fase4_commands.py;core/space_rules.py"
+TALUDE;FORTE;TALUDE;core/topo2_commands.py
+TALUDES;FORTE;TALUDE;core/topo2_commands.py
+TB;FORTE;TEXT;core/fase4_commands.py
+TEXT;MEDIA;;"core/fase4_commands.py;core/space_rules.py"
+TEXTTOFRONT;FORTE;TEXTTOFRONT;core/selection_tools.py
+TILES;FORTE;MOSAICO;core/fase3_commands.py
+TOL;MEDIA;;core/pedit_cmd.py
+TOLERANCE;MEDIA;;core/pedit_cmd.py
+TOLERANCIA;MEDIA;;core/pedit_cmd.py
+TOP;FORTE;TOPO;core/survey_commands.py
+TOPO;FORTE;TOPO;core/survey_commands.py
+TOPO2;FORTE;PANEL;core/topo2_commands.py
+TR;FORTE;TRIM;core/command_manager.py
+TRAFEGO;FORTE;ENGENHARIA DE TRÁFEGO: TRAFEGO DVU|DVP|LRV|LOS|SWEPT|SEMAFORO|INTERSECAO_VALIDAR|VEICULOS_LISTA|CAPACIDADE|DIAG|REFRESH|TRAFEGO;"core/cmd_catalog_extra.py;core/command_manager.py"
+TRAFEGO_CAPACIDADE;FORTE;CAPACIDADE POR FAIXA;core/cmd_catalog_extra.py
+TRAFEGO_DIAG;FORTE;DIAGNÓSTICO INTERNO;core/cmd_catalog_extra.py
+TRAFEGO_DVP;FORTE;CALCULA DVP ANALÍTICO (DNIT/ABNT);core/cmd_catalog_extra.py
+TRAFEGO_DVU;FORTE;VERIFICA PROIBIÇÃO DE ULTRAPASSAGEM (MBST VOL. IV);core/cmd_catalog_extra.py
+TRAFEGO_INTERSECAO_VAL;FORTE;VALIDA GEOMETRIA INTERSEÇÃO (DNIT IPR 718);core/cmd_catalog_extra.py
+TRAFEGO_LOS;FORTE;NÍVEL DE SERVIÇO (HCM/DNIT);core/cmd_catalog_extra.py
+TRAFEGO_LRV;FORTE;LARGURA E CADÊNCIA DA LRV (MBST VOL. IV);core/cmd_catalog_extra.py
+TRAFEGO_REFRESH;FORTE;RECONSTRÓI CENA;core/cmd_catalog_extra.py
+TRAFEGO_SEMAFORO;FORTE;CICLO SEMAFÓRICO (WEBSTER/CONTRAN);core/cmd_catalog_extra.py
+TRAFEGO_SWEPT;FORTE;SWEPT PATH (VEÍCULOS DNIT IPR 718);core/cmd_catalog_extra.py
+TRAFEGO_VEICULOS_LISTA;FORTE;LISTA VEÍCULOS DE PROJETO DNIT;core/cmd_catalog_extra.py
+TRIM;FORTE;TRIM;core/command_manager.py
+U;FORTE;UNDO;core/command_manager.py
+UID;FORTE;UID E PROVENIENCIA DAS ENTIDADES;"core/cmd_catalog_extra.py;ui/uid_ui.py"
+UIDREPORT;FORTE;RELATORIO DE UID E PROVENIENCIA;"core/cmd_catalog_extra.py;ui/uid_ui.py"
+UNDO;FORTE;UNDO;"core/command_manager.py;core/fase4_commands.py"
+UNDOHIST;FORTE;UNDO;core/fase4_commands.py
+UTM;FORTE;UTM;core/survey_commands.py
+VERTVP;FORTE;VERTVP;core/legal_commands.py
+VIA;MEDIA;;core/via_cmd.py
+VIAEIXO;FORTE;DESENHO PONTO A PONTO DO EIXO DA VIA COM FANTASMA: VIAEIXO (VIA EIXO) - CLIQUE VERTICES, ENTER FINALIZA, ESC CANCELA (BLOCO IV-B);core/cmd_catalog_extra.py
+VIAPLACA;FORTE;BIBLIOTECA E POSICIONAMENTO DE PLACAS MBST VOL. I-III E VIII: VIA PLACA LIST, BUSCAR, INCLUIR, APAGAR, POSICIONAR, POSICAO, INVENTARIO, AJUDA;core/cmd_catalog_extra.py
+VIAS;FORTE;ARRU;core/topo2_commands.py
+VISTORIA;FORTE;VISTORIA;core/dimensor2_commands.py
+VOL2MDT;FORTE;VOL2MDT;core/topo2_commands.py
+VOLUME;FORTE;VOLUME;core/survey_commands.py
+VOLUME2;FORTE;VOL2MDT;core/topo2_commands.py
+VPORT;FORTE;LAYOUT;core/fase4_commands.py
+X;FORTE;EXPLODE;core/commands_ext.py
+Z;FORTE;ZOOM;core/command_manager.py
+ZOOM;FORTE;ZOOM;"core/command_manager.py;core/preview_shapes.py"

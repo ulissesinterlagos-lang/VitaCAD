@@ -1,0 +1,45 @@
+2026-12-05 19:51:47 core/topo2_commands.py: editado ("F": "FILLET")
+2026-12-05 19:51:47 core/topo2_commands.py: editado ("S": "STRETCH")
+2026-12-05 19:51:47 core/topo2_commands.py: editado ("ML": "MLINE")
+2026-12-05 19:51:47 core/commands_ext.py: editado ("B": "BLOCK")
+2026-12-05 19:51:47 core/survey_commands.py: editado ("AA": "AREACALC")
+2026-12-05 19:51:47 core/fase4_commands.py: editado ("MT": "TEXT")
+2026-12-05 19:51:47 core/fase4_commands.py: editado ("PC": "CLOUD")
+2026-12-05 19:51:47 core/fase4_commands.py: editado ("LO": "LAYOUT")
+2026-12-05 19:51:47 ui/osnap_ui.py: editado ({"OSNAP", "OS"})
+2026-12-05 19:51:47 ui/paper_space.py: editado ({"PSPACE", "PS",)
+2026-12-05 19:51:47 ui/paper_space.py: editado ({"MSPACE", "MS",)
+2026-12-05 19:51:47 ui/dimstyle_ui.py: editado ("DDIM", "D"})
+2026-12-05 19:51:47 core/ext_commands.py: editado (("APPLOAD", "AP"))
+2026-12-05 19:51:47 ui/main_window_ext.py: editado ("APPLOAD", "AP",)
+2026-12-05 19:51:47 ui/cmd_suggest_ui.py: editado (cmd_catalog_extra)
+2026-12-05 19:51:47 main.py: editado (qsave.install(win))
+2026-12-05 19:51:47 OK --check: core/commands_ext.py, core/ext_commands.py, core/fase4_commands.py, core/survey_commands.py, core/topo2_commands.py, main.py, ui/cmd_suggest_ui.py, ui/dimstyle_ui.py, ui/main_window_ext.py, ui/osnap_ui.py, ui/paper_space.py
+2026-12-05 19:51:55 core/topo2_commands.py: editado ("F": "FILLET")
+2026-12-05 19:51:55 core/topo2_commands.py: editado ("S": "STRETCH")
+2026-12-05 19:51:55 core/topo2_commands.py: editado ("ML": "MLINE")
+2026-12-05 19:51:55 core/commands_ext.py: editado ("B": "BLOCK")
+2026-12-05 19:51:55 core/survey_commands.py: editado ("AA": "AREACALC")
+2026-12-05 19:51:55 core/fase4_commands.py: editado ("MT": "TEXT")
+2026-12-05 19:51:55 core/fase4_commands.py: editado ("PC": "CLOUD")
+2026-12-05 19:51:55 core/fase4_commands.py: editado ("LO": "LAYOUT")
+2026-12-05 19:51:55 ui/osnap_ui.py: editado ({"OSNAP", "OS"})
+2026-12-05 19:51:55 ui/paper_space.py: editado ({"PSPACE", "PS",)
+2026-12-05 19:51:55 ui/paper_space.py: editado ({"MSPACE", "MS",)
+2026-12-05 19:51:55 ui/dimstyle_ui.py: editado ("DDIM", "D"})
+2026-12-05 19:51:55 core/ext_commands.py: editado (("APPLOAD", "AP"))
+2026-12-05 19:51:55 ui/main_window_ext.py: editado ("APPLOAD", "AP",)
+2026-12-05 19:51:55 ui/cmd_suggest_ui.py: editado (cmd_catalog_extra)
+2026-12-05 19:51:55 main.py: editado (qsave.install(win))
+2026-12-05 19:51:55 gravado core/topo2_commands.py
+2026-12-05 19:51:55 gravado core/commands_ext.py
+2026-12-05 19:51:55 gravado core/survey_commands.py
+2026-12-05 19:51:55 gravado core/fase4_commands.py
+2026-12-05 19:51:55 gravado ui/osnap_ui.py
+2026-12-05 19:51:55 gravado ui/paper_space.py
+2026-12-05 19:51:55 gravado ui/dimstyle_ui.py
+2026-12-05 19:51:55 gravado core/ext_commands.py
+2026-12-05 19:51:55 gravado ui/main_window_ext.py
+2026-12-05 19:51:55 gravado ui/cmd_suggest_ui.py
+2026-12-05 19:51:55 gravado main.py
+2026-12-05 19:51:55 Concluido. Rode: python -m pytest tests -q

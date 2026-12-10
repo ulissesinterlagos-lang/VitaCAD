@@ -1,0 +1,8 @@
+2026-12-04 15:41:32 main.py: editado (gpkg_cmd)
+2026-12-04 15:41:32 core/space_rules.py: editado ("GPKG")
+2026-12-04 15:41:32 OK (--check): core/space_rules.py, main.py
+2026-12-04 15:41:37 main.py: editado (gpkg_cmd)
+2026-12-04 15:41:37 core/space_rules.py: editado ("GPKG")
+2026-12-04 15:41:37 editado: main.py
+2026-12-04 15:41:37 editado: core/space_rules.py
+2026-12-04 15:41:37 Concluido. Rode: python -m pytest tests -q

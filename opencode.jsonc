@@ -1,0 +1,19 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "plan",
+  "instructions": [
+    "docs/continuidade/VitaCAD_handoff_conversa_4.md",
+    "docs/continuidade/PROMPT-MESTRE-ABSORCAO-FUNCIONAL-ESTRUTURADA-rev3.md"
+  ],
+  "permissions": [
+    {
+      "action": "edit",
+      "resource": "*",
+      "effect": "ask"
+    }
+  ],
+  "tool_output": {
+    "max_lines": 1200,
+    "max_bytes": 51200
+  }
+}

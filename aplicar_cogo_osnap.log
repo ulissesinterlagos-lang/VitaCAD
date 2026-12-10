@@ -1,0 +1,7 @@
+2026-12-05 11:11:21 ui/cogo_install.py: editado (def _add_mode()
+2026-12-05 11:11:21 ui/cogo_install.py: editado (_add_mode(st, n, modes))
+2026-12-05 11:11:21 OK (--check): ui/cogo_install.py
+2026-12-05 11:11:25 ui/cogo_install.py: editado (def _add_mode()
+2026-12-05 11:11:25 ui/cogo_install.py: editado (_add_mode(st, n, modes))
+2026-12-05 11:11:25 editado: ui/cogo_install.py
+2026-12-05 11:11:25 Concluido. Rode: python -m pytest tests -q

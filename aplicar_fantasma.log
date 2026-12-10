@@ -1,0 +1,8 @@
+2026-12-04 13:35:35 cad_viewport.py: editado (foreground_hook)
+2026-12-04 13:35:35 main.py: editado (preview_ui)
+2026-12-04 13:35:35 OK (--check): cad_viewport.py, main.py
+2026-12-04 13:35:39 cad_viewport.py: editado (foreground_hook)
+2026-12-04 13:35:39 main.py: editado (preview_ui)
+2026-12-04 13:35:39 editado: cad_viewport.py
+2026-12-04 13:35:39 editado: main.py
+2026-12-04 13:35:39 Concluido. Rode: python -m pytest tests -q

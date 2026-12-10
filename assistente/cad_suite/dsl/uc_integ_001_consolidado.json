@@ -1,0 +1,40 @@
+{
+  "projeto": "UC-INTEG-001",
+  "versao": "1.1",
+  "crs": "SIRGAS 2000 / UTM",
+  "modulos_executados": ["UC-001", "UC-002", "UC-003", "UC-004"],
+  "geometria_base": {"lote": [[0, 0], [10, 0], [10, 20], [0, 20]], "edificacao": [[1.5, 5.0], [8.5, 18.5]]},
+  "disciplinas": {
+    "arquitetura": {"dsl_ref": "dsl/uc001_planta.json", "status": "auditado"},
+    "estruturas": {"laje": "L1 maciça h=10cm (sala 5,40×3,00)", "viga": "V1 15×55 (vão 5,40)", "pilar": "P1-P4 20×20", "fundacao": "bloqueada sem SPT (R-042)"},
+    "hidrossanitaria": {"reservatorio": "1000 L", "esgoto": "bacia DN100@1% / demais DN40@3%", "ventilacao": "CV DN75"},
+    "eletrica": {"qdc": "12 circuitos", "iluminacao_sala": "280 VA", "tug_sala": 4, "tue_chuveiro": "circuito exclusivo"}
+  },
+  "verificacao_geometrica": {
+    "pilares": [
+      {"id": "P1", "centro": [1.80, 5.30], "secao": [0.20, 0.20]},
+      {"id": "P2", "centro": [8.20, 5.30], "secao": [0.20, 0.20]},
+      {"id": "P3", "centro": [1.80, 18.20], "secao": [0.20, 0.20]},
+      {"id": "P4", "centro": [8.20, 18.20], "secao": [0.20, 0.20]}
+    ],
+    "portas": [
+      {"id": "P_ENTRADA",  "retangulo": [[1.85, 5.00], [2.65, 5.15]]},
+      {"id": "P_SALA",     "retangulo": [[2.85, 6.20], [2.95, 7.00]]},
+      {"id": "P_COZINHA",  "retangulo": [[2.85, 9.00], [2.95, 9.80]]},
+      {"id": "P_QUARTO1",  "retangulo": [[2.85, 11.50], [2.95, 12.30]]},
+      {"id": "P_QUARTO2",  "retangulo": [[2.85, 14.10], [2.95, 14.90]]},
+      {"id": "P_QUARTO3",  "retangulo": [[2.85, 16.80], [2.95, 17.60]]},
+      {"id": "P_BANHEIRO", "retangulo": [[1.85, 15.80], [2.65, 15.90]]}
+    ]
+  },
+  "testes_integracao": [
+    {"id": "T-601", "assercao": "nenhum pilar intersecta vão de porta"},
+    {"id": "T-602", "assercao": "prumada hidráulica única banheiro/cozinha"},
+    {"id": "T-603", "assercao": "circuito exclusivo para cada TUE"},
+    {"id": "T-604", "assercao": "ficha consolidada com 0 reprovados"},
+    {"id": "T-605", "assercao": "projeto.json referencia DSLs existentes"}
+  ],
+  "auditoria_consolidada": {"aprovado": 41, "alerta": 6, "reprovado": 0},
+  "requer_confirmacao_humana": true,
+  "rodape": "Saída de apoio técnico — requer validação de profissional habilitado (CREA/CAU)."
+}

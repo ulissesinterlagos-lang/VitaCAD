@@ -1,0 +1,90 @@
+"""VitaCAD - ponto de entrada."""
+import sys
+
+from PySide6.QtWidgets import QApplication
+
+from ui.main_window_ext import VitaCADExtWindow as VitaCADMainWindow
+
+
+def main() -> int:
+    try:                                    # silencia avisos inofensivos do Qt (ui/qt_messages.py)
+        from ui import qt_messages
+        qt_messages.install()
+    except Exception as exc:                # noqa: BLE001
+        print("VitaCAD: filtro de mensagens indisponivel:", exc)
+    app = QApplication(sys.argv)
+    app.setApplicationName("VitaCAD")
+    app.setApplicationDisplayName("VitaCAD 1.0")
+    app.setOrganizationName("VitaCAD")
+    win = VitaCADMainWindow()
+    try:                                    # exibicao adaptativa por monitor (ui/display_settings.py)
+        from ui import display_settings
+        display_settings.install(win, app)
+    except Exception as exc:                # noqa: BLE001
+        print("VitaCAD: exibicao adaptativa indisponivel:", exc)
+    try:                                    # largura dos paineis laterais (ui/width_guard.py)
+        from ui import width_guard
+        width_guard.install(win)
+    except Exception as exc:                # noqa: BLE001
+        print("VitaCAD: guarda de largura indisponivel:", exc)
+    try:                                    # comando BASEMAP (ui/basemap_ui.py)
+        from ui import basemap_ui
+        basemap_ui.install(win)
+        from ui import basemap_menu             # atalho em SIG e intercambio
+        basemap_menu.install(win)
+        from ui import live_basemap_ui          # MAP ON/OFF (mapa automatico)
+        live_basemap_ui.install(win)
+    except Exception as exc:                # noqa: BLE001
+        print("VitaCAD: BASEMAP indisponivel:", exc)
+    try:                                    # sugestao de comandos na linha de comando (ui/cmd_suggest_ui.py)
+        from ui import cmd_suggest_ui
+        cmd_suggest_ui.install(win)
+    except Exception as exc:                # noqa: BLE001
+        print("VitaCAD: sugestao de comandos indisponivel:", exc)
+    try:                                    # controle de OSNAP (ui/osnap_ui.py)
+        from ui import osnap_ui
+        osnap_ui.install(win)
+    except Exception as exc:                # noqa: BLE001
+        print("VitaCAD: controle de OSNAP indisponivel:", exc)
+    try:                                    # fantasma dos comandos (ui/preview_ui.py)
+        from ui import preview_ui
+        preview_ui.install(win)
+    except Exception as exc:                # noqa: BLE001
+        print("VitaCAD: fantasma dos comandos indisponivel:", exc)
+    try:                                    # PEDIT e MULTIPLE (core/pedit_cmd.py) - por ultimo: embrulha o gerenciador final
+        from core import pedit_cmd
+        pedit_cmd.install(win)
+    except Exception as exc:                # noqa: BLE001
+        print("VitaCAD: PEDIT/MULTIPLE indisponivel:", exc)
+    try:                                    # estilos de cota: biblioteca + comando DSTYLE (core/dimstyle_store.py, dimstyle_cmd.py)
+        from core import dimstyle_cmd, dimstyle_store
+        dimstyle_store.install(win)
+        dimstyle_cmd.install(win)
+    except Exception as exc:                # noqa: BLE001
+        print("VitaCAD: estilos de cota indisponiveis:", exc)
+    try:                                    # barra de espaco inteligente (ui/space_key.py)
+        from ui import space_key
+        space_key.install(win)
+    except Exception as exc:                # noqa: BLE001
+        print("VitaCAD: barra de espaco inteligente indisponivel:", exc)
+    try:                                    # Dimension Style Manager (ui/dimstyle_ui.py; exige a fase 5a)
+        from ui import dimstyle_ui
+        dimstyle_ui.install(win)
+    except Exception as exc:                # noqa: BLE001
+        print("VitaCAD: Dimension Style Manager indisponivel:", exc)
+    try:                                    # GeoPackage (Onda 1C): comando GPKG (core/gpkg_cmd.py)
+        from core import gpkg_cmd
+        gpkg_cmd.install(win)
+    except Exception as exc:                # noqa: BLE001
+        print("VitaCAD: GPKG indisponivel:", exc)
+    try:                                    # GeoPackage 1D: GPKG EXPORT/IMPORT/PREVIA (core/gpkg_bridge_cmd.py; depois do gpkg_cmd)
+        from core import gpkg_bridge_cmd
+        gpkg_bridge_cmd.install(win)
+    except Exception as exc:                # noqa: BLE001
+        print("VitaCAD: GPKG EXPORT/IMPORT indisponivel:", exc)
+    win.show()
+    return app.exec()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,5 @@
+2026-12-07 21:56:33 main.py: editado (cogo_d3.patch_dxf2000)
+2026-12-07 21:56:33 OK --check: main.py
+2026-12-07 21:56:38 main.py: editado (cogo_d3.patch_dxf2000)
+2026-12-07 21:56:38 gravado main.py
+2026-12-07 21:56:38 Concluido. Rode: python -m pytest tests -q

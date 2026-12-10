@@ -1,0 +1,30 @@
+2026-12-07 20:48:29 ERRO ancora aparece 0 vez(es) em core/gpkg_bridge.py (esperava 1): 'from core import gpkg\nPRIMARY = '
+2026-12-07 20:48:29 Abortado: nenhuma alteracao foi gravada.
+2026-12-07 21:08:23 core/dxf2000.py: editado (_pt(w, 10, x, y, z))
+2026-12-07 21:08:23 core/dxf2000.py: editado (AcDbRegAppTableRecord)
+2026-12-07 21:08:23 core/dxf_native.py: editado (AcDbRegAppTableRecord)
+2026-12-07 21:08:23 core/gpkg_bridge.py: editado (cogo_d3 as _d3)
+2026-12-07 21:08:23 core/gpkg_bridge.py: editado (_d3.sync)
+2026-12-07 21:08:23 core/gpkg_bridge.py: editado (_d3.point_props)
+2026-12-07 21:08:23 core/gpkg_bridge.py: editado (_d3.spec_extra)
+2026-12-07 21:08:23 core/gpkg_bridge.py: editado (_d3.same_extra)
+2026-12-07 21:08:23 core/gpkg_bridge.py: editado (_d3.apply_extra)
+2026-12-07 21:08:23 core/gpkg_bridge.py: editado (numero, cota ortometrica)
+2026-12-07 21:08:23 main.py: editado (hnor_cmd.install)
+2026-12-07 21:08:23 OK --check: core/dxf2000.py, core/dxf_native.py, core/gpkg_bridge.py, main.py
+2026-12-07 21:08:31 core/dxf2000.py: editado (_pt(w, 10, x, y, z))
+2026-12-07 21:08:31 core/dxf2000.py: editado (AcDbRegAppTableRecord)
+2026-12-07 21:08:31 core/dxf_native.py: editado (AcDbRegAppTableRecord)
+2026-12-07 21:08:31 core/gpkg_bridge.py: editado (cogo_d3 as _d3)
+2026-12-07 21:08:31 core/gpkg_bridge.py: editado (_d3.sync)
+2026-12-07 21:08:31 core/gpkg_bridge.py: editado (_d3.point_props)
+2026-12-07 21:08:31 core/gpkg_bridge.py: editado (_d3.spec_extra)
+2026-12-07 21:08:31 core/gpkg_bridge.py: editado (_d3.same_extra)
+2026-12-07 21:08:31 core/gpkg_bridge.py: editado (_d3.apply_extra)
+2026-12-07 21:08:31 core/gpkg_bridge.py: editado (numero, cota ortometrica)
+2026-12-07 21:08:31 main.py: editado (hnor_cmd.install)
+2026-12-07 21:08:31 gravado core/dxf2000.py
+2026-12-07 21:08:31 gravado core/dxf_native.py
+2026-12-07 21:08:31 gravado core/gpkg_bridge.py
+2026-12-07 21:08:31 gravado main.py
+2026-12-07 21:08:31 Concluido. Rode: python -m pytest tests -q

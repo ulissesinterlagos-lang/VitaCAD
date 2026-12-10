@@ -1,0 +1,16 @@
+2026-12-05 12:23:32 ui/cogo_install.py: duplicata removida
+2026-12-05 12:23:32 ui/cogo_install.py: editado (cogo_tools as T)
+2026-12-05 12:23:32 ui/cogo_install.py: editado (T.perf_safe(win))
+2026-12-05 12:23:32 ui/cogo_install.py: editado (T.pan_start(win))
+2026-12-05 12:23:32 ui/cogo_extra.py: editado (_vc_cogo_cache)
+2026-12-05 12:23:32 ui/cogo_extra.py: editado (vp._vc_cogo_cache = True)
+2026-12-05 12:23:32 OK (--check): ui/cogo_extra.py, ui/cogo_install.py
+2026-12-05 12:23:37 ui/cogo_install.py: duplicata removida
+2026-12-05 12:23:37 ui/cogo_install.py: editado (cogo_tools as T)
+2026-12-05 12:23:37 ui/cogo_install.py: editado (T.perf_safe(win))
+2026-12-05 12:23:37 ui/cogo_install.py: editado (T.pan_start(win))
+2026-12-05 12:23:37 ui/cogo_extra.py: editado (_vc_cogo_cache)
+2026-12-05 12:23:37 ui/cogo_extra.py: editado (vp._vc_cogo_cache = True)
+2026-12-05 12:23:37 editado: ui/cogo_install.py
+2026-12-05 12:23:37 editado: ui/cogo_extra.py
+2026-12-05 12:23:37 Concluido. Rode: python -m pytest tests -q
