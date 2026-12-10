@@ -2,55 +2,84 @@
 
 CAD 2D em **Python + PySide6**, com ergonomia e visual do **AutoCAD 2008 Classic**.
 
-## Executar
+## Início rápido
 ```bash
+# Instalação mínima (apenas PySide6)
 pip install -r requirements.txt
+
+# Ambiente de desenvolvimento completo
+pip install -r requirements-dev.txt
+
+# Executa
 python main.py
 ```
 
 ## Testes
 ```bash
-pip install pytest
+# Rápido
 pytest tests/ -q
+
+# Com cobertura
+pytest tests/ --cov=core --cov=model --cov=ui --cov=adapters
+
+# Healthcheck completo (imports + testes + lint + git)
+python tools/healthcheck.py
 ```
 
 ## Arquitetura
-`ui -> core -> adapters -> model`
+```
+ui/          → Janela, painéis, linha de comando
+core/        → Comandos, coordenadas, OSNAP, DXF, geoprocessamento
+adapters/    → Ponte Model ↔ QGraphicsScene (scene_adapter.py)
+model/       → Geometria pura, **sem dependência de Qt**
+cad_viewport.py → Núcleo da área de desenho (protegido)
+```
 
-- `model/` geometria pura, **sem Qt**
-- `adapters/scene_adapter.py` unica ponte Model <-> QGraphicsScene
-- `cad_viewport.py` nucleo da area de desenho (nao modificar)
-- `core/` comandos, coordenadas, OSNAP, DXF, grips, seed
-- `ui/` janela, paineis, linha de comando, estilo, icones
+## Documentação técnica
+- **Continuidade/entregas:** `docs/continuidade/` (handoffs, prompt mestre, integração, blocos IV-VII)
+- **Referência (fotografia 08/12):** `docs/referencia/VitaCAD_ref/` (índice, símbolos, comandos, nomes, testes, compat AutoCAD)
+- **Pendências/roteiro:** `PENDENCIAS_VitaCAD.md`, `ROTEIRO.md`
+- **Agentes/Instruções:** `AGENTS.md`
 
-## Comandos
+## Comandos principais
 | Grupo | Comandos |
 |---|---|
-| Desenho | L LINE, PL PLINE, C CIRCLE, A ARC, REC RECTANG, H HATCH |
-| Edicao | E ERASE, M MOVE, CO COPY, RO ROTATE, MI MIRROR, O OFFSET, TR TRIM, EX EXTEND |
-| Blocos | I INSERT, BLOCK, X EXPLODE, BLOCKS |
-| Cotas | DLI linear, DAL alinhada, DRA raio, DDI diametro |
-| Gerencia | LA camadas, PR propriedades, U undo, REDO, RE regen |
-| Camera | Z zoom (E/P/A/W), pan botao do meio, duplo clique do meio = extents |
-| Arquivo | OPEN importa DXF, SAVEAS exporta DXF |
+| Desenho | L/LINE, PL/PLINE, C/CIRCLE, A/ARC, REC/RECTANG, H/HATCH |
+| Edição | E/ERASE, M/MOVE, CO/COPY, RO/ROTATE, MI/MIRROR, O/OFFSET, TR/TRIM, EX/EXTEND |
+| Blocos | I/INSERT, BLOCK, X/EXPLODE |
+| Cotas | DLI, DAL, DRA, DDI |
+| Camadas/Props | LA, PR/CH, U/UNDO, REDO, RE/REGEN |
+| Visual | Z/ZOOM, PAN (botão meio), duplo clique = extents |
+| Arquivo | OPEN, SAVEAS, QSAVE (Ctrl+S) |
 
-## Teclas
-F1 ajuda | F2 historico | F3 OSNAP | F5/Ctrl+E isoplane | F7 GRID |
-F8 ORTHO | F9 SNAP | F10 POLAR | F12 dynamic input |
-Ctrl+1/2/3 paineis | Ctrl+0 clean screen | Ctrl+Z/Y undo/redo |
-ESC cancela | Enter/Espaco/botao direito confirma ou repete
+## Módulos avançados (via linha de comando)
+- **Topografia:** `TOPO`, `TOPO2`, `POLIG`, `IRRAD`, `NIVEL`, `MDT`, `CURVAS`, `PERFIL`, `SECAO`, `VOLUME`
+- **Legal:** `LEGAL`, `LERMEMO`, `MEMORIALOUT`, `ODSIN`, `SIG`, `COMPARA`, `DESMEM`
+- **CogoPoints:** `COGO`, `CPOINT`, `CPEDIT`, `CPLIST`, `CPGROUP`, `CPCONV`, `CPTABLE`
+- **Point Style:** `POINTSTYLE`/`DDPTYPE` (menu Format > Point Style)
+- **GeoPackage:** `GPKG` (NEW/INFO/CHECK/CRS/EXPORT/IMPORT/PREVIA/LAYERS)
+- **RTK/GNSS:** `RTK` (SETUP/CONVERT/PPK/PPP/POSIMP...), `RTK TEMPOREAL`
+- **Vias/Sinalização:** `VIA`, `VIAEIXO`, `VIA SINAL`, `VIA PLACA`, `VIA JANELA`, `VIAQUANT`
+- **Tráfego:** `TRAFEGO` (DVP/DVU/LOS/SWEPT/SEMAFORO/INTERSECAO_VALIDAR)
+- **Edição 2D AutoCAD:** `BREAK`, `CHAMFER`, `ARRAY`, `LENGTHEN`, `DIVIDE/MEASURE`, `POLYGON`, `JOIN`
+- **Assistente IA:** `ASSISTENTE` (ferramentas locais)
+- **Diagnóstico:** `DIAG SISTEMA [VERBOSE]`, `HELP`/`AJUDA`/`?`, `AJUDA LACUNAS`
+
+## Teclas essenciais
+F1 ajuda | F2 histórico | F3 OSNAP | F5/Ctrl+E isoplano | F7 GRID | F8 ORTHO | F9 SNAP | F10 POLAR | F12 DYN
+Ctrl+1/2/3 painéis | Ctrl+0 clean screen | Ctrl+S QSAVE | Ctrl+Z/Y undo/redo | ESC cancela | Enter/Espaço/botão direito confirma
 
 ## Coordenadas
-`100,50` absoluta | `@50,0` relativa | `@100<45` polar | `100<45` polar absoluta |
-`#100,50` absoluta forcada | `100` distancia direta na direcao do cursor
+`100,50` absoluta | `@50,0` relativa | `@100<45` polar | `100<45` polar absoluta | `#100,50` forçada | `100` distância na direção do cursor
 
-## Grips
-Selecione um objeto (ocioso) e arraste os quadrados azuis:
-vertice = estica | centro/meio = move | quadrante = raio | alca de escala = escala do bloco.
-ESC durante o arrasto cancela.
+## Dependências
+- **Obrigatória:** `PySide6>=6.6`
+- **Opcionais (por domínio):**
+  - `requirements-gis.txt`: `shapely`, `pyproj`, `numpy`
+  - `requirements-optional.txt`: `pyserial`, `Pillow`, `numpy`
+  - `requirements-assistant.txt`: `llama-cpp-python`
+  - `requirements-dev.txt`: `pytest`, `pytest-cov`, `pytest-timeout`, `ruff`
+  - `requirements-all.txt`: tudo acima
 
-## Limitacoes conhecidas
-- DXF R12: HATCH e DIMENSION exportados explodidos; blocos nao gravados como BLOCK/INSERT.
-- HACHURA sem ilhas; sem associatividade.
-- Selecao por janela usa bounding box.
-- TRIM/EXTEND nao operam sobre circulos.
+## Licença
+Uso interno / desenvolvimento contínuo.
