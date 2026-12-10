@@ -1,3 +1,4 @@
 -r requirements.txt
 -r requirements-optional.txt
+-r requirements-gis.txt
 -r requirements-assistant.txt

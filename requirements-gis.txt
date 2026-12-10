@@ -1,0 +1,2 @@
+﻿# Operações geométricas e análises espaciais.
+Shapely>=2.0
