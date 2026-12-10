@@ -333,6 +333,11 @@ def main() -> int:
         project_mode.install(win)
     except Exception as exc:
         print("VitaCAD PROJECT MODE indisponivel:", exc)
+    try:  # diag_sistema - diagnóstico de módulos
+        from core import diag_sistema
+        diag_sistema.install(win)
+    except Exception as exc:
+        print("VitaCAD DIAG SISTEMA indisponivel:", exc)
     win.show()
     return app.exec()
 
