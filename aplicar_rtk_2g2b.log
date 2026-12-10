@@ -1,8 +1,0 @@
-2026-12-04 22:00:35 main.py: editado (rtk_async.install(win))
-2026-12-04 22:00:35 core/rtk_proc_cmd.py: editado (Processando em segundo plano)
-2026-12-04 22:00:35 OK (--check): core/rtk_proc_cmd.py, main.py
-2026-12-04 22:00:39 main.py: editado (rtk_async.install(win))
-2026-12-04 22:00:39 core/rtk_proc_cmd.py: editado (Processando em segundo plano)
-2026-12-04 22:00:39 editado: main.py
-2026-12-04 22:00:39 editado: core/rtk_proc_cmd.py
-2026-12-04 22:00:39 Concluido. Rode: python -m pytest tests -q

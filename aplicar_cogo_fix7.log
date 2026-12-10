@@ -1,5 +1,0 @@
-2026-12-05 14:09:29 ui/cogo_view.py: editado (aviso: sem win.viewport (zoom maximo)
-2026-12-05 14:09:29 OK (--check): ui/cogo_view.py
-2026-12-05 14:09:34 ui/cogo_view.py: editado (aviso: sem win.viewport (zoom maximo)
-2026-12-05 14:09:34 editado: ui/cogo_view.py
-2026-12-05 14:09:34 Concluido. Rode: python -m pytest tests -q

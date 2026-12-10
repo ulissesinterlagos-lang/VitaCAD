@@ -1,5 +1,0 @@
-2026-12-04 13:52:22 main.py: editado (pedit_cmd)
-2026-12-04 13:52:22 OK (--check): main.py
-2026-12-04 13:52:25 main.py: editado (pedit_cmd)
-2026-12-04 13:52:25 editado: main.py
-2026-12-04 13:52:25 Concluido. Rode: python -m pytest tests -q

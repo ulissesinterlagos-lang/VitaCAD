@@ -1,5 +1,0 @@
-2026-12-04 22:35:14 main.py: editado (propsboard.install(win))
-2026-12-04 22:35:14 OK (--check): main.py
-2026-12-04 22:35:17 main.py: editado (propsboard.install(win))
-2026-12-04 22:35:17 editado: main.py
-2026-12-04 22:35:17 Concluido. Rode: python -m pytest tests -q

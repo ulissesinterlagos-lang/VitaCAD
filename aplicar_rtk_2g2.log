@@ -1,5 +1,0 @@
-2026-12-04 21:34:40 main.py: editado (rtk_proc_cmd.install(win))
-2026-12-04 21:34:40 OK (--check): main.py
-2026-12-04 21:34:45 main.py: editado (rtk_proc_cmd.install(win))
-2026-12-04 21:34:45 editado: main.py
-2026-12-04 21:34:45 Concluido. Rode: python -m pytest tests -q

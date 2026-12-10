@@ -1,5 +1,0 @@
-2026-12-05 22:08:20 ui/cogo_table_ui.py: editado (_vc_props_panel)
-2026-12-05 22:08:20 OK --check: ui/cogo_table_ui.py
-2026-12-05 22:08:23 ui/cogo_table_ui.py: editado (_vc_props_panel)
-2026-12-05 22:08:23 gravado ui/cogo_table_ui.py
-2026-12-05 22:08:23 Concluido. Rode: python -m pytest tests -q

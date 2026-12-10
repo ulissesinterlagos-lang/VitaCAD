@@ -1,5 +1,0 @@
-2026-12-04 11:00:05 main.py: editado (cmd_suggest_ui)
-2026-12-04 11:00:05 OK (--check): main.py
-2026-12-04 11:00:09 main.py: editado (cmd_suggest_ui)
-2026-12-04 11:00:09 editado: main.py
-2026-12-04 11:00:09 Concluido. Rode: python -m pytest tests -q

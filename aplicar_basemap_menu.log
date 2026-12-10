@@ -1,8 +1,0 @@
-2026-12-04 10:11:12 main.py: editado (basemap_menu)
-2026-12-04 10:11:12 ui/basemap_ui.py: editado (BASEMAP REDE ON ou menu)
-2026-12-04 10:11:12 OK (--check): main.py, ui/basemap_ui.py
-2026-12-04 10:11:26 main.py: editado (basemap_menu)
-2026-12-04 10:11:26 ui/basemap_ui.py: editado (BASEMAP REDE ON ou menu)
-2026-12-04 10:11:26 editado: main.py
-2026-12-04 10:11:26 editado: ui/basemap_ui.py
-2026-12-04 10:11:26 Concluido. Rode: python -m pytest tests -q

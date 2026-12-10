@@ -1,5 +1,0 @@
-2026-12-08 06:19:08 main.py: editado (dxf_tables.install)
-2026-12-08 06:19:08 OK --check: main.py
-2026-12-08 06:19:19 main.py: editado (dxf_tables.install)
-2026-12-08 06:19:19 gravado main.py
-2026-12-08 06:19:19 Concluido. Rode: python -m pytest tests -q

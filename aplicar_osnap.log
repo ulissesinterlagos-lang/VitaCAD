@@ -1,5 +1,0 @@
-2026-12-04 13:09:31 main.py: editado (osnap_ui)
-2026-12-04 13:09:31 OK (--check): main.py
-2026-12-04 13:09:35 main.py: editado (osnap_ui)
-2026-12-04 13:09:35 editado: main.py
-2026-12-04 13:09:35 Concluido. Rode: python -m pytest tests -q

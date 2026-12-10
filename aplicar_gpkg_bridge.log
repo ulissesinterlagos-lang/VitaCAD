@@ -1,7 +1,0 @@
-2026-12-04 16:11:39 main.py: editado (gpkg_bridge_cmd)
-2026-12-04 16:11:39 OK (--check): main.py
-2026-12-04 16:13:40 main.py: editado (gpkg_bridge_cmd)
-2026-12-04 16:13:40 OK (--check): main.py
-2026-12-04 16:13:44 main.py: editado (gpkg_bridge_cmd)
-2026-12-04 16:13:44 editado: main.py
-2026-12-04 16:13:44 Concluido. Rode: python -m pytest tests -q

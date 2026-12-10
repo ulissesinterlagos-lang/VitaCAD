@@ -124,6 +124,10 @@ pytest_*.txt
 test-results/
 reports/generated/
 logs/
+.stabilization_backups/
+relatorio_estabilizacao_a.md
+inventario_antes_estabilizacao_a.txt
+candidatos_remocao_estabilizacao_a.txt
 
 # Backups e conflitos
 *.bak

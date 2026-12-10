@@ -1,3 +1,6 @@
-﻿pyserial>=3.5
+# Porta serial/USB para estação total e receptores GNSS.
+pyserial>=3.5
+
+# Imagens de fundo, raster e processamento matricial.
 Pillow>=10.0
 numpy>=1.24

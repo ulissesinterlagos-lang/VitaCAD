@@ -1,9 +1,0 @@
-2026-12-05 08:11:38 core/rtk_async.py: editado ("LACUNAS", "DEDUP"))
-2026-12-05 08:11:38 core/rtk_async.py: editado (preprocess_args)
-2026-12-05 08:11:38 core/rtk_async.py: editado ("DEDUP": dedup)
-2026-12-05 08:11:38 OK (--check): core/rtk_async.py
-2026-12-05 08:11:43 core/rtk_async.py: editado ("LACUNAS", "DEDUP"))
-2026-12-05 08:11:43 core/rtk_async.py: editado (preprocess_args)
-2026-12-05 08:11:43 core/rtk_async.py: editado ("DEDUP": dedup)
-2026-12-05 08:11:43 editado: core/rtk_async.py
-2026-12-05 08:11:43 Concluido. Rode: python -m pytest tests -q

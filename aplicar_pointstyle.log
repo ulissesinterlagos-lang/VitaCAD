@@ -1,8 +1,0 @@
-2026-12-05 21:48:56 core/cmd_catalog_extra.py: editado ("POINTSTYLE")
-2026-12-05 21:48:56 main.py: editado (point_style_ui.install(win))
-2026-12-05 21:48:56 OK --check: core/cmd_catalog_extra.py, main.py
-2026-12-05 21:49:00 core/cmd_catalog_extra.py: editado ("POINTSTYLE")
-2026-12-05 21:49:00 main.py: editado (point_style_ui.install(win))
-2026-12-05 21:49:00 gravado core/cmd_catalog_extra.py
-2026-12-05 21:49:00 gravado main.py
-2026-12-05 21:49:00 Concluido. Rode: python -m pytest tests -q

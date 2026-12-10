@@ -1,8 +1,0 @@
-2026-12-05 21:30:46 core/cmd_catalog_extra.py: editado ("CPGROUP")
-2026-12-05 21:30:46 main.py: editado (cogo_cmd.install(win))
-2026-12-05 21:30:46 OK --check: core/cmd_catalog_extra.py, main.py
-2026-12-05 21:30:52 core/cmd_catalog_extra.py: editado ("CPGROUP")
-2026-12-05 21:30:52 main.py: editado (cogo_cmd.install(win))
-2026-12-05 21:30:52 gravado core/cmd_catalog_extra.py
-2026-12-05 21:30:52 gravado main.py
-2026-12-05 21:30:52 Concluido. Rode: python -m pytest tests -q
