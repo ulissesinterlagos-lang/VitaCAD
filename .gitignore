@@ -1,8 +1,149 @@
+# Python
 __pycache__/
 *.py[cod]
+*$py.class
 .pytest_cache/
-*.dxf
-*.png
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.pytype/
+.hypothesis/
+
+# Ambientes virtuais
 .venv/
+venv/
+env/
+ENV/
+
+# Empacotamento
 build/
 dist/
+site/
+*.egg-info/
+.eggs/
+*.egg
+pip-wheel-metadata/
+
+# IDE e sistema operacional
+.vscode/
+.idea/
+*.code-workspace
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+
+# Segredos e configurações locais
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Logs e resultados locais
+*.log
+pytest_*.txt
+test-results/
+reports/generated/
+logs/
+
+# Backups e conflitos
+*.bak
+*.bak.*
+*.orig
+*.rej
+*.tmp
+*.temp
+
+# Pacotes e entregas
+*.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
+
+# Modelos locais de IA
+*.gguf
+*.ggml
+models/local/
+
+# Saídas CAD/GIS geradas
+*.dxf
+*.dwg
+*.gpkg
+*.shp
+*.shx
+*.dbf
+*.prj
+*.qmd
+*.qgz
+*.qgs
+*.tif
+*.tiff
+*.geotiff
+*.las
+*.laz
+
+# Imagens e relatórios gerados
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.pdf
+
+# GNSS/RTK gerado ou baixado
+*.obs
+*.nav
+*.rnx
+*.rtcm
+*.pos
+*.ubx
+
+# Binários externos e temporários
+bin/local/
+vendor/local/
+tmp/
+temp/
+
+# Dados locais conhecidos
+obra.gpkg
+teste.gpkg
+teste2.gpkg
+rel.csv
+
+# Preservar fixtures versionadas
+!tests/fixtures/**/*.dxf
+!tests/fixtures/**/*.gpkg
+!tests/fixtures/**/*.shp
+!tests/fixtures/**/*.shx
+!tests/fixtures/**/*.dbf
+!tests/fixtures/**/*.prj
+!tests/fixtures/**/*.png
+!tests/fixtures/**/*.jpg
+!tests/fixtures/**/*.pdf
+!tests/fixtures/**/*.pos
+!tests/fixtures/**/*.rtcm
+
+# Preservar recursos oficiais
+!ui/resources/**/*.png
+!ui/resources/**/*.jpg
+!ui/resources/**/*.jpeg
+!ui/resources/**/*.webp
+!docs/assets/**/*.png
+!docs/assets/**/*.jpg
+!docs/assets/**/*.jpeg
+
+# Artefatos do processo de estabilização
+.stabilization_backups/
+relatorio_estabilizacao_a.md
+inventario_antes_estabilizacao_a.txt
+candidatos_remocao_estabilizacao_a.txt
+aplicar_*.py
+fix_install*.py
