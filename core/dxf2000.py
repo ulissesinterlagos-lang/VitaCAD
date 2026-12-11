@@ -362,8 +362,6 @@ def dumps(model, style_name="VITACAD", style_kw=None) -> str:
         return (min_x + max_x) / 2.0, (min_y + max_y) / 2.0, view_height, view_width
 
     vport_cx, vport_cy, vport_height, vport_width = _calc_vport_center(model)
-    vport_aspect = vport_width / vport_height if vport_height > 0 else 1.0
-
     # VPORT table (required by AutoCAD)
     w.p(0, "TABLE"); w.p(2, "VPORT"); w.p(5, w.handle())
     w.p(100, "AcDbSymbolTable"); w.p(70, 1)
@@ -378,7 +376,7 @@ def dumps(model, style_name="VITACAD", style_kw=None) -> str:
     w.p(15, 0.0); w.p(25, 0.0)
     w.p(16, 0.0); w.p(26, 0.0)
     w.p(17, 0.0); w.p(27, 0.0)
-    w.p(40, _f(vport_height)); w.p(41, _f(vport_width)); w.p(42, _f(vport_width / vport_height))
+    w.p(40, _f(vport_height)); w.p(41, _f(vport_width)); w.p(42, "50.0")
     w.p(43, 0.0); w.p(44, 0.0); w.p(45, 0.0)
     w.p(46, 0.0); w.p(47, 0.0); w.p(48, 0.0)
     w.p(50, 0.0); w.p(51, 0.0)
