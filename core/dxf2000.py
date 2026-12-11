@@ -523,6 +523,47 @@ def save(path, model):
     return len(model.entities)
 
 
+def _apply_dimstyle_terminators(model, name, terminators):
+    """Aplica terminadores lidos do DXF ao estilo de cota do modelo."""
+    if not hasattr(model, "dimstyles"):
+        return
+    from model.dimstyle import DimStyle
+    from model.dimstyle_ext import StyleBookEx
+    if isinstance(model.dimstyles, StyleBookEx):
+        st = model.dimstyles.styles.get(name)
+        if st is None:
+            # Cria o estilo se nao existir
+            st = DimStyle(name=name)
+            model.dimstyles.styles[name] = st
+        # Mapeia valores de bloco DXF para nomes de terminadores VitaCAD
+        # Padroes AutoCAD: CLOSED, DOT, ARCHTICK, OBLIQUE, etc.
+        # Se vier como handle, ignoramos (muito complexo resolver)
+        # Se vier como nome de bloco padrao, usamos direto.
+        dxf_to_vita = {
+            "CLOSED": "closed",
+            "DOT": "dot",
+            "ARCHTICK": "archtick",
+            "OBLIQUE": "oblique",
+            "BOX": "box",
+            "DATUM": "datum",
+            "INTEGRAL": "integral",
+            "NONE": "none",
+            "_CLOSED": "closed",
+            "_DOT": "dot",
+            "_ARCHTICK": "archtick",
+            "_OBLIQUE": "oblique",
+            "_BOX": "box",
+            "_DATUM": "datum",
+            "_INTEGRAL": "integral",
+            "_NONE": "none",
+        }
+        for k, val in terminators.items():
+            if k in ("arrow_first", "arrow_second", "arrow_leader",
+                     "arrow_angular", "arrow_continue", "arrow_baseline", "arrow_ordinate"):
+                mapped = dxf_to_vita.get(val.upper(), val.lower())
+                setattr(st, k, mapped)
+
+
 def _pairs(text):
     lines = text.splitlines()
     for i in range(0, len(lines) - 1, 2):
@@ -540,8 +581,98 @@ def loads(text, model):
     i = 0
     section = ""
     cur_block = None
+    # Para parsing de DIMSTYLE
+    dimstyle_table = False
+    dimstyle_name = ""
+    dimstyle_terminators = {}
     while i < len(pairs):
         c, v = pairs[i]
+        if c == 0 and v == "SECTION" and i + 1 < len(pairs):
+            section = pairs[i + 1][1]
+            if section == "TABLES":
+                dimstyle_table = False
+            i += 2
+            continue
+        if c == 0 and v == "ENDSEC":
+            section = ""
+            cur_block = None
+            dimstyle_table = False
+            i += 1
+            continue
+        # Parse TABLES section: detecta DIMSTYLE table e processa registros
+        if section == "TABLES":
+            if c == 0 and v == "TABLE" and i + 1 < len(pairs):
+                # Proximo par deve ser (2, "DIMSTYLE")
+                next_c, next_v = pairs[i + 1]
+                if next_c == 2 and next_v == "DIMSTYLE":
+                    dimstyle_table = True
+                    # print(f"DEBUG: Found DIMSTYLE table at i={i}")
+                else:
+                    dimstyle_table = False
+                i += 1
+                continue
+            # Processa registros DIMSTYLE dentro da tabela
+            if dimstyle_table:
+                # print(f"DEBUG TABLES: i={i}, c={c}, v={v}, dimstyle_name={dimstyle_name}")
+                if c == 0 and v == "DIMSTYLE":
+                    # Novo registro DIMSTYLE - salva o anterior se houver
+                    if dimstyle_name:
+                        _apply_dimstyle_terminators(model, dimstyle_name, dimstyle_terminators)
+                    # Inicia novo
+                    dimstyle_name = ""
+                    dimstyle_terminators = {}
+                    i += 1
+                    continue
+                if dimstyle_name == "" and c == 2:
+                    # Nome do estilo (group 2)
+                    dimstyle_name = v
+                    i += 1
+                    continue
+            # Terminadores padrao DXF (grupos 170-176)
+            if c in (170, 171, 172, 173, 174, 175, 176):
+                # Mapeia grupo para nome do terminador
+                term_map = {
+                    170: "arrow_first",
+                    171: "arrow_second",
+                    172: "arrow_leader",
+                    173: "arrow_angular",
+                    174: "arrow_continue",
+                    175: "arrow_baseline",
+                    176: "arrow_ordinate",
+                }
+                # Valor pode ser handle (string) ou nome de bloco
+                # Em R2000, costuma ser nome de bloco padrao (CLOSED, DOT, etc.)
+                # ou handle. Para simplificar, guardamos como string.
+                # Se for handle numerico, tentamos converter para nome padrao.
+                val = v.strip()
+                if val:
+                    dimstyle_terminators[term_map[c]] = val
+                i += 1
+                continue
+            # XDATA com terminadores (VitaCAD: APPID VITACAD_COGO + 1000=arrow_xxx=valor)
+            if c == 1001 and v == "VITACAD_COGO":
+                # Proximo deve ser 1000 com valor "arrow_xxx=valor"
+                if i + 1 < len(pairs):
+                    nc, nv = pairs[i + 1]
+                    if nc == 1000 and "=" in nv:
+                        k, val = nv.split("=", 1)
+                        if k in ("arrow_first", "arrow_second", "arrow_leader",
+                                 "arrow_angular", "arrow_continue", "arrow_baseline", "arrow_ordinate"):
+                            dimstyle_terminators[k] = val
+                i += 2
+                continue
+            # Fim do registro DIMSTYLE
+            if c == 0 and v == "ENDTAB":
+                if dimstyle_name:
+                    _apply_dimstyle_terminators(model, dimstyle_name, dimstyle_terminators)
+                dimstyle_table = False
+                dimstyle_name = ""
+                dimstyle_terminators = {}
+                i += 1
+                continue
+            i += 1
+            continue
+
         if c == 0 and v == "SECTION" and i + 1 < len(pairs):
             section = pairs[i + 1][1]
             i += 2
@@ -549,6 +680,7 @@ def loads(text, model):
         if c == 0 and v == "ENDSEC":
             section = ""
             cur_block = None
+            dimstyle_table = False
             i += 1
             continue
         if c == 0 and section == "BLOCKS" and v == "BLOCK":
