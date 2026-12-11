@@ -51,7 +51,7 @@ for f in sorted(glob.glob('CODIGO_0*.txt')):
 
 ## 5. Estado vigente (09/12/2026, noite)
 
-### 5.1 Concluídos e validados (suíte: 1463 passed, 2 skipped, 0 failed)
+### 5.1 Concluídos e validados (suíte: 1487 passed, 2 skipped, 0 failed)
 - Blocos I, II, III (CogoPoints D3/hgeoHNOR)
 - Série compatibilidade DXF com AutoCAD real (R12, R2000, nativo — HATCH group code 98 corrigido em `dxf_hatch2`)
 - Limpeza da suíte (`aplicar_limpeza_testes.py`: PySide6 falso não contamina mais)
@@ -59,6 +59,10 @@ for f in sorted(glob.glob('CODIGO_0*.txt')):
 - **Bloco V completo** (09/12): integração `assistente_cad_suite` (9 tools, 28 blocos nativos, DSL renderer, decision_log, 35 testes)
 - **Bloco VI completo** (09/12): dicionário de ajuda `AJUDA/HELP` com modo/exemplo para todos os comandos, `AJUDA LACUNAS`, 23 testes de cobertura
 - **MMQ** (09/12): 3 falhas corrigidas — unidade σ do azimute em segundos, peso azimute corrigido, Baarda com σ a priori — 4/4 testes passando
+- **Fase 0 (P0-P2) — Estabilização repositório**: `.gitignore` completo, `archive/` com 161 artefatos históricos, `requirements-*.txt` por domínio, `DIAG SISTEMA` (75 módulos), `tools/healthcheck.py`, `README` + `docs/INDICE.md` navegável
+- **Bloco 4 (10/12) — Comandos 2D edição estilo AutoCAD**: `BREAK`, `CHAMFER`, `ARRAY`, `LENGTHEN`, `DIVIDE/MEASURE`, `POLYGON`, `JOIN` — todos com `_ops.py` + `_cmd.py`, sessão + fantasma + `pick_only`, `current_layer` fix, `chamfer_ops` dist=0 junta no canto, `point_on_segment` fix
+- **CPOINT bug fix (10/12)**: `_next_name()` — `NOME=exato` usa nome exato (auto-numera se conflitar), `PREFIXO=prefixo` usa prefixo com auto-numeração (comportamento anterior), help/prompt atualizados
+- **Importador DXF R2000 — Terminadores DIMSTYLE (10/12)**: parsing tabela DIMSTYLE na seção TABLES, leitura grupos 170-176 + XDATA VitaCAD (`VITACAD_COGO`), mapeia nomes bloco AutoCAD → terminadores VitaCAD, cria estilo se não existir
 
 ### 5.2 Bloco VII — Fila técnica herdada (tudo CONCLUÍDO em 09/12)
 | Item | Status | Detalhes |
@@ -75,7 +79,7 @@ for f in sorted(glob.glob('CODIGO_0*.txt')):
 | MMQ (3 falhas) | ✅ CONCLUÍDO | Corrigido: σ azimute em segundos, peso, Baarda σ a priori |
 
 ### 5.3 Pendências de validação pelo usuário (sem código novo)
-1. `python -m pytest tests -q -rs` — confirmar 0 falhas
+1. `python -m pytest tests -q -rs` — confirmar 0 falhas (atual: 1487 passed, 2 skipped)
 2. Abrir no AutoCAD uma via com `VIA GERAR HATCH=ON` + `VIA SINAL` + swept path (`DXFCHECK` antes)
 3. Reabrir DXF R12/2000/nativo com rótulos CogoPoints — confirmar que **não duplicam**
 4. Relatar `VIA JANELA` e `VIAQUANT` (janela de quantitativos)
@@ -85,7 +89,6 @@ for f in sorted(glob.glob('CODIGO_0*.txt')):
 | Item | Prioridade |
 |---|---|
 | DXF R2000 — validação completa no AutoCAD real | Alta |
-| Importador DXF — leitura terminadores DIMSTYLE (170-178) | Média |
 | Importador DXF — leitura múltiplos DIMSTYLE (R2000 `dxf2000.py`) | Média |
 | Estilo de ponto gravado dentro do DXF/GPKG (além de PDMODE/PDSIZE) | Baixa |
 | Cosméticos D3: UF em branco no `HGEOHNOR VALIDAR` | Baixa |
