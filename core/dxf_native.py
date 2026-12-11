@@ -375,6 +375,90 @@ def dumps(model, style_name="VITACAD", style_kw=None) -> str:
         w.p(100, "AcDbSymbolTableRecord"); w.p(100, "AcDbBlockTableRecord")
         w.p(2, nm); w.p(70, 1)
     w.p(0, "ENDTAB")
+
+    # Calcula centro do desenho para VPORT
+    def _calc_vport_center(model):
+        min_x = min_y = float('inf')
+        max_x = max_y = float('-inf')
+        for e in model.entities.values():
+            if e.kind == "line":
+                for x, y in e.points:
+                    min_x = min(min_x, x); max_x = max(max_x, x)
+                    min_y = min(min_y, y); max_y = max(max_y, y)
+            elif e.kind == "circle":
+                cx, cy = e.points[0]; r = e.radius
+                min_x = min(min_x, cx - r); max_x = max(max_x, cx + r)
+                min_y = min(min_y, cy - r); max_y = max(max_y, cy + r)
+            elif e.kind == "arc":
+                data = geom.arc_data(*e.points)
+                if data:
+                    (cx, cy), r, a1, span = data
+                    a1_rad = math.radians(a1); a2_rad = a1_rad + math.radians(span)
+                    min_x = min(min_x, cx - r, cx + r * math.cos(a1_rad), cx + r * math.cos(a2_rad))
+                    max_x = max(max_x, cx - r, cx + r * math.cos(a1_rad), cx + r * math.cos(a2_rad))
+                    min_y = min(min_y, cy - r, cy + r * math.sin(a1_rad), cy + r * math.sin(a2_rad))
+                    max_y = max(max_y, cy - r, cy + r * math.sin(a1_rad), cy + r * math.sin(a2_rad))
+            elif e.kind in ("polyline", "hatch"):
+                for x, y in e.points:
+                    min_x = min(min_x, x); max_x = max(max_x, x)
+                    min_y = min(min_y, y); max_y = max(max_y, y)
+            elif e.kind == "point":
+                x, y = e.points[0]
+                min_x = min(min_x, x); max_x = max(max_x, x)
+                min_y = min(min_y, y); max_y = max(max_y, y)
+            elif e.kind == "text":
+                x, y = e.points[0]
+                min_x = min(min_x, x); max_x = max(max_x, x)
+                min_y = min(min_y, y); max_y = max(max_y, y)
+            elif e.kind == "insert":
+                x, y = e.points[0]
+                min_x = min(min_x, x); max_x = max(max_x, x)
+                min_y = min(min_y, y); max_y = max(max_y, y)
+        if min_x == float('inf'):
+            return 0.0, 0.0, 1.0
+        height = max_y - min_y
+        # Adiciona 10% de margem para garantir que a view height seja > altura do desenho
+        view_height = max(1.0, height * 1.1)
+        return (min_x + max_x) / 2.0, (min_y + max_y) / 2.0, view_height
+
+    vport_cx, vport_cy, vport_height = _calc_vport_center(model)
+
+    # VPORT table (required by AutoCAD)
+    w.p(0, "TABLE"); w.p(2, "VPORT"); w.p(5, w.hn())
+    w.p(100, "AcDbSymbolTable"); w.p(70, 1)
+    w.p(0, "VPORT"); w.p(5, w.hn())
+    w.p(100, "AcDbSymbolTableRecord"); w.p(100, "AcDbViewportTableRecord")
+    w.p(2, "*ACTIVE"); w.p(70, 0)
+    w.p(10, _f(vport_cx)); w.p(20, _f(vport_cy))
+    w.p(11, 1.0); w.p(21, 1.0)
+    w.p(12, _f(vport_cx)); w.p(22, _f(vport_cy))
+    w.p(13, 0.0); w.p(23, 0.0)
+    w.p(14, 0.0); w.p(24, 0.0)
+    w.p(15, 0.0); w.p(25, 0.0)
+    w.p(16, 0.0); w.p(26, 0.0)
+    w.p(17, 0.0); w.p(27, 0.0)
+    w.p(40, _f(vport_height)); w.p(41, 0.0); w.p(42, 50.0)
+    w.p(43, 0.0); w.p(44, 0.0); w.p(45, 0.0)
+    w.p(46, 0.0); w.p(47, 0.0); w.p(48, 0.0)
+    w.p(50, 0.0); w.p(51, 0.0)
+    w.p(71, 0); w.p(72, 100); w.p(73, 1); w.p(74, 3)
+    w.p(75, 0); w.p(76, 0); w.p(77, 0); w.p(77, 0)
+    w.p(90, 0.0); w.p(281, 0.0); w.p(65, 0.0); w.p(141, 0.0)
+    w.p(142, 0.0); w.p(143, 0.0); w.p(144, 0.0); w.p(145, 0.0)
+    w.p(146, 0.0); w.p(150, 0.0); w.p(151, 0.0); w.p(160, 0.0)
+    w.p(161, 0.0); w.p(170, 0.0); w.p(171, 0.0)
+    w.p(0, "ENDTAB")
+
+    # VIEW table (required by AutoCAD)
+    w.p(0, "TABLE"); w.p(2, "VIEW"); w.p(5, w.hn())
+    w.p(100, "AcDbSymbolTable"); w.p(70, 0)
+    w.p(0, "ENDTAB")
+
+    # UCS table (required by AutoCAD)
+    w.p(0, "TABLE"); w.p(2, "UCS"); w.p(5, w.hn())
+    w.p(100, "AcDbSymbolTable"); w.p(70, 0)
+    w.p(0, "ENDTAB")
+
     w.p(0, "ENDSEC")
 
     w.p(0, "SECTION"); w.p(2, "BLOCKS")

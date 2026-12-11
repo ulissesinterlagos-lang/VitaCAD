@@ -33,8 +33,9 @@ def like_real_project(mod, cls):
 def test_raw_r2000_is_rejected_and_fixed_one_is_clean(mod, cls):
     raw = like_real_project(mod, cls)
     errs = [m for s, _, m in K.check_text(raw) if s == "ERRO"]
+    # Agora o R2000/nativo gerado já inclui VPORT/VIEW/UCS, então não deve ter esses erros
     for need in ("VPORT", "VIEW", "UCS"):
-        assert any("Missing SymbolTable:" + need in m for m in errs)
+        assert not any("Missing SymbolTable:" + need in m for m in errs), f"Não deveria ter erro Missing SymbolTable:{need}"
     assert [r for r in K.check_text(T.fix_r2000(raw)) if r[0] == "ERRO"] == []
 
 
@@ -75,7 +76,9 @@ def test_report_and_file(tmp_path):
     assert out[0].startswith("DXFCHECK a.dxf: 0 erro(s)") and "Nenhum erro estrutural" in out[-1]
     p2 = tmp_path / "b.dxf"
     p2.write_text(dxf2000.dumps(model(CADModelFase3)), encoding="utf-8")
-    assert not K.report(str(p2))[0].startswith("DXFCHECK b.dxf: 0")
+    # R2000 agora está limpo (sem erros de VPORT/VIEW/UCS ausentes)
+    out2 = K.report(str(p2))
+    assert out2[0].startswith("DXFCHECK b.dxf: 0 erro(s)")
 
 
 def test_command_only_intercepts_dxfcheck(tmp_path):
