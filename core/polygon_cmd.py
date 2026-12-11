@@ -267,7 +267,10 @@ class PolygonSession:
         cm.push_undo()
         
         # Cria polilinha fechada
-        aid = cm.model.polyline(points, closed=True, layer="0")
+        aid = cm.model.polyline(points, closed=True)
+        e = cm.model.entities.get(aid)
+        if e:
+            e.layer = "0"
         cm.adapter.add(aid)
         
         area = P.polygon_area(points)

@@ -202,23 +202,26 @@ class BreakSession:
         
         # Adiciona novas entidades
         new_ids = []
+        old_layer = cm.model.current_layer
         for ent_data in new_entities:
             kind = ent_data["kind"]
             pts = ent_data["points"]
             layer = ent_data.get("layer", e.layer)
+            cm.model.current_layer = layer
             
             if kind == "line":
-                aid = cm.model.line(pts[0], pts[1], layer=layer)
+                aid = cm.model.line(pts[0], pts[1])
             elif kind == "arc":
-                aid = cm.model.arc(*pts, layer=layer)
+                aid = cm.model.arc(*pts)
             elif kind == "polyline":
                 closed = ent_data.get("closed", False)
-                aid = cm.model.polyline(pts, closed=closed, layer=layer)
+                aid = cm.model.polyline(pts, closed=closed)
             else:
                 continue
             
             new_ids.append(aid)
             cm.adapter.add(aid)
+        cm.model.current_layer = old_layer
         
         n = len(new_ids)
         if n == 2 and self.break_pts[0] == self.break_pts[1]:

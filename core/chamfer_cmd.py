@@ -49,6 +49,8 @@ def num(text):
 
 
 def fmt(v):
+    if v is None:
+        return ""
     return ("%.4f" % v).rstrip("0").rstrip(".") if abs(v) < 1e7 else "%.0f" % v
 
 
@@ -83,12 +85,14 @@ class ChamferSession:
         cm.adapter.set_selection(set(self.ids))
 
     def prompt(self):
-        r1, r2 = fmt(self.dist1), fmt(self.dist2)
+        r1 = fmt(self.dist1) if self.dist1 is not None else ""
+        r2 = fmt(self.dist2) if self.dist2 is not None else ""
         if self.phase == "pick":
             self.cm.cli.prompt(["Select first line or [Distance/Trim/Multiple] <D1=%s D2=%s>:" % (r1, r2),
                                 "Select second line or [Distance/Trim/Multiple] <D1=%s D2=%s>:" % (r1, r2)][min(len(self.ids), 1)])
         else:
-            self.cm.cli.prompt("Specify chamfer distance 1 <%.4f>:" % self.dist1)
+            d1_str = "%.4f" % self.dist1 if self.dist1 is not None else ""
+            self.cm.cli.prompt("Specify chamfer distance 1 <%s>:" % d1_str)
 
     def begin(self):
         cm = self.cm
@@ -158,8 +162,9 @@ class ChamferSession:
                 self.dist1 = v
             elif self.dist2 is None:
                 self.dist2 = v
-            else:
-                self.dist1 = v
+                # Auto-transition to pick after both distances entered
+                self.phase = "pick"
+                self._sync()
             self.prompt()
             return True
         
@@ -260,11 +265,16 @@ class ChamferSession:
             self.replace_polyline_segment(e2, res["line2"])
         cm.adapter.add(e2.id)
         
-        # Adiciona linha de chanfro
-        aid = cm.model.line(res["chamfer"][0], res["chamfer"][1], layer=e1.layer)
-        cm.adapter.add(aid)
-        
-        _log(cm, "CHAMFER: D1=%s D2=%s  chanfro criado (ID=%d)" % (fmt(d1), fmt(d2), aid))
+        # Adiciona linha de chanfro (se houver)
+        if res.get("chamfer"):
+            old_layer = cm.model.current_layer
+            cm.model.current_layer = e1.layer
+            aid = cm.model.line(res["chamfer"][0], res["chamfer"][1])
+            cm.model.current_layer = old_layer
+            cm.adapter.add(aid)
+            _log(cm, "CHAMFER: D1=%s D2=%s  chanfro criado (ID=%d)" % (fmt(d1), fmt(d2), aid))
+        else:
+            _log(cm, "CHAMFER: D1=%s D2=%s  linhas unidas no canto" % (fmt(d1), fmt(d2)))
         
         if self.multiple:
             # Reseta para próximo par

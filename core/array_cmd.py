@@ -366,20 +366,23 @@ class ArraySession:
             self._finish()
             return
         
+        old_layer = cm.model.current_layer
         for e in new_entities:
+            cm.model.current_layer = e.layer
             if e.kind == "line":
-                aid = cm.model.line(e.points[0], e.points[1], layer=e.layer)
+                aid = cm.model.line(e.points[0], e.points[1])
             elif e.kind == "circle":
-                aid = cm.model.circle(e.points[0], e.radius, layer=e.layer)
+                aid = cm.model.circle(e.points[0], e.radius)
             elif e.kind == "arc":
-                aid = cm.model.arc(*e.points, layer=e.layer)
+                aid = cm.model.arc(*e.points)
             elif e.kind == "polyline":
-                aid = cm.model.polyline(e.points, closed=e.closed, layer=e.layer)
+                aid = cm.model.polyline(e.points, closed=e.closed)
             elif e.kind == "text":
-                aid = cm.model.text(e.points[0], e.text, e.height, e.rotation, layer=e.layer)
+                aid = cm.model.text(e.points[0], e.text, e.height, e.rotation)
             else:
                 continue
             cm.adapter.add(aid)
+        cm.model.current_layer = old_layer
         
         _log(cm, "ARRAY %s: %d copia(s) criada(s)." % (self.array_type.upper(), len(new_entities)))
         self._finish()

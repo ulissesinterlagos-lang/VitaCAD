@@ -23,6 +23,21 @@ def chamfer_lines(line1_pts, pick1, line2_pts, pick2, dist1, dist2=None):
     if dist2 is None:
         dist2 = dist1
     
+    # Caso especial: dist1=0 e dist2=0 -> junta no canto (igual a FILLET raio 0)
+    if dist1 == 0 and dist2 == 0:
+        inter = geom.line_intersect(line1_pts, line2_pts)
+        if inter is None:
+            return {"error": "paralelas"}
+        # Estende/encurta ambas as linhas até a interseção
+        corner = inter
+        return {
+            "line1": (line1_pts[0], corner) if math.hypot(pick1[0] - line1_pts[0][0], pick1[1] - line1_pts[0][1]) > math.hypot(pick1[0] - line1_pts[1][0], pick1[1] - line1_pts[1][1]) else (corner, line1_pts[1]),
+            "line2": (line2_pts[0], corner) if math.hypot(pick2[0] - line2_pts[0][0], pick2[1] - line2_pts[0][1]) > math.hypot(pick2[0] - line2_pts[1][0], pick2[1] - line2_pts[1][1]) else (corner, line2_pts[1]),
+            "chamfer": None,
+            "dist1": 0,
+            "dist2": 0
+        }
+    
     # Acha interseção das linhas
     inter = geom.line_intersect(line1_pts, line2_pts)
     if inter is None:
@@ -63,9 +78,26 @@ def chamfer_lines(line1_pts, pick1, line2_pts, pick2, dist1, dist2=None):
     
     # Verifica se os pontos estão nos segmentos (não extrapolados)
     def point_on_segment(pt, seg_pts):
-        # Projeta no segmento e verifica se está entre os extremos
-        s = geom.nearest_param(seg_pts, geom.polyline_params(seg_pts), pt)
-        return -1e-9 <= s <= 1 + 1e-9
+        # Para segmento simples (2 pontos), usa geometria direta
+        if len(seg_pts) == 2:
+            a, b = seg_pts
+            ax, ay = a
+            bx, by = b
+            px, py = pt
+            dx, dy = bx - ax, by - ay
+            l2 = dx * dx + dy * dy
+            if l2 < 1e-18:
+                return math.hypot(px - ax, py - ay) < 1e-9
+            t = ((px - ax) * dx + (py - ay) * dy) / l2
+            return -1e-9 <= t <= 1 + 1e-9
+        # Para polilinha, usa nearest_param normalizado
+        params = geom.polyline_params(seg_pts)
+        total_len = params[-1]
+        s = geom.nearest_param(seg_pts, params, pt)
+        if total_len < 1e-12:
+            return False
+        t = s / total_len
+        return -1e-9 <= t <= 1 + 1e-9
     
     if not point_on_segment(p1, line1_pts) or not point_on_segment(p2, line2_pts):
         return {"error": "grande"}
