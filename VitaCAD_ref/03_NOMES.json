@@ -1,238 +1,248 @@
 {
- "gerado_em": "2026-12-10 13:43",
+ "gerado_em": "2026-12-10 21:42",
  "versao_script": "2.1",
  "regra": "chave = nome normalizado (sem '_' e minusculo); valor = lista de nomes REAIS. Use o nome real.",
  "arquivos": {
   "addinstall": [
-   "add_install.py"
+   "tools/add_install.py"
   ],
   "aplicarajustejanelas": [
-   "aplicar_ajuste_janelas.py"
+   "aplicar_ajuste_janelas.py",
+   "archive/patches/aplicar_ajuste_janelas.py"
   ],
   "aplicarassistentefix": [
-   "aplicar_assistente_fix.py"
+   "archive/patches/aplicar_assistente_fix.py"
   ],
   "aplicarbasemapmenu": [
-   "aplicar_basemap_menu.py"
+   "archive/patches/aplicar_basemap_menu.py"
   ],
   "aplicarbloco1": [
-   "aplicar_bloco1.py"
+   "archive/patches/aplicar_bloco1.py"
   ],
   "aplicarbloco1fixes": [
-   "aplicar_bloco1_fixes.py"
+   "archive/patches/aplicar_bloco1_fixes.py"
   ],
   "aplicarbloco2": [
-   "aplicar_bloco2.py"
+   "archive/patches/aplicar_bloco2.py"
   ],
   "aplicarcmdsuggest": [
-   "aplicar_cmd_suggest.py"
+   "archive/patches/aplicar_cmd_suggest.py"
   ],
   "aplicarcogoadd": [
-   "aplicar_cogo_add.py"
+   "archive/patches/aplicar_cogo_add.py"
   ],
   "aplicarcogocpointfix": [
-   "aplicar_cogo_cpoint_fix.py"
+   "archive/patches/aplicar_cogo_cpoint_fix.py"
   ],
   "aplicarcogod1": [
-   "aplicar_cogo_d1.py"
+   "archive/patches/aplicar_cogo_d1.py"
   ],
   "aplicarcogod12": [
-   "aplicar_cogo_d12.py"
+   "archive/patches/aplicar_cogo_d12.py"
   ],
   "aplicarcogod2": [
-   "aplicar_cogo_d2.py"
+   "archive/patches/aplicar_cogo_d2.py"
   ],
   "aplicarcogod3": [
-   "aplicar_cogo_d3.py"
+   "archive/patches/aplicar_cogo_d3.py"
   ],
   "aplicarcogod3fix1": [
-   "aplicar_cogo_d3_fix1.py"
+   "archive/patches/aplicar_cogo_d3_fix1.py"
   ],
   "aplicarcogofix2": [
-   "aplicar_cogo_fix2.py"
+   "archive/patches/aplicar_cogo_fix2.py"
   ],
   "aplicarcogofix3": [
-   "aplicar_cogo_fix3.py"
+   "archive/patches/aplicar_cogo_fix3.py"
   ],
   "aplicarcogofix4": [
-   "aplicar_cogo_fix4.py"
+   "archive/patches/aplicar_cogo_fix4.py"
   ],
   "aplicarcogofix5": [
-   "aplicar_cogo_fix5.py"
+   "archive/patches/aplicar_cogo_fix5.py"
   ],
   "aplicarcogofix6": [
-   "aplicar_cogo_fix6.py"
+   "archive/patches/aplicar_cogo_fix6.py"
   ],
   "aplicarcogofix7": [
-   "aplicar_cogo_fix7.py"
+   "archive/patches/aplicar_cogo_fix7.py"
   ],
   "aplicarcogoosnap": [
-   "aplicar_cogo_osnap.py"
+   "archive/patches/aplicar_cogo_osnap.py"
   ],
   "aplicardimstyle": [
-   "aplicar_dimstyle.py"
+   "archive/patches/aplicar_dimstyle.py"
   ],
   "aplicardimstyleui": [
-   "aplicar_dimstyle_ui.py"
+   "archive/patches/aplicar_dimstyle_ui.py"
   ],
   "aplicardxfappid": [
-   "aplicar_dxf_appid.py"
+   "archive/patches/aplicar_dxf_appid.py"
   ],
   "aplicardxfhatch": [
-   "aplicar_dxf_hatch.py"
+   "archive/patches/aplicar_dxf_hatch.py"
   ],
   "aplicardxflabels": [
-   "aplicar_dxf_labels.py"
+   "archive/patches/aplicar_dxf_labels.py"
   ],
   "aplicardxflabels2000": [
-   "aplicar_dxf_labels2000.py"
+   "archive/patches/aplicar_dxf_labels2000.py"
   ],
   "aplicardxflayerfix2": [
-   "aplicar_dxf_layer_fix2.py"
+   "archive/patches/aplicar_dxf_layer_fix2.py"
   ],
   "aplicardxftables": [
-   "aplicar_dxf_tables.py"
+   "archive/patches/aplicar_dxf_tables.py"
   ],
   "aplicaredit2d": [
-   "aplicar_edit2d.py"
+   "archive/patches/aplicar_edit2d.py"
   ],
   "aplicarescala": [
-   "aplicar_escala.py"
+   "archive/patches/aplicar_escala.py"
   ],
   "aplicarexibicao": [
-   "aplicar_exibicao.py"
+   "archive/patches/aplicar_exibicao.py"
   ],
   "aplicarfantasma": [
-   "aplicar_fantasma.py"
+   "archive/patches/aplicar_fantasma.py"
   ],
   "aplicargpkg": [
-   "aplicar_gpkg.py"
+   "archive/patches/aplicar_gpkg.py"
   ],
   "aplicargpkg1e": [
-   "aplicar_gpkg_1e.py"
+   "archive/patches/aplicar_gpkg_1e.py"
   ],
   "aplicargpkgblocks": [
-   "aplicar_gpkg_blocks.py"
+   "archive/patches/aplicar_gpkg_blocks.py"
   ],
   "aplicargpkgbridge": [
-   "aplicar_gpkg_bridge.py"
+   "archive/patches/aplicar_gpkg_bridge.py"
   ],
   "aplicarhatch2": [
-   "aplicar_hatch2.py"
+   "archive/patches/aplicar_hatch2.py"
   ],
   "aplicarhatch3": [
-   "aplicar_hatch3.py"
+   "aplicar_hatch3.py",
+   "archive/patches/aplicar_hatch3.py"
   ],
   "aplicarivf": [
-   "aplicar_ivf.py"
+   "archive/patches/aplicar_ivf.py"
   ],
   "aplicarivg": [
-   "aplicar_ivg.py"
+   "archive/patches/aplicar_ivg.py"
   ],
   "aplicarlimpezatestes": [
-   "aplicar_limpeza_testes.py"
+   "aplicar_limpeza_testes.py",
+   "archive/patches/aplicar_limpeza_testes.py"
   ],
   "aplicarlist": [
-   "aplicar_list.py"
+   "archive/patches/aplicar_list.py"
   ],
   "aplicarlivebasemap": [
-   "aplicar_live_basemap.py"
+   "archive/patches/aplicar_live_basemap.py"
   ],
   "aplicarmemorialcoords": [
-   "aplicar_memorial_coords.py"
+   "archive/patches/aplicar_memorial_coords.py"
   ],
   "aplicarmmq": [
-   "aplicar_mmq.py"
+   "archive/patches/aplicar_mmq.py"
   ],
   "aplicarmundoutm": [
-   "aplicar_mundo_utm.py"
+   "archive/patches/aplicar_mundo_utm.py"
   ],
   "aplicarosnap": [
-   "aplicar_osnap.py"
+   "archive/patches/aplicar_osnap.py"
   ],
   "aplicarpedit": [
-   "aplicar_pedit.py"
+   "archive/patches/aplicar_pedit.py"
   ],
   "aplicarpointstyle": [
-   "aplicar_pointstyle.py"
+   "archive/patches/aplicar_pointstyle.py"
   ],
   "aplicarpointstylefix1": [
-   "aplicar_pointstyle_fix1.py"
+   "archive/patches/aplicar_pointstyle_fix1.py"
   ],
   "aplicarpointstylefix2": [
-   "aplicar_pointstyle_fix2.py"
+   "archive/patches/aplicar_pointstyle_fix2.py"
   ],
   "aplicarpolish1d": [
-   "aplicar_polish_1d.py"
+   "archive/patches/aplicar_polish_1d.py"
   ],
   "aplicarpromptbasemapspdf": [
-   "aplicar_prompt_basemaps_pdf.py"
+   "archive/patches/aplicar_prompt_basemaps_pdf.py"
   ],
   "aplicarqtmsgs": [
-   "aplicar_qt_msgs.py"
+   "archive/patches/aplicar_qt_msgs.py"
   ],
   "aplicarquadroprops": [
-   "aplicar_quadro_props.py"
+   "archive/patches/aplicar_quadro_props.py"
   ],
   "aplicarrtk2g1": [
-   "aplicar_rtk_2g1.py"
+   "archive/patches/aplicar_rtk_2g1.py"
   ],
   "aplicarrtk2g2": [
-   "aplicar_rtk_2g2.py"
+   "archive/patches/aplicar_rtk_2g2.py"
   ],
   "aplicarrtk2g2b": [
-   "aplicar_rtk_2g2b.py"
+   "archive/patches/aplicar_rtk_2g2b.py"
   ],
   "aplicarrtkdedup": [
-   "aplicar_rtk_dedup.py"
+   "archive/patches/aplicar_rtk_dedup.py"
   ],
   "aplicarrtkposimp": [
-   "aplicar_rtk_posimp.py"
+   "archive/patches/aplicar_rtk_posimp.py"
   ],
   "aplicarselecao": [
-   "aplicar_selecao.py"
+   "aplicar_selecao.py",
+   "archive/patches/aplicar_selecao.py"
   ],
   "aplicarspacev2": [
-   "aplicar_space_v2.py"
+   "archive/patches/aplicar_space_v2.py"
   ],
   "aplicartracebackfix": [
-   "aplicar_traceback_fix.py"
+   "archive/patches/aplicar_traceback_fix.py"
   ],
   "aplicartudo": [
-   "aplicar_tudo.py"
+   "aplicar_tudo.py",
+   "archive/patches/aplicar_tudo.py"
   ],
   "aplicaruid": [
-   "aplicar_uid.py"
+   "archive/patches/aplicar_uid.py"
   ],
   "aplicarv": [
-   "aplicar_v.py"
+   "archive/patches/aplicar_v.py"
   ],
   "aplicarvi": [
-   "aplicar_vi.py"
+   "archive/patches/aplicar_vi.py"
   ],
   "aplicarvia": [
-   "aplicar_via.py"
+   "archive/patches/aplicar_via.py"
   ],
   "aplicarviadialog": [
-   "aplicar_viadialog.py"
+   "aplicar_viadialog.py",
+   "archive/patches/aplicar_viadialog.py"
   ],
   "aplicarviahatch": [
-   "aplicar_viahatch.py"
+   "aplicar_viahatch.py",
+   "archive/patches/aplicar_viahatch.py"
   ],
   "aplicarviaquant": [
-   "aplicar_viaquant.py"
+   "aplicar_viaquant.py",
+   "archive/patches/aplicar_viaquant.py"
   ],
   "aplicarviasinal": [
-   "aplicar_viasinal.py"
+   "aplicar_viasinal.py",
+   "archive/patches/aplicar_viasinal.py"
   ],
   "aplicarviasinaldiag": [
-   "aplicar_viasinal_diag.py"
+   "aplicar_viasinal_diag.py",
+   "archive/patches/aplicar_viasinal_diag.py"
   ],
   "aplicarwidthguard": [
-   "aplicar_width_guard.py"
+   "archive/patches/aplicar_width_guard.py"
   ],
   "aplicarzoomlonge": [
-   "aplicar_zoom_longe.py"
+   "archive/patches/aplicar_zoom_longe.py"
   ],
   "apprl": [
    "model/app_rl.py"
@@ -388,10 +398,14 @@
    "core/command_sync.py"
   ],
   "condensarvitacad": [
-   "condensar_vitacad.py"
+   "condensar_vitacad.py",
+   "tools/condensar_vitacad.py"
   ],
   "confirm": [
    "assistant/confirm.py"
+  ],
+  "conftest": [
+   "tests/conftest.py"
   ],
   "context": [
    "assistant/context.py"
@@ -421,7 +435,10 @@
    "assistente/decision_log_persist.py"
   ],
   "diagqtfont": [
-   "diag_qtfont.py"
+   "tools/diag_qtfont.py"
+  ],
+  "diagsistema": [
+   "core/diag_sistema.py"
   ],
   "dimadvanced": [
    "model/dim_advanced.py"
@@ -496,7 +513,8 @@
    "core/dxf_hatch3.py"
   ],
   "dxfhatchdiag": [
-   "dxf_hatch_diag.py"
+   "dxf_hatch_diag.py",
+   "tools/dxf_hatch_diag.py"
   ],
   "dxfhatchread": [
    "core/dxf_hatch_read.py"
@@ -518,6 +536,9 @@
   ],
   "edit2dmenu": [
    "ui/edit2d_menu.py"
+  ],
+  "estabilizacaoa": [
+   "tools/estabilizacao_a.py"
   ],
   "extcommands": [
    "core/ext_commands.py"
@@ -547,13 +568,13 @@
    "ui/file_ops.py"
   ],
   "fixinstall": [
-   "fix_install.py"
+   "archive/patches/fix_install.py"
   ],
   "fixinstall2": [
-   "fix_install2.py"
+   "archive/patches/fix_install2.py"
   ],
   "fixinstall3": [
-   "fix_install3.py"
+   "archive/patches/fix_install3.py"
   ],
   "formlabels": [
    "ui/form_labels.py"
@@ -601,7 +622,11 @@
    "model/hatch_patterns.py"
   ],
   "hatchvariantes": [
-   "hatch_variantes.py"
+   "hatch_variantes.py",
+   "tools/hatch_variantes.py"
+  ],
+  "healthcheck": [
+   "tools/healthcheck.py"
   ],
   "help": [
    "core/help.py"
@@ -723,7 +748,7 @@
    "ui/main_window_topo2.py"
   ],
   "mapearvitacad": [
-   "mapear_vitacad.py"
+   "tools/mapear_vitacad.py"
   ],
   "memoparse": [
    "model/memoparse.py"
@@ -1494,83 +1519,95 @@
  "modulos": {
   "adapters.__init__": "adapters/__init__.py",
   "adapters.scene_adapter": "adapters/scene_adapter.py",
-  "add_install": "add_install.py",
   "aplicar_ajuste_janelas": "aplicar_ajuste_janelas.py",
-  "aplicar_assistente_fix": "aplicar_assistente_fix.py",
-  "aplicar_basemap_menu": "aplicar_basemap_menu.py",
-  "aplicar_bloco1": "aplicar_bloco1.py",
-  "aplicar_bloco1_fixes": "aplicar_bloco1_fixes.py",
-  "aplicar_bloco2": "aplicar_bloco2.py",
-  "aplicar_cmd_suggest": "aplicar_cmd_suggest.py",
-  "aplicar_cogo_add": "aplicar_cogo_add.py",
-  "aplicar_cogo_cpoint_fix": "aplicar_cogo_cpoint_fix.py",
-  "aplicar_cogo_d1": "aplicar_cogo_d1.py",
-  "aplicar_cogo_d12": "aplicar_cogo_d12.py",
-  "aplicar_cogo_d2": "aplicar_cogo_d2.py",
-  "aplicar_cogo_d3": "aplicar_cogo_d3.py",
-  "aplicar_cogo_d3_fix1": "aplicar_cogo_d3_fix1.py",
-  "aplicar_cogo_fix2": "aplicar_cogo_fix2.py",
-  "aplicar_cogo_fix3": "aplicar_cogo_fix3.py",
-  "aplicar_cogo_fix4": "aplicar_cogo_fix4.py",
-  "aplicar_cogo_fix5": "aplicar_cogo_fix5.py",
-  "aplicar_cogo_fix6": "aplicar_cogo_fix6.py",
-  "aplicar_cogo_fix7": "aplicar_cogo_fix7.py",
-  "aplicar_cogo_osnap": "aplicar_cogo_osnap.py",
-  "aplicar_dimstyle": "aplicar_dimstyle.py",
-  "aplicar_dimstyle_ui": "aplicar_dimstyle_ui.py",
-  "aplicar_dxf_appid": "aplicar_dxf_appid.py",
-  "aplicar_dxf_hatch": "aplicar_dxf_hatch.py",
-  "aplicar_dxf_labels": "aplicar_dxf_labels.py",
-  "aplicar_dxf_labels2000": "aplicar_dxf_labels2000.py",
-  "aplicar_dxf_layer_fix2": "aplicar_dxf_layer_fix2.py",
-  "aplicar_dxf_tables": "aplicar_dxf_tables.py",
-  "aplicar_edit2d": "aplicar_edit2d.py",
-  "aplicar_escala": "aplicar_escala.py",
-  "aplicar_exibicao": "aplicar_exibicao.py",
-  "aplicar_fantasma": "aplicar_fantasma.py",
-  "aplicar_gpkg": "aplicar_gpkg.py",
-  "aplicar_gpkg_1e": "aplicar_gpkg_1e.py",
-  "aplicar_gpkg_blocks": "aplicar_gpkg_blocks.py",
-  "aplicar_gpkg_bridge": "aplicar_gpkg_bridge.py",
-  "aplicar_hatch2": "aplicar_hatch2.py",
   "aplicar_hatch3": "aplicar_hatch3.py",
-  "aplicar_ivf": "aplicar_ivf.py",
-  "aplicar_ivg": "aplicar_ivg.py",
   "aplicar_limpeza_testes": "aplicar_limpeza_testes.py",
-  "aplicar_list": "aplicar_list.py",
-  "aplicar_live_basemap": "aplicar_live_basemap.py",
-  "aplicar_memorial_coords": "aplicar_memorial_coords.py",
-  "aplicar_mmq": "aplicar_mmq.py",
-  "aplicar_mundo_utm": "aplicar_mundo_utm.py",
-  "aplicar_osnap": "aplicar_osnap.py",
-  "aplicar_pedit": "aplicar_pedit.py",
-  "aplicar_pointstyle": "aplicar_pointstyle.py",
-  "aplicar_pointstyle_fix1": "aplicar_pointstyle_fix1.py",
-  "aplicar_pointstyle_fix2": "aplicar_pointstyle_fix2.py",
-  "aplicar_polish_1d": "aplicar_polish_1d.py",
-  "aplicar_prompt_basemaps_pdf": "aplicar_prompt_basemaps_pdf.py",
-  "aplicar_qt_msgs": "aplicar_qt_msgs.py",
-  "aplicar_quadro_props": "aplicar_quadro_props.py",
-  "aplicar_rtk_2g1": "aplicar_rtk_2g1.py",
-  "aplicar_rtk_2g2": "aplicar_rtk_2g2.py",
-  "aplicar_rtk_2g2b": "aplicar_rtk_2g2b.py",
-  "aplicar_rtk_dedup": "aplicar_rtk_dedup.py",
-  "aplicar_rtk_posimp": "aplicar_rtk_posimp.py",
   "aplicar_selecao": "aplicar_selecao.py",
-  "aplicar_space_v2": "aplicar_space_v2.py",
-  "aplicar_traceback_fix": "aplicar_traceback_fix.py",
   "aplicar_tudo": "aplicar_tudo.py",
-  "aplicar_uid": "aplicar_uid.py",
-  "aplicar_v": "aplicar_v.py",
-  "aplicar_vi": "aplicar_vi.py",
-  "aplicar_via": "aplicar_via.py",
   "aplicar_viadialog": "aplicar_viadialog.py",
   "aplicar_viahatch": "aplicar_viahatch.py",
   "aplicar_viaquant": "aplicar_viaquant.py",
   "aplicar_viasinal": "aplicar_viasinal.py",
   "aplicar_viasinal_diag": "aplicar_viasinal_diag.py",
-  "aplicar_width_guard": "aplicar_width_guard.py",
-  "aplicar_zoom_longe": "aplicar_zoom_longe.py",
+  "archive.patches.aplicar_ajuste_janelas": "archive/patches/aplicar_ajuste_janelas.py",
+  "archive.patches.aplicar_assistente_fix": "archive/patches/aplicar_assistente_fix.py",
+  "archive.patches.aplicar_basemap_menu": "archive/patches/aplicar_basemap_menu.py",
+  "archive.patches.aplicar_bloco1": "archive/patches/aplicar_bloco1.py",
+  "archive.patches.aplicar_bloco1_fixes": "archive/patches/aplicar_bloco1_fixes.py",
+  "archive.patches.aplicar_bloco2": "archive/patches/aplicar_bloco2.py",
+  "archive.patches.aplicar_cmd_suggest": "archive/patches/aplicar_cmd_suggest.py",
+  "archive.patches.aplicar_cogo_add": "archive/patches/aplicar_cogo_add.py",
+  "archive.patches.aplicar_cogo_cpoint_fix": "archive/patches/aplicar_cogo_cpoint_fix.py",
+  "archive.patches.aplicar_cogo_d1": "archive/patches/aplicar_cogo_d1.py",
+  "archive.patches.aplicar_cogo_d12": "archive/patches/aplicar_cogo_d12.py",
+  "archive.patches.aplicar_cogo_d2": "archive/patches/aplicar_cogo_d2.py",
+  "archive.patches.aplicar_cogo_d3": "archive/patches/aplicar_cogo_d3.py",
+  "archive.patches.aplicar_cogo_d3_fix1": "archive/patches/aplicar_cogo_d3_fix1.py",
+  "archive.patches.aplicar_cogo_fix2": "archive/patches/aplicar_cogo_fix2.py",
+  "archive.patches.aplicar_cogo_fix3": "archive/patches/aplicar_cogo_fix3.py",
+  "archive.patches.aplicar_cogo_fix4": "archive/patches/aplicar_cogo_fix4.py",
+  "archive.patches.aplicar_cogo_fix5": "archive/patches/aplicar_cogo_fix5.py",
+  "archive.patches.aplicar_cogo_fix6": "archive/patches/aplicar_cogo_fix6.py",
+  "archive.patches.aplicar_cogo_fix7": "archive/patches/aplicar_cogo_fix7.py",
+  "archive.patches.aplicar_cogo_osnap": "archive/patches/aplicar_cogo_osnap.py",
+  "archive.patches.aplicar_dimstyle": "archive/patches/aplicar_dimstyle.py",
+  "archive.patches.aplicar_dimstyle_ui": "archive/patches/aplicar_dimstyle_ui.py",
+  "archive.patches.aplicar_dxf_appid": "archive/patches/aplicar_dxf_appid.py",
+  "archive.patches.aplicar_dxf_hatch": "archive/patches/aplicar_dxf_hatch.py",
+  "archive.patches.aplicar_dxf_labels": "archive/patches/aplicar_dxf_labels.py",
+  "archive.patches.aplicar_dxf_labels2000": "archive/patches/aplicar_dxf_labels2000.py",
+  "archive.patches.aplicar_dxf_layer_fix2": "archive/patches/aplicar_dxf_layer_fix2.py",
+  "archive.patches.aplicar_dxf_tables": "archive/patches/aplicar_dxf_tables.py",
+  "archive.patches.aplicar_edit2d": "archive/patches/aplicar_edit2d.py",
+  "archive.patches.aplicar_escala": "archive/patches/aplicar_escala.py",
+  "archive.patches.aplicar_exibicao": "archive/patches/aplicar_exibicao.py",
+  "archive.patches.aplicar_fantasma": "archive/patches/aplicar_fantasma.py",
+  "archive.patches.aplicar_gpkg": "archive/patches/aplicar_gpkg.py",
+  "archive.patches.aplicar_gpkg_1e": "archive/patches/aplicar_gpkg_1e.py",
+  "archive.patches.aplicar_gpkg_blocks": "archive/patches/aplicar_gpkg_blocks.py",
+  "archive.patches.aplicar_gpkg_bridge": "archive/patches/aplicar_gpkg_bridge.py",
+  "archive.patches.aplicar_hatch2": "archive/patches/aplicar_hatch2.py",
+  "archive.patches.aplicar_hatch3": "archive/patches/aplicar_hatch3.py",
+  "archive.patches.aplicar_ivf": "archive/patches/aplicar_ivf.py",
+  "archive.patches.aplicar_ivg": "archive/patches/aplicar_ivg.py",
+  "archive.patches.aplicar_limpeza_testes": "archive/patches/aplicar_limpeza_testes.py",
+  "archive.patches.aplicar_list": "archive/patches/aplicar_list.py",
+  "archive.patches.aplicar_live_basemap": "archive/patches/aplicar_live_basemap.py",
+  "archive.patches.aplicar_memorial_coords": "archive/patches/aplicar_memorial_coords.py",
+  "archive.patches.aplicar_mmq": "archive/patches/aplicar_mmq.py",
+  "archive.patches.aplicar_mundo_utm": "archive/patches/aplicar_mundo_utm.py",
+  "archive.patches.aplicar_osnap": "archive/patches/aplicar_osnap.py",
+  "archive.patches.aplicar_pedit": "archive/patches/aplicar_pedit.py",
+  "archive.patches.aplicar_pointstyle": "archive/patches/aplicar_pointstyle.py",
+  "archive.patches.aplicar_pointstyle_fix1": "archive/patches/aplicar_pointstyle_fix1.py",
+  "archive.patches.aplicar_pointstyle_fix2": "archive/patches/aplicar_pointstyle_fix2.py",
+  "archive.patches.aplicar_polish_1d": "archive/patches/aplicar_polish_1d.py",
+  "archive.patches.aplicar_prompt_basemaps_pdf": "archive/patches/aplicar_prompt_basemaps_pdf.py",
+  "archive.patches.aplicar_qt_msgs": "archive/patches/aplicar_qt_msgs.py",
+  "archive.patches.aplicar_quadro_props": "archive/patches/aplicar_quadro_props.py",
+  "archive.patches.aplicar_rtk_2g1": "archive/patches/aplicar_rtk_2g1.py",
+  "archive.patches.aplicar_rtk_2g2": "archive/patches/aplicar_rtk_2g2.py",
+  "archive.patches.aplicar_rtk_2g2b": "archive/patches/aplicar_rtk_2g2b.py",
+  "archive.patches.aplicar_rtk_dedup": "archive/patches/aplicar_rtk_dedup.py",
+  "archive.patches.aplicar_rtk_posimp": "archive/patches/aplicar_rtk_posimp.py",
+  "archive.patches.aplicar_selecao": "archive/patches/aplicar_selecao.py",
+  "archive.patches.aplicar_space_v2": "archive/patches/aplicar_space_v2.py",
+  "archive.patches.aplicar_traceback_fix": "archive/patches/aplicar_traceback_fix.py",
+  "archive.patches.aplicar_tudo": "archive/patches/aplicar_tudo.py",
+  "archive.patches.aplicar_uid": "archive/patches/aplicar_uid.py",
+  "archive.patches.aplicar_v": "archive/patches/aplicar_v.py",
+  "archive.patches.aplicar_vi": "archive/patches/aplicar_vi.py",
+  "archive.patches.aplicar_via": "archive/patches/aplicar_via.py",
+  "archive.patches.aplicar_viadialog": "archive/patches/aplicar_viadialog.py",
+  "archive.patches.aplicar_viahatch": "archive/patches/aplicar_viahatch.py",
+  "archive.patches.aplicar_viaquant": "archive/patches/aplicar_viaquant.py",
+  "archive.patches.aplicar_viasinal": "archive/patches/aplicar_viasinal.py",
+  "archive.patches.aplicar_viasinal_diag": "archive/patches/aplicar_viasinal_diag.py",
+  "archive.patches.aplicar_width_guard": "archive/patches/aplicar_width_guard.py",
+  "archive.patches.aplicar_zoom_longe": "archive/patches/aplicar_zoom_longe.py",
+  "archive.patches.fix_install": "archive/patches/fix_install.py",
+  "archive.patches.fix_install2": "archive/patches/fix_install2.py",
+  "archive.patches.fix_install3": "archive/patches/fix_install3.py",
   "assistant.__init__": "assistant/__init__.py",
   "assistant.backend": "assistant/backend.py",
   "assistant.boot": "assistant/boot.py",
@@ -1627,6 +1664,7 @@
   "core.command_sync": "core/command_sync.py",
   "core.commands_ext": "core/commands_ext.py",
   "core.coordinates": "core/coordinates.py",
+  "core.diag_sistema": "core/diag_sistema.py",
   "core.dimensor2_commands": "core/dimensor2_commands.py",
   "core.dimstyle_cmd": "core/dimstyle_cmd.py",
   "core.dimstyle_mgr": "core/dimstyle_mgr.py",
@@ -1722,19 +1760,14 @@
   "core.via_sinal_cmd": "core/via_sinal_cmd.py",
   "core.via_sinal_diag": "core/via_sinal_diag.py",
   "core.via_sinal_persist": "core/via_sinal_persist.py",
-  "diag_qtfont": "diag_qtfont.py",
   "dxf_hatch_diag": "dxf_hatch_diag.py",
   "extensions.exemplos.linha_medida": "extensions/exemplos/linha_medida.py",
   "extensions.exemplos.retangulo_centro": "extensions/exemplos/retangulo_centro.py",
   "extensions.exemplos.soma_comprimentos": "extensions/exemplos/soma_comprimentos.py",
   "extensions.gerador_plantas_topograficas.py": "extensions/gerador_plantas_topograficas.py.py",
   "extensions.startup": "extensions/startup.py",
-  "fix_install": "fix_install.py",
-  "fix_install2": "fix_install2.py",
-  "fix_install3": "fix_install3.py",
   "hatch_variantes": "hatch_variantes.py",
   "main": "main.py",
-  "mapear_vitacad": "mapear_vitacad.py",
   "model.__init__": "model/__init__.py",
   "model.app_rl": "model/app_rl.py",
   "model.area_ops": "model/area_ops.py",
@@ -1790,6 +1823,7 @@
   "model.via_placas": "model/via_placas.py",
   "model.via_quant": "model/via_quant.py",
   "model.via_sinal": "model/via_sinal.py",
+  "tests.conftest": "tests/conftest.py",
   "tests.test_aplicar_ajuste_janelas": "tests/test_aplicar_ajuste_janelas.py",
   "tests.test_aplicar_hatch3": "tests/test_aplicar_hatch3.py",
   "tests.test_aplicar_limpeza_testes": "tests/test_aplicar_limpeza_testes.py",
@@ -1934,6 +1968,14 @@
   "tests.test_vitacad": "tests/test_vitacad.py",
   "tests.test_width_guard": "tests/test_width_guard.py",
   "tests.test_zoom_longe": "tests/test_zoom_longe.py",
+  "tools.add_install": "tools/add_install.py",
+  "tools.condensar_vitacad": "tools/condensar_vitacad.py",
+  "tools.diag_qtfont": "tools/diag_qtfont.py",
+  "tools.dxf_hatch_diag": "tools/dxf_hatch_diag.py",
+  "tools.estabilizacao_a": "tools/estabilizacao_a.py",
+  "tools.hatch_variantes": "tools/hatch_variantes.py",
+  "tools.healthcheck": "tools/healthcheck.py",
+  "tools.mapear_vitacad": "tools/mapear_vitacad.py",
   "ui.__init__": "ui/__init__.py",
   "ui.assistant_panels": "ui/assistant_panels.py",
   "ui.basemap_menu": "ui/basemap_menu.py",
@@ -2016,6 +2058,12 @@
     "nome": "_AC",
     "tipo": "const",
     "onde": "condensar_vitacad.py",
+    "linha": 351
+   },
+   {
+    "nome": "_AC",
+    "tipo": "const",
+    "onde": "tools/condensar_vitacad.py",
     "linha": 351
    }
   ],
@@ -2941,6 +2989,12 @@
     "tipo": "const",
     "onde": "condensar_vitacad.py",
     "linha": 382
+   },
+   {
+    "nome": "ALIAS_EQUIV",
+    "tipo": "const",
+    "onde": "tools/condensar_vitacad.py",
+    "linha": 382
    }
   ],
   "aliases": [
@@ -3139,31 +3193,31 @@
    {
     "nome": "ALTERACOES",
     "tipo": "const",
-    "onde": "aplicar_ivf.py",
+    "onde": "archive/patches/aplicar_ivf.py",
     "linha": 36
    },
    {
     "nome": "ALTERACOES",
     "tipo": "const",
-    "onde": "aplicar_ivg.py",
+    "onde": "archive/patches/aplicar_ivg.py",
     "linha": 34
    },
    {
     "nome": "ALTERACOES",
     "tipo": "const",
-    "onde": "aplicar_mmq.py",
+    "onde": "archive/patches/aplicar_mmq.py",
     "linha": 24
    },
    {
     "nome": "ALTERACOES",
     "tipo": "const",
-    "onde": "aplicar_v.py",
+    "onde": "archive/patches/aplicar_v.py",
     "linha": 36
    },
    {
     "nome": "ALTERACOES",
     "tipo": "const",
-    "onde": "aplicar_vi.py",
+    "onde": "archive/patches/aplicar_vi.py",
     "linha": 31
    }
   ],
@@ -3187,7 +3241,7 @@
    {
     "nome": "ANCHORS",
     "tipo": "const",
-    "onde": "aplicar_cogo_cpoint_fix.py",
+    "onde": "archive/patches/aplicar_cogo_cpoint_fix.py",
     "linha": 22
    }
   ],
@@ -3425,7 +3479,7 @@
    {
     "nome": "aplicar_um",
     "tipo": "def",
-    "onde": "aplicar_traceback_fix.py",
+    "onde": "archive/patches/aplicar_traceback_fix.py",
     "linha": 141
    }
   ],
@@ -3479,7 +3533,7 @@
    {
     "nome": "_appid",
     "tipo": "def",
-    "onde": "aplicar_cogo_d3.py",
+    "onde": "archive/patches/aplicar_cogo_d3.py",
     "linha": 9
    },
    {
@@ -3605,31 +3659,31 @@
    {
     "nome": "apply_all",
     "tipo": "def",
-    "onde": "aplicar_ivf.py",
+    "onde": "archive/patches/aplicar_ivf.py",
     "linha": 195
    },
    {
     "nome": "apply_all",
     "tipo": "def",
-    "onde": "aplicar_ivg.py",
+    "onde": "archive/patches/aplicar_ivg.py",
     "linha": 164
    },
    {
     "nome": "apply_all",
     "tipo": "def",
-    "onde": "aplicar_mmq.py",
+    "onde": "archive/patches/aplicar_mmq.py",
     "linha": 268
    },
    {
     "nome": "apply_all",
     "tipo": "def",
-    "onde": "aplicar_v.py",
+    "onde": "archive/patches/aplicar_v.py",
     "linha": 213
    },
    {
     "nome": "apply_all",
     "tipo": "def",
-    "onde": "aplicar_vi.py",
+    "onde": "archive/patches/aplicar_vi.py",
     "linha": 228
    },
    {
@@ -3689,6 +3743,14 @@
     "tipo": "method",
     "onde": "model/cad_model_fase3.py:CADModelFase3",
     "linha": 97
+   }
+  ],
+  "applydimstyleterminators": [
+   {
+    "nome": "_apply_dimstyle_terminators",
+    "tipo": "def",
+    "onde": "core/dxf2000.py",
+    "linha": 526
    }
   ],
   "applydxfpoints": [
@@ -3789,37 +3851,37 @@
    {
     "nome": "apply_patch",
     "tipo": "def",
-    "onde": "aplicar_cogo_cpoint_fix.py",
+    "onde": "archive/patches/aplicar_cogo_cpoint_fix.py",
     "linha": 142
    },
    {
     "nome": "apply_patch",
     "tipo": "def",
-    "onde": "aplicar_ivf.py",
+    "onde": "archive/patches/aplicar_ivf.py",
     "linha": 131
    },
    {
     "nome": "apply_patch",
     "tipo": "def",
-    "onde": "aplicar_ivg.py",
+    "onde": "archive/patches/aplicar_ivg.py",
     "linha": 102
    },
    {
     "nome": "apply_patch",
     "tipo": "def",
-    "onde": "aplicar_mmq.py",
+    "onde": "archive/patches/aplicar_mmq.py",
     "linha": 206
    },
    {
     "nome": "apply_patch",
     "tipo": "def",
-    "onde": "aplicar_v.py",
+    "onde": "archive/patches/aplicar_v.py",
     "linha": 148
    },
    {
     "nome": "apply_patch",
     "tipo": "def",
-    "onde": "aplicar_vi.py",
+    "onde": "archive/patches/aplicar_vi.py",
     "linha": 166
    }
   ],
@@ -4169,7 +4231,7 @@
    {
     "nome": "_arquivos_patch",
     "tipo": "def",
-    "onde": "aplicar_traceback_fix.py",
+    "onde": "archive/patches/aplicar_traceback_fix.py",
     "linha": 209
    }
   ],
@@ -4277,6 +4339,14 @@
     "linha": 25
    }
   ],
+  "artifactpatterns": [
+   {
+    "nome": "ARTIFACT_PATTERNS",
+    "tipo": "const",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 52
+   }
+  ],
   "asjson": [
    {
     "nome": "as_json",
@@ -4375,7 +4445,7 @@
    {
     "nome": "atomic_write",
     "tipo": "def",
-    "onde": "aplicar_traceback_fix.py",
+    "onde": "archive/patches/aplicar_traceback_fix.py",
     "linha": 99
    }
   ],
@@ -4567,6 +4637,12 @@
     "tipo": "const",
     "onde": "condensar_vitacad.py",
     "linha": 375
+   },
+   {
+    "nome": "AUTOCAD_ALIASES",
+    "tipo": "const",
+    "onde": "tools/condensar_vitacad.py",
+    "linha": 375
    }
   ],
   "autocadkeys": [
@@ -4574,6 +4650,12 @@
     "nome": "AUTOCAD_KEYS",
     "tipo": "const",
     "onde": "condensar_vitacad.py",
+    "linha": 389
+   },
+   {
+    "nome": "AUTOCAD_KEYS",
+    "tipo": "const",
+    "onde": "tools/condensar_vitacad.py",
     "linha": 389
    }
   ],
@@ -4659,31 +4741,31 @@
    {
     "nome": "backup_file",
     "tipo": "def",
-    "onde": "aplicar_ivf.py",
+    "onde": "archive/patches/aplicar_ivf.py",
     "linha": 108
    },
    {
     "nome": "backup_file",
     "tipo": "def",
-    "onde": "aplicar_ivg.py",
+    "onde": "archive/patches/aplicar_ivg.py",
     "linha": 79
    },
    {
     "nome": "backup_file",
     "tipo": "def",
-    "onde": "aplicar_mmq.py",
+    "onde": "archive/patches/aplicar_mmq.py",
     "linha": 183
    },
    {
     "nome": "backup_file",
     "tipo": "def",
-    "onde": "aplicar_v.py",
+    "onde": "archive/patches/aplicar_v.py",
     "linha": 125
    },
    {
     "nome": "backup_file",
     "tipo": "def",
-    "onde": "aplicar_vi.py",
+    "onde": "archive/patches/aplicar_vi.py",
     "linha": 143
    }
   ],
@@ -4701,37 +4783,43 @@
     "tipo": "const",
     "onde": "condensar_vitacad.py",
     "linha": 59
+   },
+   {
+    "nome": "BACKUP_RX",
+    "tipo": "const",
+    "onde": "tools/condensar_vitacad.py",
+    "linha": 59
    }
   ],
   "backupsuffix": [
    {
     "nome": "BACKUP_SUFFIX",
     "tipo": "const",
-    "onde": "aplicar_ivf.py",
+    "onde": "archive/patches/aplicar_ivf.py",
     "linha": 17
    },
    {
     "nome": "BACKUP_SUFFIX",
     "tipo": "const",
-    "onde": "aplicar_ivg.py",
+    "onde": "archive/patches/aplicar_ivg.py",
     "linha": 17
    },
    {
     "nome": "BACKUP_SUFFIX",
     "tipo": "const",
-    "onde": "aplicar_mmq.py",
+    "onde": "archive/patches/aplicar_mmq.py",
     "linha": 17
    },
    {
     "nome": "BACKUP_SUFFIX",
     "tipo": "const",
-    "onde": "aplicar_v.py",
+    "onde": "archive/patches/aplicar_v.py",
     "linha": 17
    },
    {
     "nome": "BACKUP_SUFFIX",
     "tipo": "const",
-    "onde": "aplicar_vi.py",
+    "onde": "archive/patches/aplicar_vi.py",
     "linha": 17
    },
    {
@@ -4761,7 +4849,7 @@
    {
     "nome": "BAK_SUF",
     "tipo": "const",
-    "onde": "aplicar_cogo_cpoint_fix.py",
+    "onde": "archive/patches/aplicar_cogo_cpoint_fix.py",
     "linha": 9
    }
   ],
@@ -4854,6 +4942,12 @@
     "nome": "_base_name",
     "tipo": "def",
     "onde": "condensar_vitacad.py",
+    "linha": 186
+   },
+   {
+    "nome": "_base_name",
+    "tipo": "def",
+    "onde": "tools/condensar_vitacad.py",
     "linha": 186
    }
   ],
@@ -4963,7 +5057,7 @@
    {
     "nome": "BIN_NOTE",
     "tipo": "const",
-    "onde": "mapear_vitacad.py",
+    "onde": "tools/mapear_vitacad.py",
     "linha": 17
    }
   ],
@@ -5121,6 +5215,54 @@
    {
     "nome": "BLOCK",
     "tipo": "const",
+    "onde": "archive/patches/aplicar_hatch3.py",
+    "linha": 9
+   },
+   {
+    "nome": "BLOCK",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_selecao.py",
+    "linha": 8
+   },
+   {
+    "nome": "BLOCK",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_tudo.py",
+    "linha": 20
+   },
+   {
+    "nome": "BLOCK",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_viadialog.py",
+    "linha": 8
+   },
+   {
+    "nome": "BLOCK",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_viahatch.py",
+    "linha": 7
+   },
+   {
+    "nome": "BLOCK",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_viaquant.py",
+    "linha": 8
+   },
+   {
+    "nome": "BLOCK",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_viasinal.py",
+    "linha": 8
+   },
+   {
+    "nome": "BLOCK",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_viasinal_diag.py",
+    "linha": 8
+   },
+   {
+    "nome": "BLOCK",
+    "tipo": "const",
     "onde": "tests/test_hatch_variantes.py",
     "linha": 3
    }
@@ -5202,6 +5344,12 @@
     "nome": "BLOCO",
     "tipo": "const",
     "onde": "aplicar_limpeza_testes.py",
+    "linha": 14
+   },
+   {
+    "nome": "BLOCO",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_limpeza_testes.py",
     "linha": 14
    }
   ],
@@ -5353,6 +5501,14 @@
     "linha": 16
    }
   ],
+  "branchname": [
+   {
+    "nome": "BRANCH_NAME",
+    "tipo": "const",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 42
+   }
+  ],
   "breakarc": [
    {
     "nome": "break_arc",
@@ -5478,7 +5634,7 @@
     "nome": "_buffer",
     "tipo": "attr",
     "onde": "core/rtk_ntrip.py:NtripClient",
-    "linha": 85
+    "linha": 86
    }
   ],
   "bufferpoligono": [
@@ -5487,6 +5643,14 @@
     "tipo": "def",
     "onde": "model/app_rl.py",
     "linha": 139
+   }
+  ],
+  "buffersize": [
+   {
+    "nome": "_buffer_size",
+    "tipo": "attr",
+    "onde": "core/rtk_ntrip.py:NtripClient",
+    "linha": 86
    }
   ],
   "build": [
@@ -5707,6 +5871,14 @@
     "tipo": "def",
     "onde": "ui/style_enhanced.py",
     "linha": 575
+   }
+  ],
+  "buildreport": [
+   {
+    "nome": "build_report",
+    "tipo": "def",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 1482
    }
   ],
   "buildroot": [
@@ -6557,13 +6729,13 @@
    {
     "nome": "CAT",
     "tipo": "const",
-    "onde": "aplicar_cogo_d2.py",
+    "onde": "archive/patches/aplicar_cogo_d2.py",
     "linha": 18
    },
    {
     "nome": "CAT",
     "tipo": "const",
-    "onde": "aplicar_pointstyle.py",
+    "onde": "archive/patches/aplicar_pointstyle.py",
     "linha": 15
    }
   ],
@@ -6611,7 +6783,7 @@
    {
     "nome": "CAT_ANCHOR",
     "tipo": "const",
-    "onde": "aplicar_edit2d.py",
+    "onde": "archive/patches/aplicar_edit2d.py",
     "linha": 9
    }
   ],
@@ -6643,7 +6815,7 @@
    {
     "nome": "CAT_NEW",
     "tipo": "const",
-    "onde": "aplicar_edit2d.py",
+    "onde": "archive/patches/aplicar_edit2d.py",
     "linha": 10
    }
   ],
@@ -6920,7 +7092,7 @@
     "nome": "chamfer_line_polyline",
     "tipo": "def",
     "onde": "core/chamfer_ops.py",
-    "linha": 99
+    "linha": 131
    }
   ],
   "chamferlines": [
@@ -6944,7 +7116,7 @@
     "nome": "chamfer_polyline_polyline",
     "tipo": "def",
     "onde": "core/chamfer_ops.py",
-    "linha": 117
+    "linha": 149
    }
   ],
   "chamfersession": [
@@ -6952,7 +7124,7 @@
     "nome": "ChamferSession",
     "tipo": "class",
     "onde": "core/chamfer_cmd.py",
-    "linha": 70
+    "linha": 72
    }
   ],
   "changed": [
@@ -7005,31 +7177,31 @@
    {
     "nome": "check_all",
     "tipo": "def",
-    "onde": "aplicar_ivf.py",
+    "onde": "archive/patches/aplicar_ivf.py",
     "linha": 165
    },
    {
     "nome": "check_all",
     "tipo": "def",
-    "onde": "aplicar_ivg.py",
+    "onde": "archive/patches/aplicar_ivg.py",
     "linha": 136
    },
    {
     "nome": "check_all",
     "tipo": "def",
-    "onde": "aplicar_mmq.py",
+    "onde": "archive/patches/aplicar_mmq.py",
     "linha": 240
    },
    {
     "nome": "check_all",
     "tipo": "def",
-    "onde": "aplicar_v.py",
+    "onde": "archive/patches/aplicar_v.py",
     "linha": 185
    },
    {
     "nome": "check_all",
     "tipo": "def",
-    "onde": "aplicar_vi.py",
+    "onde": "archive/patches/aplicar_vi.py",
     "linha": 200
    }
   ],
@@ -7037,31 +7209,31 @@
    {
     "nome": "check_anchor",
     "tipo": "def",
-    "onde": "aplicar_ivf.py",
+    "onde": "archive/patches/aplicar_ivf.py",
     "linha": 125
    },
    {
     "nome": "check_anchor",
     "tipo": "def",
-    "onde": "aplicar_ivg.py",
+    "onde": "archive/patches/aplicar_ivg.py",
     "linha": 96
    },
    {
     "nome": "check_anchor",
     "tipo": "def",
-    "onde": "aplicar_mmq.py",
+    "onde": "archive/patches/aplicar_mmq.py",
     "linha": 200
    },
    {
     "nome": "check_anchor",
     "tipo": "def",
-    "onde": "aplicar_v.py",
+    "onde": "archive/patches/aplicar_v.py",
     "linha": 142
    },
    {
     "nome": "check_anchor",
     "tipo": "def",
-    "onde": "aplicar_vi.py",
+    "onde": "archive/patches/aplicar_vi.py",
     "linha": 160
    }
   ],
@@ -7073,12 +7245,28 @@
     "linha": 141
    }
   ],
+  "checkgitstatus": [
+   {
+    "nome": "check_git_status",
+    "tipo": "def",
+    "onde": "tools/healthcheck.py",
+    "linha": 80
+   }
+  ],
   "checkhatches": [
    {
     "nome": "check_hatches",
     "tipo": "def",
     "onde": "core/dxf_hatch.py",
     "linha": 124
+   }
+  ],
+  "checkimports": [
+   {
+    "nome": "check_imports",
+    "tipo": "def",
+    "onde": "tools/healthcheck.py",
+    "linha": 46
    }
   ],
   "checklistresultado": [
@@ -7095,6 +7283,30 @@
     "tipo": "def",
     "onde": "core/gpkg.py",
     "linha": 292
+   }
+  ],
+  "checkpytest": [
+   {
+    "nome": "check_pytest",
+    "tipo": "def",
+    "onde": "tools/healthcheck.py",
+    "linha": 58
+   }
+  ],
+  "checkpythonversion": [
+   {
+    "nome": "check_python_version",
+    "tipo": "def",
+    "onde": "tools/healthcheck.py",
+    "linha": 36
+   }
+  ],
+  "checkruff": [
+   {
+    "nome": "check_ruff",
+    "tipo": "def",
+    "onde": "tools/healthcheck.py",
+    "linha": 71
    }
   ],
   "checkshapes": [
@@ -7389,6 +7601,14 @@
     "tipo": "const",
     "onde": "assistant/backend.py",
     "linha": 15
+   }
+  ],
+  "cleangitindex": [
+   {
+    "nome": "clean_git_index",
+    "tipo": "def",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 749
    }
   ],
   "cleanpath": [
@@ -8057,6 +8277,12 @@
     "tipo": "const",
     "onde": "condensar_vitacad.py",
     "linha": 69
+   },
+   {
+    "nome": "CMD_RX",
+    "tipo": "const",
+    "onde": "tools/condensar_vitacad.py",
+    "linha": 69
    }
   ],
   "cmds": [
@@ -8220,6 +8446,12 @@
     "nome": "collect_evidence",
     "tipo": "def",
     "onde": "condensar_vitacad.py",
+    "linha": 410
+   },
+   {
+    "nome": "collect_evidence",
+    "tipo": "def",
+    "onde": "tools/condensar_vitacad.py",
     "linha": 410
    }
   ],
@@ -8425,6 +8657,12 @@
     "tipo": "def",
     "onde": "condensar_vitacad.py",
     "linha": 473
+   },
+   {
+    "nome": "commands_rows",
+    "tipo": "def",
+    "onde": "tools/condensar_vitacad.py",
+    "linha": 473
    }
   ],
   "commandsubmitted": [
@@ -8495,37 +8733,43 @@
     "tipo": "def",
     "onde": "condensar_vitacad.py",
     "linha": 428
+   },
+   {
+    "nome": "compat_report",
+    "tipo": "def",
+    "onde": "tools/condensar_vitacad.py",
+    "linha": 428
    }
   ],
   "compilecheck": [
    {
     "nome": "compile_check",
     "tipo": "def",
-    "onde": "aplicar_ivf.py",
+    "onde": "archive/patches/aplicar_ivf.py",
     "linha": 240
    },
    {
     "nome": "compile_check",
     "tipo": "def",
-    "onde": "aplicar_ivg.py",
+    "onde": "archive/patches/aplicar_ivg.py",
     "linha": 205
    },
    {
     "nome": "compile_check",
     "tipo": "def",
-    "onde": "aplicar_mmq.py",
+    "onde": "archive/patches/aplicar_mmq.py",
     "linha": 309
    },
    {
     "nome": "compile_check",
     "tipo": "def",
-    "onde": "aplicar_v.py",
+    "onde": "archive/patches/aplicar_v.py",
     "linha": 254
    },
    {
     "nome": "compile_check",
     "tipo": "def",
-    "onde": "aplicar_vi.py",
+    "onde": "archive/patches/aplicar_vi.py",
     "linha": 269
    }
   ],
@@ -8761,8 +9005,16 @@
    {
     "nome": "conteudo_arquivo",
     "tipo": "def",
-    "onde": "aplicar_traceback_fix.py",
+    "onde": "archive/patches/aplicar_traceback_fix.py",
     "linha": 133
+   }
+  ],
+  "context": [
+   {
+    "nome": "Context",
+    "tipo": "class",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 428
    }
   ],
   "contextprofile": [
@@ -8959,6 +9211,14 @@
     "linha": 16
    }
   ],
+  "coremodules": [
+   {
+    "nome": "CORE_MODULES",
+    "tipo": "const",
+    "onde": "core/diag_sistema.py",
+    "linha": 92
+   }
+  ],
   "corerules": [
    {
     "nome": "CORE_RULES",
@@ -9031,6 +9291,22 @@
     "linha": 564
    }
   ],
+  "createbackup": [
+   {
+    "nome": "create_backup",
+    "tipo": "def",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 612
+   }
+  ],
+  "createcommits": [
+   {
+    "nome": "create_commits",
+    "tipo": "def",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 1400
+   }
+  ],
   "createcompletion": [
    {
     "nome": "create_completion",
@@ -9073,31 +9349,31 @@
    {
     "nome": "create_new_files",
     "tipo": "def",
-    "onde": "aplicar_ivf.py",
+    "onde": "archive/patches/aplicar_ivf.py",
     "linha": 152
    },
    {
     "nome": "create_new_files",
     "tipo": "def",
-    "onde": "aplicar_ivg.py",
+    "onde": "archive/patches/aplicar_ivg.py",
     "linha": 123
    },
    {
     "nome": "create_new_files",
     "tipo": "def",
-    "onde": "aplicar_mmq.py",
+    "onde": "archive/patches/aplicar_mmq.py",
     "linha": 227
    },
    {
     "nome": "create_new_files",
     "tipo": "def",
-    "onde": "aplicar_v.py",
+    "onde": "archive/patches/aplicar_v.py",
     "linha": 169
    },
    {
     "nome": "create_new_files",
     "tipo": "def",
-    "onde": "aplicar_vi.py",
+    "onde": "archive/patches/aplicar_vi.py",
     "linha": 187
    }
   ],
@@ -9115,6 +9391,14 @@
     "tipo": "def",
     "onde": "core/gpkg_cmd.py",
     "linha": 26
+   }
+  ],
+  "createtests": [
+   {
+    "nome": "create_tests",
+    "tipo": "def",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 1212
    }
   ],
   "crename": [
@@ -9280,7 +9564,7 @@
     "nome": "ctrl_win",
     "tipo": "def",
     "onde": "tests/test_cogo_d2.py",
-    "linha": 381
+    "linha": 382
    }
   ],
   "ctx": [
@@ -9331,6 +9615,14 @@
     "tipo": "method",
     "onde": "ui/panels.py:BlockPanel",
     "linha": 552
+   }
+  ],
+  "currentbranch": [
+   {
+    "nome": "current_branch",
+    "tipo": "def",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 544
    }
   ],
   "currentchanged": [
@@ -9719,6 +10011,12 @@
     "tipo": "def",
     "onde": "condensar_vitacad.py",
     "linha": 147
+   },
+   {
+    "nome": "_dec",
+    "tipo": "def",
+    "onde": "tools/condensar_vitacad.py",
+    "linha": 147
    }
   ],
   "decision": [
@@ -9774,7 +10072,7 @@
     "nome": "decode_msm",
     "tipo": "method",
     "onde": "core/rtk_ntrip.py:RtcmProcessor",
-    "linha": 325
+    "linha": 336
    }
   ],
   "decodificar": [
@@ -10295,6 +10593,14 @@
     "tipo": "def",
     "onde": "core/cogo_table.py",
     "linha": 288
+   }
+  ],
+  "detectreporoot": [
+   {
+    "nome": "detect_repo_root",
+    "tipo": "def",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 490
    }
   ],
   "detectzone": [
@@ -11537,325 +11843,325 @@
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_basemap_menu.py",
+    "onde": "archive/patches/aplicar_basemap_menu.py",
     "linha": 18
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_bloco1.py",
+    "onde": "archive/patches/aplicar_bloco1.py",
     "linha": 18
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_bloco1_fixes.py",
+    "onde": "archive/patches/aplicar_bloco1_fixes.py",
     "linha": 14
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_bloco2.py",
+    "onde": "archive/patches/aplicar_bloco2.py",
     "linha": 20
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_cmd_suggest.py",
+    "onde": "archive/patches/aplicar_cmd_suggest.py",
     "linha": 17
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_cogo_add.py",
+    "onde": "archive/patches/aplicar_cogo_add.py",
     "linha": 13
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_cogo_d1.py",
+    "onde": "archive/patches/aplicar_cogo_d1.py",
     "linha": 18
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_cogo_d12.py",
+    "onde": "archive/patches/aplicar_cogo_d12.py",
     "linha": 15
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_cogo_d2.py",
+    "onde": "archive/patches/aplicar_cogo_d2.py",
     "linha": 25
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_cogo_d3.py",
+    "onde": "archive/patches/aplicar_cogo_d3.py",
     "linha": 17
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_cogo_d3_fix1.py",
+    "onde": "archive/patches/aplicar_cogo_d3_fix1.py",
     "linha": 7
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_cogo_fix2.py",
+    "onde": "archive/patches/aplicar_cogo_fix2.py",
     "linha": 14
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_cogo_fix3.py",
+    "onde": "archive/patches/aplicar_cogo_fix3.py",
     "linha": 13
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_cogo_fix4.py",
+    "onde": "archive/patches/aplicar_cogo_fix4.py",
     "linha": 13
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_cogo_fix5.py",
+    "onde": "archive/patches/aplicar_cogo_fix5.py",
     "linha": 15
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_cogo_fix6.py",
+    "onde": "archive/patches/aplicar_cogo_fix6.py",
     "linha": 16
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_cogo_fix7.py",
+    "onde": "archive/patches/aplicar_cogo_fix7.py",
     "linha": 13
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_cogo_osnap.py",
+    "onde": "archive/patches/aplicar_cogo_osnap.py",
     "linha": 14
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_dimstyle.py",
+    "onde": "archive/patches/aplicar_dimstyle.py",
     "linha": 16
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_dimstyle_ui.py",
+    "onde": "archive/patches/aplicar_dimstyle_ui.py",
     "linha": 16
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_dxf_appid.py",
+    "onde": "archive/patches/aplicar_dxf_appid.py",
     "linha": 7
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_dxf_hatch.py",
+    "onde": "archive/patches/aplicar_dxf_hatch.py",
     "linha": 7
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_dxf_labels.py",
+    "onde": "archive/patches/aplicar_dxf_labels.py",
     "linha": 7
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_dxf_labels2000.py",
+    "onde": "archive/patches/aplicar_dxf_labels2000.py",
     "linha": 7
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_dxf_layer_fix2.py",
+    "onde": "archive/patches/aplicar_dxf_layer_fix2.py",
     "linha": 18
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_dxf_tables.py",
+    "onde": "archive/patches/aplicar_dxf_tables.py",
     "linha": 7
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_edit2d.py",
+    "onde": "archive/patches/aplicar_edit2d.py",
     "linha": 49
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_escala.py",
+    "onde": "archive/patches/aplicar_escala.py",
     "linha": 12
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_exibicao.py",
+    "onde": "archive/patches/aplicar_exibicao.py",
     "linha": 11
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_fantasma.py",
+    "onde": "archive/patches/aplicar_fantasma.py",
     "linha": 17
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_gpkg.py",
+    "onde": "archive/patches/aplicar_gpkg.py",
     "linha": 16
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_gpkg_1e.py",
+    "onde": "archive/patches/aplicar_gpkg_1e.py",
     "linha": 17
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_gpkg_blocks.py",
+    "onde": "archive/patches/aplicar_gpkg_blocks.py",
     "linha": 15
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_gpkg_bridge.py",
+    "onde": "archive/patches/aplicar_gpkg_bridge.py",
     "linha": 16
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_live_basemap.py",
+    "onde": "archive/patches/aplicar_live_basemap.py",
     "linha": 18
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_memorial_coords.py",
+    "onde": "archive/patches/aplicar_memorial_coords.py",
     "linha": 23
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_mundo_utm.py",
+    "onde": "archive/patches/aplicar_mundo_utm.py",
     "linha": 17
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_osnap.py",
+    "onde": "archive/patches/aplicar_osnap.py",
     "linha": 17
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_pedit.py",
+    "onde": "archive/patches/aplicar_pedit.py",
     "linha": 16
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_pointstyle.py",
+    "onde": "archive/patches/aplicar_pointstyle.py",
     "linha": 20
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_pointstyle_fix1.py",
+    "onde": "archive/patches/aplicar_pointstyle_fix1.py",
     "linha": 15
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_pointstyle_fix2.py",
+    "onde": "archive/patches/aplicar_pointstyle_fix2.py",
     "linha": 14
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_polish_1d.py",
+    "onde": "archive/patches/aplicar_polish_1d.py",
     "linha": 13
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_prompt_basemaps_pdf.py",
+    "onde": "archive/patches/aplicar_prompt_basemaps_pdf.py",
     "linha": 25
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_qt_msgs.py",
+    "onde": "archive/patches/aplicar_qt_msgs.py",
     "linha": 8
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_quadro_props.py",
+    "onde": "archive/patches/aplicar_quadro_props.py",
     "linha": 17
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_rtk_2g1.py",
+    "onde": "archive/patches/aplicar_rtk_2g1.py",
     "linha": 17
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_rtk_2g2.py",
+    "onde": "archive/patches/aplicar_rtk_2g2.py",
     "linha": 17
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_rtk_2g2b.py",
+    "onde": "archive/patches/aplicar_rtk_2g2b.py",
     "linha": 17
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_rtk_dedup.py",
+    "onde": "archive/patches/aplicar_rtk_dedup.py",
     "linha": 17
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_rtk_posimp.py",
+    "onde": "archive/patches/aplicar_rtk_posimp.py",
     "linha": 17
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_uid.py",
+    "onde": "archive/patches/aplicar_uid.py",
     "linha": 13
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_width_guard.py",
+    "onde": "archive/patches/aplicar_width_guard.py",
     "linha": 8
    },
    {
     "nome": "EDITS",
     "tipo": "const",
-    "onde": "aplicar_zoom_longe.py",
+    "onde": "archive/patches/aplicar_zoom_longe.py",
     "linha": 17
    }
   ],
@@ -11949,7 +12255,7 @@
    {
     "nome": "_encode",
     "tipo": "def",
-    "onde": "aplicar_bloco1_fixes.py",
+    "onde": "archive/patches/aplicar_bloco1_fixes.py",
     "linha": 71
    }
   ],
@@ -12045,6 +12351,14 @@
     "linha": 162
    }
   ],
+  "ensurebranchandtag": [
+   {
+    "nome": "ensure_branch_and_tag",
+    "tipo": "def",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 577
+   }
+  ],
   "ensurecrs": [
    {
     "nome": "ensure_crs",
@@ -12061,12 +12375,28 @@
     "linha": 367
    }
   ],
+  "ensureexpectedrepository": [
+   {
+    "nome": "ensure_expected_repository",
+    "tipo": "def",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 525
+   }
+  ],
   "ensurefetcher": [
    {
     "nome": "_ensure_fetcher",
     "tipo": "method",
     "onde": "ui/live_basemap_ui.py:LiveMap",
     "linha": 117
+   }
+  ],
+  "ensuregitavailable": [
+   {
+    "nome": "ensure_git_available",
+    "tipo": "def",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 539
    }
   ],
   "ensurelayer": [
@@ -12123,6 +12453,14 @@
     "tipo": "def",
     "onde": "core/uid_ops.py",
     "linha": 54
+   }
+  ],
+  "ensureworkingtreepolicy": [
+   {
+    "nome": "ensure_working_tree_policy",
+    "tipo": "def",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 554
    }
   ],
   "ent": [
@@ -12549,6 +12887,12 @@
     "tipo": "const",
     "onde": "condensar_vitacad.py",
     "linha": 60
+   },
+   {
+    "nome": "EVID_EXCLUDE",
+    "tipo": "const",
+    "onde": "tools/condensar_vitacad.py",
+    "linha": 60
    }
   ],
   "eviltest": [
@@ -12755,8 +13099,16 @@
    {
     "nome": "EXPECT",
     "tipo": "const",
-    "onde": "aplicar_cogo_d1.py",
+    "onde": "archive/patches/aplicar_cogo_d1.py",
     "linha": 17
+   }
+  ],
+  "expectedfiles": [
+   {
+    "nome": "EXPECTED_FILES",
+    "tipo": "const",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 46
    }
   ],
   "explode": [
@@ -13971,7 +14323,7 @@
    {
     "nome": "FILE",
     "tipo": "const",
-    "onde": "aplicar_cogo_cpoint_fix.py",
+    "onde": "archive/patches/aplicar_cogo_cpoint_fix.py",
     "linha": 8
    }
   ],
@@ -13979,7 +14331,7 @@
    {
     "nome": "FILES",
     "tipo": "const",
-    "onde": "aplicar_space_v2.py",
+    "onde": "archive/patches/aplicar_space_v2.py",
     "linha": 14
    },
    {
@@ -14287,7 +14639,7 @@
    {
     "nome": "find_real",
     "tipo": "def",
-    "onde": "aplicar_cogo_d1.py",
+    "onde": "archive/patches/aplicar_cogo_d1.py",
     "linha": 46
    }
   ],
@@ -14344,19 +14696,19 @@
     "nome": "_finish",
     "tipo": "method",
     "onde": "core/array_cmd.py:ArraySession",
-    "linha": 387
+    "linha": 390
    },
    {
     "nome": "_finish",
     "tipo": "method",
     "onde": "core/break_cmd.py:BreakSession",
-    "linha": 235
+    "linha": 238
    },
    {
     "nome": "_finish",
     "tipo": "method",
     "onde": "core/chamfer_cmd.py:ChamferSession",
-    "linha": 295
+    "linha": 305
    },
    {
     "nome": "_finish",
@@ -14410,7 +14762,7 @@
     "nome": "_finish",
     "tipo": "method",
     "onde": "core/polygon_cmd.py:PolygonSession",
-    "linha": 279
+    "linha": 282
    },
    {
     "nome": "_finish",
@@ -14659,6 +15011,12 @@
     "tipo": "def",
     "onde": "aplicar_tudo.py",
     "linha": 42
+   },
+   {
+    "nome": "fix_main",
+    "tipo": "def",
+    "onde": "archive/patches/aplicar_tudo.py",
+    "linha": 42
    }
   ],
   "fixr2000": [
@@ -14675,6 +15033,12 @@
     "tipo": "def",
     "onde": "aplicar_tudo.py",
     "linha": 24
+   },
+   {
+    "nome": "fix_selection",
+    "tipo": "def",
+    "onde": "archive/patches/aplicar_tudo.py",
+    "linha": 24
    }
   ],
   "fixsolid": [
@@ -14690,6 +15054,12 @@
     "nome": "fix_test",
     "tipo": "def",
     "onde": "aplicar_tudo.py",
+    "linha": 32
+   },
+   {
+    "nome": "fix_test",
+    "tipo": "def",
+    "onde": "archive/patches/aplicar_tudo.py",
     "linha": 32
    }
   ],
@@ -14947,6 +15317,14 @@
     "tipo": "def",
     "onde": "extensions/gerador_plantas_topograficas.py.py",
     "linha": 235
+   }
+  ],
+  "formatdiagnostics": [
+   {
+    "nome": "format_diagnostics",
+    "tipo": "def",
+    "onde": "core/diag_sistema.py",
+    "linha": 148
    }
   ],
   "formatdms": [
@@ -15714,7 +16092,7 @@
     "nome": "get_stats",
     "tipo": "method",
     "onde": "core/rtk_ntrip.py:NtripClient",
-    "linha": 296
+    "linha": 309
    }
   ],
   "gettemplate": [
@@ -15744,7 +16122,7 @@
     "nome": "gga_interval",
     "tipo": "attr",
     "onde": "core/rtk_ntrip.py:NtripClient",
-    "linha": 85
+    "linha": 86
    }
   ],
   "ghostoverlay": [
@@ -15753,6 +16131,14 @@
     "tipo": "class",
     "onde": "ui/preview_ui.py",
     "linha": 34
+   }
+  ],
+  "gitignorecontent": [
+   {
+    "nome": "GITIGNORE_CONTENT",
+    "tipo": "const",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 71
    }
   ],
   "glit": [
@@ -15790,6 +16176,12 @@
     "nome": "_good_cmd",
     "tipo": "def",
     "onde": "condensar_vitacad.py",
+    "linha": 198
+   },
+   {
+    "nome": "_good_cmd",
+    "tipo": "def",
+    "onde": "tools/condensar_vitacad.py",
     "linha": 198
    }
   ],
@@ -16081,6 +16473,12 @@
     "tipo": "const",
     "onde": "aplicar_limpeza_testes.py",
     "linha": 15
+   },
+   {
+    "nome": "GUARDA",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_limpeza_testes.py",
+    "linha": 15
    }
   ],
   "guess": [
@@ -16261,6 +16659,14 @@
     "tipo": "method",
     "onde": "ui/print_dialog.py:PlotDialog",
     "linha": 255
+   }
+  ],
+  "hasexpectedfiles": [
+   {
+    "nome": "has_expected_files",
+    "tipo": "def",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 486
    }
   ],
   "hasfocus": [
@@ -16841,6 +17247,12 @@
     "tipo": "def",
     "onde": "aplicar_limpeza_testes.py",
     "linha": 64
+   },
+   {
+    "nome": "hgeo_core",
+    "tipo": "def",
+    "onde": "archive/patches/aplicar_limpeza_testes.py",
+    "linha": 64
    }
   ],
   "hgeohnor": [
@@ -16856,6 +17268,12 @@
     "nome": "hgeo_test",
     "tipo": "def",
     "onde": "aplicar_limpeza_testes.py",
+    "linha": 41
+   },
+   {
+    "nome": "hgeo_test",
+    "tipo": "def",
+    "onde": "archive/patches/aplicar_limpeza_testes.py",
     "linha": 41
    }
   ],
@@ -17053,7 +17471,7 @@
    {
     "nome": "HOOK",
     "tipo": "const",
-    "onde": "aplicar_assistente_fix.py",
+    "onde": "archive/patches/aplicar_assistente_fix.py",
     "linha": 11
    },
    {
@@ -17670,7 +18088,7 @@
     "nome": "__init__",
     "tipo": "method",
     "onde": "core/chamfer_cmd.py:ChamferSession",
-    "linha": 71
+    "linha": 73
    },
    {
     "nome": "__init__",
@@ -17682,7 +18100,7 @@
     "nome": "__init__",
     "tipo": "method",
     "onde": "core/cogo_cmd.py:PickSession",
-    "linha": 394
+    "linha": 414
    },
    {
     "nome": "__init__",
@@ -17940,13 +18358,13 @@
     "nome": "__init__",
     "tipo": "method",
     "onde": "core/rtk_ntrip.py:NtripClient",
-    "linha": 88
+    "linha": 89
    },
    {
     "nome": "__init__",
     "tipo": "method",
     "onde": "core/rtk_ntrip.py:RealTimeProcessor",
-    "linha": 334
+    "linha": 345
    },
    {
     "nome": "__init__",
@@ -19277,6 +19695,12 @@
    {
     "nome": "__init__",
     "tipo": "method",
+    "onde": "tools/condensar_vitacad.py:Parts",
+    "linha": 494
+   },
+   {
+    "nome": "__init__",
+    "tipo": "method",
     "onde": "ui/assistant_panels.py:AssistantPanel",
     "linha": 61
    },
@@ -19969,6 +20393,14 @@
     "linha": 55
    }
   ],
+  "inventoryartifacts": [
+   {
+    "nome": "inventory_artifacts",
+    "tipo": "def",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 713
+   }
+  ],
   "invertmatrix": [
    {
     "nome": "_invert_matrix",
@@ -19982,6 +20414,12 @@
     "nome": "is_backup",
     "tipo": "def",
     "onde": "condensar_vitacad.py",
+    "linha": 93
+   },
+   {
+    "nome": "is_backup",
+    "tipo": "def",
+    "onde": "tools/condensar_vitacad.py",
     "linha": 93
    }
   ],
@@ -19999,6 +20437,14 @@
     "tipo": "method",
     "onde": "model/dimstyle_ext.py:StyleBookEx",
     "linha": 252
+   }
+  ],
+  "iscleanupcandidate": [
+   {
+    "nome": "is_cleanup_candidate",
+    "tipo": "def",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 706
    }
   ],
   "isclosedentity": [
@@ -20239,7 +20685,7 @@
    {
     "nome": "ja_aplicado",
     "tipo": "def",
-    "onde": "aplicar_traceback_fix.py",
+    "onde": "archive/patches/aplicar_traceback_fix.py",
     "linha": 137
    }
   ],
@@ -20510,6 +20956,12 @@
     "nome": "KEY_ATTR",
     "tipo": "const",
     "onde": "condensar_vitacad.py",
+    "linha": 70
+   },
+   {
+    "nome": "KEY_ATTR",
+    "tipo": "const",
+    "onde": "tools/condensar_vitacad.py",
     "linha": 70
    }
   ],
@@ -20836,7 +21288,7 @@
     "nome": "_last_gga",
     "tipo": "attr",
     "onde": "core/rtk_ntrip.py:NtripClient",
-    "linha": 85
+    "linha": 86
    }
   ],
   "lastlevel": [
@@ -21203,7 +21655,7 @@
    {
     "nome": "LAYOUT_OPS_ADD",
     "tipo": "const",
-    "onde": "aplicar_escala.py",
+    "onde": "archive/patches/aplicar_escala.py",
     "linha": 10
    }
   ],
@@ -21312,6 +21764,12 @@
     "nome": "_left_info",
     "tipo": "def",
     "onde": "condensar_vitacad.py",
+    "linha": 166
+   },
+   {
+    "nome": "_left_info",
+    "tipo": "def",
+    "onde": "tools/condensar_vitacad.py",
     "linha": 166
    }
   ],
@@ -22087,7 +22545,7 @@
    {
     "nome": "_log",
     "tipo": "def",
-    "onde": "aplicar_bloco1_fixes.py",
+    "onde": "archive/patches/aplicar_bloco1_fixes.py",
     "linha": 50
    },
    {
@@ -22112,7 +22570,7 @@
     "nome": "_log",
     "tipo": "def",
     "onde": "core/chamfer_cmd.py",
-    "linha": 66
+    "linha": 68
    },
    {
     "nome": "_log",
@@ -22197,31 +22655,31 @@
    {
     "nome": "LOG_FILE",
     "tipo": "const",
-    "onde": "aplicar_ivf.py",
+    "onde": "archive/patches/aplicar_ivf.py",
     "linha": 18
    },
    {
     "nome": "LOG_FILE",
     "tipo": "const",
-    "onde": "aplicar_ivg.py",
+    "onde": "archive/patches/aplicar_ivg.py",
     "linha": 18
    },
    {
     "nome": "LOG_FILE",
     "tipo": "const",
-    "onde": "aplicar_mmq.py",
+    "onde": "archive/patches/aplicar_mmq.py",
     "linha": 18
    },
    {
     "nome": "LOG_FILE",
     "tipo": "const",
-    "onde": "aplicar_v.py",
+    "onde": "archive/patches/aplicar_v.py",
     "linha": 18
    },
    {
     "nome": "LOG_FILE",
     "tipo": "const",
-    "onde": "aplicar_vi.py",
+    "onde": "archive/patches/aplicar_vi.py",
     "linha": 18
    }
   ],
@@ -22229,7 +22687,7 @@
    {
     "nome": "LOG_PATH",
     "tipo": "const",
-    "onde": "aplicar_traceback_fix.py",
+    "onde": "archive/patches/aplicar_traceback_fix.py",
     "linha": 27
    }
   ],
@@ -22477,7 +22935,7 @@
    {
     "nome": "MAIN_ANCHOR",
     "tipo": "const",
-    "onde": "aplicar_edit2d.py",
+    "onde": "archive/patches/aplicar_edit2d.py",
     "linha": 37
    }
   ],
@@ -22485,7 +22943,7 @@
    {
     "nome": "MAIN_NEW",
     "tipo": "const",
-    "onde": "aplicar_edit2d.py",
+    "onde": "archive/patches/aplicar_edit2d.py",
     "linha": 38
    }
   ],
@@ -22556,7 +23014,7 @@
     "nome": "_make_gga",
     "tipo": "method",
     "onde": "core/rtk_ntrip.py:NtripClient",
-    "linha": 149
+    "linha": 141
    }
   ],
   "makeinfobar": [
@@ -22610,7 +23068,7 @@
     "nome": "_make_request",
     "tipo": "method",
     "onde": "core/rtk_ntrip.py:NtripClient",
-    "linha": 127
+    "linha": 129
    }
   ],
   "makerun": [
@@ -22813,13 +23271,13 @@
    {
     "nome": "MARK",
     "tipo": "const",
-    "onde": "aplicar_hatch2.py",
+    "onde": "archive/patches/aplicar_hatch2.py",
     "linha": 11
    },
    {
     "nome": "MARK",
     "tipo": "const",
-    "onde": "aplicar_via.py",
+    "onde": "archive/patches/aplicar_via.py",
     "linha": 11
    }
   ],
@@ -22975,7 +23433,13 @@
    {
     "nome": "MAX_FILE_KB",
     "tipo": "const",
-    "onde": "mapear_vitacad.py",
+    "onde": "tools/condensar_vitacad.py",
+    "linha": 58
+   },
+   {
+    "nome": "MAX_FILE_KB",
+    "tipo": "const",
+    "onde": "tools/mapear_vitacad.py",
     "linha": 18
    }
   ],
@@ -23064,7 +23528,7 @@
     "nome": "max_reconnect",
     "tipo": "attr",
     "onde": "core/rtk_ntrip.py:NtripClient",
-    "linha": 85
+    "linha": 86
    }
   ],
   "maxrows": [
@@ -23469,6 +23933,12 @@
     "linha": 13
    },
    {
+    "nome": "METHODS",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_ajuste_janelas.py",
+    "linha": 13
+   },
+   {
     "nome": "_METHODS",
     "tipo": "const",
     "onde": "ui/file_ops.py",
@@ -23747,6 +24217,12 @@
     "tipo": "def",
     "onde": "core/dxf_labels2000.py",
     "linha": 61
+   },
+   {
+    "nome": "model_space_handle",
+    "tipo": "def",
+    "onde": "tools/dxf_hatch_diag.py",
+    "linha": 46
    }
   ],
   "modelstyle": [
@@ -23847,11 +24323,25 @@
     "linha": 23
    }
   ],
+  "moduleavailable": [
+   {
+    "nome": "module_available",
+    "tipo": "def",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 1258
+   }
+  ],
   "modulename": [
    {
     "nome": "module_name",
     "tipo": "def",
     "onde": "condensar_vitacad.py",
+    "linha": 128
+   },
+   {
+    "nome": "module_name",
+    "tipo": "def",
+    "onde": "tools/condensar_vitacad.py",
     "linha": 128
    }
   ],
@@ -23861,6 +24351,14 @@
     "tipo": "const",
     "onde": "ui/edit2d_menu.py",
     "linha": 22
+   }
+  ],
+  "modulestocheck": [
+   {
+    "nome": "MODULES_TO_CHECK",
+    "tipo": "const",
+    "onde": "core/diag_sistema.py",
+    "linha": 13
    }
   ],
   "mosaicplan": [
@@ -24108,7 +24606,7 @@
     "nome": "m_z",
     "tipo": "def",
     "onde": "tests/test_cogo_d2.py",
-    "linha": 409
+    "linha": 410
    }
   ],
   "n": [
@@ -24253,6 +24751,12 @@
     "tipo": "const",
     "onde": "condensar_vitacad.py",
     "linha": 66
+   },
+   {
+    "nome": "NAMES_RX",
+    "tipo": "const",
+    "onde": "tools/condensar_vitacad.py",
+    "linha": 66
    }
   ],
   "natural": [
@@ -24363,31 +24867,31 @@
    {
     "nome": "NEED",
     "tipo": "const",
-    "onde": "aplicar_quadro_props.py",
+    "onde": "archive/patches/aplicar_quadro_props.py",
     "linha": 16
    },
    {
     "nome": "NEED",
     "tipo": "const",
-    "onde": "aplicar_rtk_2g2.py",
+    "onde": "archive/patches/aplicar_rtk_2g2.py",
     "linha": 16
    },
    {
     "nome": "NEED",
     "tipo": "const",
-    "onde": "aplicar_rtk_2g2b.py",
+    "onde": "archive/patches/aplicar_rtk_2g2b.py",
     "linha": 16
    },
    {
     "nome": "NEED",
     "tipo": "const",
-    "onde": "aplicar_rtk_dedup.py",
+    "onde": "archive/patches/aplicar_rtk_dedup.py",
     "linha": 16
    },
    {
     "nome": "NEED",
     "tipo": "const",
-    "onde": "aplicar_rtk_posimp.py",
+    "onde": "archive/patches/aplicar_rtk_posimp.py",
     "linha": 16
    },
    {
@@ -24415,6 +24919,18 @@
     "tipo": "const",
     "onde": "aplicar_viasinal_diag.py",
     "linha": 10
+   },
+   {
+    "nome": "NEEDED",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_viasinal.py",
+    "linha": 10
+   },
+   {
+    "nome": "NEEDED",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_viasinal_diag.py",
+    "linha": 10
    }
   ],
   "net": [
@@ -24437,13 +24953,13 @@
    {
     "nome": "NEW",
     "tipo": "const",
-    "onde": "aplicar_hatch2.py",
+    "onde": "archive/patches/aplicar_hatch2.py",
     "linha": 9
    },
    {
     "nome": "NEW",
     "tipo": "const",
-    "onde": "aplicar_via.py",
+    "onde": "archive/patches/aplicar_via.py",
     "linha": 9
    },
    {
@@ -24503,31 +25019,37 @@
     "tipo": "const",
     "onde": "aplicar_tudo.py",
     "linha": 12
+   },
+   {
+    "nome": "NEW_CB",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_tudo.py",
+    "linha": 12
    }
   ],
   "newcontent": [
    {
     "nome": "new_content",
     "tipo": "const",
-    "onde": "add_install.py",
+    "onde": "archive/patches/fix_install.py",
     "linha": 5
    },
    {
     "nome": "new_content",
     "tipo": "const",
-    "onde": "fix_install.py",
+    "onde": "archive/patches/fix_install2.py",
     "linha": 5
    },
    {
     "nome": "new_content",
     "tipo": "const",
-    "onde": "fix_install2.py",
+    "onde": "archive/patches/fix_install3.py",
     "linha": 5
    },
    {
     "nome": "new_content",
     "tipo": "const",
-    "onde": "fix_install3.py",
+    "onde": "tools/add_install.py",
     "linha": 5
    }
   ],
@@ -24559,313 +25081,313 @@
    {
     "nome": "NEW_FILES",
     "tipo": "const",
-    "onde": "aplicar_assistente_fix.py",
+    "onde": "archive/patches/aplicar_assistente_fix.py",
     "linha": 8
    },
    {
     "nome": "NEW_FILES",
     "tipo": "const",
-    "onde": "aplicar_basemap_menu.py",
+    "onde": "archive/patches/aplicar_basemap_menu.py",
     "linha": 15
    },
    {
     "nome": "NEWFILES",
     "tipo": "const",
-    "onde": "aplicar_bloco1.py",
+    "onde": "archive/patches/aplicar_bloco1.py",
     "linha": 15
    },
    {
     "nome": "NEW_FILES",
     "tipo": "const",
-    "onde": "aplicar_bloco1_fixes.py",
+    "onde": "archive/patches/aplicar_bloco1_fixes.py",
     "linha": 9
    },
    {
     "nome": "NEWFILES",
     "tipo": "const",
-    "onde": "aplicar_bloco2.py",
+    "onde": "archive/patches/aplicar_bloco2.py",
     "linha": 17
    },
    {
     "nome": "NEW_FILES",
     "tipo": "const",
-    "onde": "aplicar_cmd_suggest.py",
+    "onde": "archive/patches/aplicar_cmd_suggest.py",
     "linha": 15
    },
    {
     "nome": "NEW_FILES",
     "tipo": "const",
-    "onde": "aplicar_cogo_add.py",
+    "onde": "archive/patches/aplicar_cogo_add.py",
     "linha": 12
    },
    {
     "nome": "NEW_FILES",
     "tipo": "const",
-    "onde": "aplicar_cogo_d1.py",
+    "onde": "archive/patches/aplicar_cogo_d1.py",
     "linha": 16
    },
    {
     "nome": "NEW_FILES",
     "tipo": "const",
-    "onde": "aplicar_cogo_d12.py",
+    "onde": "archive/patches/aplicar_cogo_d12.py",
     "linha": 14
    },
    {
     "nome": "NEWFILES",
     "tipo": "const",
-    "onde": "aplicar_cogo_d2.py",
+    "onde": "archive/patches/aplicar_cogo_d2.py",
     "linha": 17
    },
    {
     "nome": "NEWFILES",
     "tipo": "const",
-    "onde": "aplicar_cogo_d3.py",
+    "onde": "archive/patches/aplicar_cogo_d3.py",
     "linha": 6
    },
    {
     "nome": "NEWFILES",
     "tipo": "const",
-    "onde": "aplicar_cogo_d3_fix1.py",
+    "onde": "archive/patches/aplicar_cogo_d3_fix1.py",
     "linha": 6
    },
    {
     "nome": "NEW_FILES",
     "tipo": "const",
-    "onde": "aplicar_cogo_fix3.py",
+    "onde": "archive/patches/aplicar_cogo_fix3.py",
     "linha": 12
    },
    {
     "nome": "NEW_FILES",
     "tipo": "const",
-    "onde": "aplicar_cogo_fix5.py",
+    "onde": "archive/patches/aplicar_cogo_fix5.py",
     "linha": 14
    },
    {
     "nome": "NEW_FILES",
     "tipo": "const",
-    "onde": "aplicar_cogo_fix6.py",
+    "onde": "archive/patches/aplicar_cogo_fix6.py",
     "linha": 15
    },
    {
     "nome": "NEW_FILES",
     "tipo": "const",
-    "onde": "aplicar_cogo_fix7.py",
+    "onde": "archive/patches/aplicar_cogo_fix7.py",
     "linha": 12
    },
    {
     "nome": "NEW_FILES",
     "tipo": "const",
-    "onde": "aplicar_cogo_osnap.py",
+    "onde": "archive/patches/aplicar_cogo_osnap.py",
     "linha": 13
    },
    {
     "nome": "NEW_FILES",
     "tipo": "const",
-    "onde": "aplicar_dimstyle.py",
+    "onde": "archive/patches/aplicar_dimstyle.py",
     "linha": 15
    },
    {
     "nome": "NEW_FILES",
     "tipo": "const",
-    "onde": "aplicar_dimstyle_ui.py",
+    "onde": "archive/patches/aplicar_dimstyle_ui.py",
     "linha": 15
    },
    {
     "nome": "NEWFILES",
     "tipo": "const",
-    "onde": "aplicar_dxf_appid.py",
+    "onde": "archive/patches/aplicar_dxf_appid.py",
     "linha": 6
    },
    {
     "nome": "NEWFILES",
     "tipo": "const",
-    "onde": "aplicar_dxf_hatch.py",
+    "onde": "archive/patches/aplicar_dxf_hatch.py",
     "linha": 6
    },
    {
     "nome": "NEWFILES",
     "tipo": "const",
-    "onde": "aplicar_dxf_labels.py",
+    "onde": "archive/patches/aplicar_dxf_labels.py",
     "linha": 6
    },
    {
     "nome": "NEWFILES",
     "tipo": "const",
-    "onde": "aplicar_dxf_labels2000.py",
+    "onde": "archive/patches/aplicar_dxf_labels2000.py",
     "linha": 6
    },
    {
     "nome": "NEWFILES",
     "tipo": "const",
-    "onde": "aplicar_dxf_layer_fix2.py",
+    "onde": "archive/patches/aplicar_dxf_layer_fix2.py",
     "linha": 6
    },
    {
     "nome": "NEWFILES",
     "tipo": "const",
-    "onde": "aplicar_dxf_tables.py",
+    "onde": "archive/patches/aplicar_dxf_tables.py",
     "linha": 6
    },
    {
     "nome": "NEW_FILES",
     "tipo": "const",
-    "onde": "aplicar_edit2d.py",
+    "onde": "archive/patches/aplicar_edit2d.py",
     "linha": 7
    },
    {
     "nome": "NEW_FILES",
     "tipo": "const",
-    "onde": "aplicar_exibicao.py",
+    "onde": "archive/patches/aplicar_exibicao.py",
     "linha": 10
    },
    {
     "nome": "NEW_FILES",
     "tipo": "const",
-    "onde": "aplicar_fantasma.py",
+    "onde": "archive/patches/aplicar_fantasma.py",
     "linha": 15
    },
    {
     "nome": "NEW_FILES",
     "tipo": "const",
-    "onde": "aplicar_gpkg.py",
+    "onde": "archive/patches/aplicar_gpkg.py",
     "linha": 15
    },
    {
     "nome": "NEW_FILES",
     "tipo": "const",
-    "onde": "aplicar_gpkg_1e.py",
+    "onde": "archive/patches/aplicar_gpkg_1e.py",
     "linha": 16
    },
    {
     "nome": "NEW_FILES",
     "tipo": "const",
-    "onde": "aplicar_gpkg_blocks.py",
+    "onde": "archive/patches/aplicar_gpkg_blocks.py",
     "linha": 14
    },
    {
     "nome": "NEW_FILES",
     "tipo": "const",
-    "onde": "aplicar_gpkg_bridge.py",
+    "onde": "archive/patches/aplicar_gpkg_bridge.py",
     "linha": 15
    },
    {
     "nome": "NEWFILES",
     "tipo": "const",
-    "onde": "aplicar_hatch2.py",
+    "onde": "archive/patches/aplicar_hatch2.py",
     "linha": 7
    },
    {
     "nome": "NEW_FILES",
     "tipo": "const",
-    "onde": "aplicar_list.py",
+    "onde": "archive/patches/aplicar_list.py",
     "linha": 10
    },
    {
     "nome": "NEW_FILES",
     "tipo": "const",
-    "onde": "aplicar_live_basemap.py",
+    "onde": "archive/patches/aplicar_live_basemap.py",
     "linha": 15
    },
    {
     "nome": "NEW_FILES",
     "tipo": "const",
-    "onde": "aplicar_memorial_coords.py",
+    "onde": "archive/patches/aplicar_memorial_coords.py",
     "linha": 21
    },
    {
     "nome": "NEW_FILES",
     "tipo": "const",
-    "onde": "aplicar_mundo_utm.py",
+    "onde": "archive/patches/aplicar_mundo_utm.py",
     "linha": 15
    },
    {
     "nome": "NEW_FILES",
     "tipo": "const",
-    "onde": "aplicar_osnap.py",
+    "onde": "archive/patches/aplicar_osnap.py",
     "linha": 15
    },
    {
     "nome": "NEW_FILES",
     "tipo": "const",
-    "onde": "aplicar_pedit.py",
+    "onde": "archive/patches/aplicar_pedit.py",
     "linha": 15
    },
    {
     "nome": "NEWFILES",
     "tipo": "const",
-    "onde": "aplicar_pointstyle.py",
+    "onde": "archive/patches/aplicar_pointstyle.py",
     "linha": 14
    },
    {
     "nome": "NEWFILES",
     "tipo": "const",
-    "onde": "aplicar_pointstyle_fix1.py",
+    "onde": "archive/patches/aplicar_pointstyle_fix1.py",
     "linha": 14
    },
    {
     "nome": "NEWFILES",
     "tipo": "const",
-    "onde": "aplicar_pointstyle_fix2.py",
+    "onde": "archive/patches/aplicar_pointstyle_fix2.py",
     "linha": 13
    },
    {
     "nome": "NEW_FILES",
     "tipo": "const",
-    "onde": "aplicar_prompt_basemaps_pdf.py",
+    "onde": "archive/patches/aplicar_prompt_basemaps_pdf.py",
     "linha": 20
    },
    {
     "nome": "NEW_FILES",
     "tipo": "const",
-    "onde": "aplicar_quadro_props.py",
+    "onde": "archive/patches/aplicar_quadro_props.py",
     "linha": 15
    },
    {
     "nome": "NEW_FILES",
     "tipo": "const",
-    "onde": "aplicar_rtk_2g1.py",
+    "onde": "archive/patches/aplicar_rtk_2g1.py",
     "linha": 16
    },
    {
     "nome": "NEW_FILES",
     "tipo": "const",
-    "onde": "aplicar_rtk_2g2.py",
+    "onde": "archive/patches/aplicar_rtk_2g2.py",
     "linha": 15
    },
    {
     "nome": "NEW_FILES",
     "tipo": "const",
-    "onde": "aplicar_rtk_2g2b.py",
+    "onde": "archive/patches/aplicar_rtk_2g2b.py",
     "linha": 15
    },
    {
     "nome": "NEW_FILES",
     "tipo": "const",
-    "onde": "aplicar_rtk_dedup.py",
+    "onde": "archive/patches/aplicar_rtk_dedup.py",
     "linha": 15
    },
    {
     "nome": "NEW_FILES",
     "tipo": "const",
-    "onde": "aplicar_rtk_posimp.py",
+    "onde": "archive/patches/aplicar_rtk_posimp.py",
     "linha": 15
    },
    {
     "nome": "NEW_FILES",
     "tipo": "const",
-    "onde": "aplicar_uid.py",
+    "onde": "archive/patches/aplicar_uid.py",
     "linha": 11
    },
    {
     "nome": "NEWFILES",
     "tipo": "const",
-    "onde": "aplicar_via.py",
+    "onde": "archive/patches/aplicar_via.py",
     "linha": 7
    },
    {
     "nome": "NEW_FILES",
     "tipo": "const",
-    "onde": "aplicar_zoom_longe.py",
+    "onde": "archive/patches/aplicar_zoom_longe.py",
     "linha": 15
    }
   ],
@@ -25099,7 +25621,7 @@
    {
     "nome": "_norm",
     "tipo": "def",
-    "onde": "aplicar_cogo_d1.py",
+    "onde": "archive/patches/aplicar_cogo_d1.py",
     "linha": 42
    },
    {
@@ -25191,6 +25713,12 @@
     "tipo": "def",
     "onde": "condensar_vitacad.py",
     "linha": 402
+   },
+   {
+    "nome": "_norm_key",
+    "tipo": "def",
+    "onde": "tools/condensar_vitacad.py",
+    "linha": 402
    }
   ],
   "normlon": [
@@ -25245,6 +25773,12 @@
     "tipo": "const",
     "onde": "hatch_variantes.py",
     "linha": 9
+   },
+   {
+    "nome": "NOTES",
+    "tipo": "const",
+    "onde": "tools/hatch_variantes.py",
+    "linha": 9
    }
   ],
   "notneigh": [
@@ -25267,31 +25801,31 @@
    {
     "nome": "NOVOS_ARQUIVOS",
     "tipo": "const",
-    "onde": "aplicar_ivf.py",
+    "onde": "archive/patches/aplicar_ivf.py",
     "linha": 24
    },
    {
     "nome": "NOVOS_ARQUIVOS",
     "tipo": "const",
-    "onde": "aplicar_ivg.py",
+    "onde": "archive/patches/aplicar_ivg.py",
     "linha": 24
    },
    {
     "nome": "NOVOS_ARQUIVOS",
     "tipo": "const",
-    "onde": "aplicar_mmq.py",
+    "onde": "archive/patches/aplicar_mmq.py",
     "linha": 164
    },
    {
     "nome": "NOVOS_ARQUIVOS",
     "tipo": "const",
-    "onde": "aplicar_v.py",
+    "onde": "archive/patches/aplicar_v.py",
     "linha": 24
    },
    {
     "nome": "NOVOS_ARQUIVOS",
     "tipo": "const",
-    "onde": "aplicar_vi.py",
+    "onde": "archive/patches/aplicar_vi.py",
     "linha": 24
    }
   ],
@@ -25354,7 +25888,7 @@
     "nome": "NtripClient",
     "tipo": "class",
     "onde": "core/rtk_ntrip.py",
-    "linha": 85
+    "linha": 86
    }
   ],
   "ntripdefaults": [
@@ -25362,7 +25896,7 @@
     "nome": "NTRIP_DEFAULTS",
     "tipo": "const",
     "onde": "core/rtk_ntrip.py",
-    "linha": 25
+    "linha": 26
    }
   ],
   "ntriperror": [
@@ -25370,7 +25904,15 @@
     "nome": "NtripError",
     "tipo": "class",
     "onde": "core/rtk_ntrip.py",
-    "linha": 38
+    "linha": 39
+   }
+  ],
+  "ntriptests": [
+   {
+    "nome": "NTRIP_TESTS",
+    "tipo": "const",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 260
    }
   ],
   "num": [
@@ -25523,7 +26065,7 @@
    {
     "nome": "OBJECTS",
     "tipo": "const",
-    "onde": "aplicar_dxf_layer_fix2.py",
+    "onde": "archive/patches/aplicar_dxf_layer_fix2.py",
     "linha": 7
    }
   ],
@@ -25685,13 +26227,13 @@
    {
     "nome": "OLD",
     "tipo": "const",
-    "onde": "aplicar_hatch2.py",
+    "onde": "archive/patches/aplicar_hatch2.py",
     "linha": 8
    },
    {
     "nome": "OLD",
     "tipo": "const",
-    "onde": "aplicar_via.py",
+    "onde": "archive/patches/aplicar_via.py",
     "linha": 8
    }
   ],
@@ -25700,6 +26242,12 @@
     "nome": "OLD_CB",
     "tipo": "const",
     "onde": "aplicar_tudo.py",
+    "linha": 11
+   },
+   {
+    "nome": "OLD_CB",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_tudo.py",
     "linha": 11
    }
   ],
@@ -25858,19 +26406,19 @@
     "nome": "on_point",
     "tipo": "method",
     "onde": "core/chamfer_cmd.py:ChamferSession",
-    "linha": 101
+    "linha": 105
    },
    {
     "nome": "on_point",
     "tipo": "method",
     "onde": "core/cogo_cmd.py:PointSession",
-    "linha": 296
+    "linha": 309
    },
    {
     "nome": "on_point",
     "tipo": "method",
     "onde": "core/cogo_cmd.py:PickSession",
-    "linha": 409
+    "linha": 429
    },
    {
     "nome": "on_point",
@@ -26012,13 +26560,13 @@
     "nome": "on_rtcm",
     "tipo": "attr",
     "onde": "core/rtk_ntrip.py:NtripClient",
-    "linha": 85
+    "linha": 86
    },
    {
     "nome": "_on_rtcm",
     "tipo": "method",
     "onde": "core/rtk_ntrip.py:RealTimeProcessor",
-    "linha": 397
+    "linha": 408
    }
   ],
   "onrxml": [
@@ -26136,13 +26684,13 @@
     "nome": "on_status",
     "tipo": "attr",
     "onde": "core/rtk_ntrip.py:NtripClient",
-    "linha": 85
+    "linha": 86
    },
    {
     "nome": "_on_status",
     "tipo": "method",
     "onde": "core/rtk_ntrip.py:RealTimeProcessor",
-    "linha": 400
+    "linha": 411
    }
   ],
   "ontext": [
@@ -26317,7 +26865,7 @@
    {
     "nome": "OPTIONAL",
     "tipo": "const",
-    "onde": "aplicar_list.py",
+    "onde": "archive/patches/aplicar_list.py",
     "linha": 12
    }
   ],
@@ -26721,217 +27269,217 @@
    {
     "nome": "_p",
     "tipo": "def",
-    "onde": "aplicar_assistente_fix.py",
+    "onde": "archive/patches/aplicar_assistente_fix.py",
     "linha": 14
    },
    {
     "nome": "_p",
     "tipo": "def",
-    "onde": "aplicar_basemap_menu.py",
+    "onde": "archive/patches/aplicar_basemap_menu.py",
     "linha": 21
    },
    {
     "nome": "_p",
     "tipo": "def",
-    "onde": "aplicar_bloco1_fixes.py",
+    "onde": "archive/patches/aplicar_bloco1_fixes.py",
     "linha": 46
    },
    {
     "nome": "_p",
     "tipo": "def",
-    "onde": "aplicar_cmd_suggest.py",
+    "onde": "archive/patches/aplicar_cmd_suggest.py",
     "linha": 20
    },
    {
     "nome": "_p",
     "tipo": "def",
-    "onde": "aplicar_cogo_add.py",
+    "onde": "archive/patches/aplicar_cogo_add.py",
     "linha": 16
    },
    {
     "nome": "_p",
     "tipo": "def",
-    "onde": "aplicar_cogo_d1.py",
+    "onde": "archive/patches/aplicar_cogo_d1.py",
     "linha": 21
    },
    {
     "nome": "_p",
     "tipo": "def",
-    "onde": "aplicar_cogo_d12.py",
+    "onde": "archive/patches/aplicar_cogo_d12.py",
     "linha": 18
    },
    {
     "nome": "_p",
     "tipo": "def",
-    "onde": "aplicar_cogo_fix2.py",
+    "onde": "archive/patches/aplicar_cogo_fix2.py",
     "linha": 17
    },
    {
     "nome": "_p",
     "tipo": "def",
-    "onde": "aplicar_cogo_fix3.py",
+    "onde": "archive/patches/aplicar_cogo_fix3.py",
     "linha": 16
    },
    {
     "nome": "_p",
     "tipo": "def",
-    "onde": "aplicar_cogo_fix4.py",
+    "onde": "archive/patches/aplicar_cogo_fix4.py",
     "linha": 16
    },
    {
     "nome": "_p",
     "tipo": "def",
-    "onde": "aplicar_cogo_fix5.py",
+    "onde": "archive/patches/aplicar_cogo_fix5.py",
     "linha": 18
    },
    {
     "nome": "_p",
     "tipo": "def",
-    "onde": "aplicar_cogo_fix6.py",
+    "onde": "archive/patches/aplicar_cogo_fix6.py",
     "linha": 19
    },
    {
     "nome": "_p",
     "tipo": "def",
-    "onde": "aplicar_cogo_fix7.py",
+    "onde": "archive/patches/aplicar_cogo_fix7.py",
     "linha": 16
    },
    {
     "nome": "_p",
     "tipo": "def",
-    "onde": "aplicar_cogo_osnap.py",
+    "onde": "archive/patches/aplicar_cogo_osnap.py",
     "linha": 17
    },
    {
     "nome": "_p",
     "tipo": "def",
-    "onde": "aplicar_dimstyle.py",
+    "onde": "archive/patches/aplicar_dimstyle.py",
     "linha": 19
    },
    {
     "nome": "_p",
     "tipo": "def",
-    "onde": "aplicar_dimstyle_ui.py",
+    "onde": "archive/patches/aplicar_dimstyle_ui.py",
     "linha": 19
    },
    {
     "nome": "_p",
     "tipo": "def",
-    "onde": "aplicar_fantasma.py",
+    "onde": "archive/patches/aplicar_fantasma.py",
     "linha": 20
    },
    {
     "nome": "_p",
     "tipo": "def",
-    "onde": "aplicar_gpkg.py",
+    "onde": "archive/patches/aplicar_gpkg.py",
     "linha": 19
    },
    {
     "nome": "_p",
     "tipo": "def",
-    "onde": "aplicar_gpkg_1e.py",
+    "onde": "archive/patches/aplicar_gpkg_1e.py",
     "linha": 20
    },
    {
     "nome": "_p",
     "tipo": "def",
-    "onde": "aplicar_gpkg_blocks.py",
+    "onde": "archive/patches/aplicar_gpkg_blocks.py",
     "linha": 18
    },
    {
     "nome": "_p",
     "tipo": "def",
-    "onde": "aplicar_gpkg_bridge.py",
+    "onde": "archive/patches/aplicar_gpkg_bridge.py",
     "linha": 19
    },
    {
     "nome": "_p",
     "tipo": "def",
-    "onde": "aplicar_live_basemap.py",
+    "onde": "archive/patches/aplicar_live_basemap.py",
     "linha": 21
    },
    {
     "nome": "_p",
     "tipo": "def",
-    "onde": "aplicar_memorial_coords.py",
+    "onde": "archive/patches/aplicar_memorial_coords.py",
     "linha": 26
    },
    {
     "nome": "_p",
     "tipo": "def",
-    "onde": "aplicar_mundo_utm.py",
+    "onde": "archive/patches/aplicar_mundo_utm.py",
     "linha": 20
    },
    {
     "nome": "_p",
     "tipo": "def",
-    "onde": "aplicar_osnap.py",
+    "onde": "archive/patches/aplicar_osnap.py",
     "linha": 20
    },
    {
     "nome": "_p",
     "tipo": "def",
-    "onde": "aplicar_pedit.py",
+    "onde": "archive/patches/aplicar_pedit.py",
     "linha": 19
    },
    {
     "nome": "_p",
     "tipo": "def",
-    "onde": "aplicar_polish_1d.py",
+    "onde": "archive/patches/aplicar_polish_1d.py",
     "linha": 16
    },
    {
     "nome": "_p",
     "tipo": "def",
-    "onde": "aplicar_prompt_basemaps_pdf.py",
+    "onde": "archive/patches/aplicar_prompt_basemaps_pdf.py",
     "linha": 66
    },
    {
     "nome": "_p",
     "tipo": "def",
-    "onde": "aplicar_quadro_props.py",
+    "onde": "archive/patches/aplicar_quadro_props.py",
     "linha": 20
    },
    {
     "nome": "_p",
     "tipo": "def",
-    "onde": "aplicar_rtk_2g1.py",
+    "onde": "archive/patches/aplicar_rtk_2g1.py",
     "linha": 20
    },
    {
     "nome": "_p",
     "tipo": "def",
-    "onde": "aplicar_rtk_2g2.py",
+    "onde": "archive/patches/aplicar_rtk_2g2.py",
     "linha": 20
    },
    {
     "nome": "_p",
     "tipo": "def",
-    "onde": "aplicar_rtk_2g2b.py",
+    "onde": "archive/patches/aplicar_rtk_2g2b.py",
     "linha": 20
    },
    {
     "nome": "_p",
     "tipo": "def",
-    "onde": "aplicar_rtk_dedup.py",
+    "onde": "archive/patches/aplicar_rtk_dedup.py",
     "linha": 20
    },
    {
     "nome": "_p",
     "tipo": "def",
-    "onde": "aplicar_rtk_posimp.py",
+    "onde": "archive/patches/aplicar_rtk_posimp.py",
     "linha": 20
    },
    {
     "nome": "_p",
     "tipo": "def",
-    "onde": "aplicar_space_v2.py",
+    "onde": "archive/patches/aplicar_space_v2.py",
     "linha": 17
    },
    {
     "nome": "_p",
     "tipo": "def",
-    "onde": "aplicar_zoom_longe.py",
+    "onde": "archive/patches/aplicar_zoom_longe.py",
     "linha": 20
    },
    {
@@ -27068,7 +27616,7 @@
     "nome": "_pairs",
     "tipo": "def",
     "onde": "core/dxf2000.py",
-    "linha": 526
+    "linha": 567
    },
    {
     "nome": "_pairs",
@@ -27155,6 +27703,12 @@
     "tipo": "def",
     "onde": "tests/test_dxf_hatch_read.py",
     "linha": 39
+   },
+   {
+    "nome": "pairs_of",
+    "tipo": "def",
+    "onde": "tools/hatch_variantes.py",
+    "linha": 18
    }
   ],
   "paletabase": [
@@ -27377,6 +27931,14 @@
     "linha": 192
    }
   ],
+  "parseargs": [
+   {
+    "nome": "parse_args",
+    "tipo": "def",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 1570
+   }
+  ],
   "parsebool": [
    {
     "nome": "_parse_bool",
@@ -27470,7 +28032,7 @@
     "nome": "parse_gga",
     "tipo": "def",
     "onde": "core/rtk_ntrip.py",
-    "linha": 50
+    "linha": 51
    }
   ],
   "parsegroups": [
@@ -27509,6 +28071,12 @@
     "tipo": "def",
     "onde": "core/dxf_hatch_read.py",
     "linha": 88
+   },
+   {
+    "nome": "parse_hatch",
+    "tipo": "def",
+    "onde": "tools/dxf_hatch_diag.py",
+    "linha": 103
    }
   ],
   "parsehatches": [
@@ -27572,7 +28140,7 @@
     "nome": "parse_ntrip_url",
     "tipo": "def",
     "onde": "core/rtk_ntrip.py",
-    "linha": 42
+    "linha": 43
    }
   ],
   "parsenumber": [
@@ -27678,7 +28246,7 @@
     "nome": "parse_rtcm3",
     "tipo": "def",
     "onde": "core/rtk_ntrip.py",
-    "linha": 65
+    "linha": 66
    }
   ],
   "parsertcmbuffer": [
@@ -27686,7 +28254,7 @@
     "nome": "_parse_rtcm_buffer",
     "tipo": "method",
     "onde": "core/rtk_ntrip.py:NtripClient",
-    "linha": 223
+    "linha": 231
    }
   ],
   "parsescale": [
@@ -27767,6 +28335,12 @@
     "tipo": "class",
     "onde": "condensar_vitacad.py",
     "linha": 493
+   },
+   {
+    "nome": "Parts",
+    "tipo": "class",
+    "onde": "tools/condensar_vitacad.py",
+    "linha": 493
    }
   ],
   "pastabase": [
@@ -27821,7 +28395,7 @@
    {
     "nome": "PATCHES",
     "tipo": "const",
-    "onde": "aplicar_traceback_fix.py",
+    "onde": "archive/patches/aplicar_traceback_fix.py",
     "linha": 32
    }
   ],
@@ -27844,19 +28418,19 @@
     "nome": "_patch_shapes",
     "tipo": "def",
     "onde": "core/array_cmd.py",
-    "linha": 391
+    "linha": 394
    },
    {
     "nome": "_patch_shapes",
     "tipo": "def",
     "onde": "core/break_cmd.py",
-    "linha": 239
+    "linha": 242
    },
    {
     "nome": "_patch_shapes",
     "tipo": "def",
     "onde": "core/chamfer_cmd.py",
-    "linha": 299
+    "linha": 309
    },
    {
     "nome": "_patch_shapes",
@@ -27880,7 +28454,7 @@
     "nome": "_patch_shapes",
     "tipo": "def",
     "onde": "core/polygon_cmd.py",
-    "linha": 283
+    "linha": 286
    }
   ],
   "patchviewlimits": [
@@ -27983,6 +28557,12 @@
     "tipo": "const",
     "onde": "core/dxf_hatch3.py",
     "linha": 14
+   },
+   {
+    "nome": "PATTERN_ONLY",
+    "tipo": "const",
+    "onde": "tools/dxf_hatch_diag.py",
+    "linha": 11
    }
   ],
   "patterns": [
@@ -28304,7 +28884,7 @@
     "nome": "PickSession",
     "tipo": "class",
     "onde": "core/cogo_cmd.py",
-    "linha": 393
+    "linha": 413
    }
   ],
   "picktable": [
@@ -28516,6 +29096,12 @@
     "nome": "PLAIN",
     "tipo": "const",
     "onde": "aplicar_ajuste_janelas.py",
+    "linha": 15
+   },
+   {
+    "nome": "PLAIN",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_ajuste_janelas.py",
     "linha": 15
    },
    {
@@ -29178,13 +29764,13 @@
     "nome": "_position",
     "tipo": "attr",
     "onde": "core/rtk_ntrip.py:NtripClient",
-    "linha": 85
+    "linha": 86
    },
    {
     "nome": "_position",
     "tipo": "attr",
     "onde": "core/rtk_ntrip.py:RealTimeProcessor",
-    "linha": 331
+    "linha": 342
    }
   ],
   "posline": [
@@ -29395,6 +29981,12 @@
     "tipo": "attr",
     "onde": "core/command_manager.py:CommandManager",
     "linha": 86
+   },
+   {
+    "nome": "_preview",
+    "tipo": "def",
+    "onde": "tools/condensar_vitacad.py",
+    "linha": 157
    },
    {
     "nome": "_preview",
@@ -29625,7 +30217,7 @@
    {
     "nome": "PROMPTS",
     "tipo": "const",
-    "onde": "aplicar_assistente_fix.py",
+    "onde": "archive/patches/aplicar_assistente_fix.py",
     "linha": 9
    },
    {
@@ -29681,6 +30273,14 @@
     "tipo": "attr",
     "onde": "ui/main_window.py:VitaCADMainWindow",
     "linha": 42
+   }
+  ],
+  "protectedprefixes": [
+   {
+    "nome": "PROTECTED_PREFIXES",
+    "tipo": "const",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 64
    }
   ],
   "provdialog": [
@@ -30600,7 +31200,7 @@
     "nome": "_queue",
     "tipo": "attr",
     "onde": "core/rtk_ntrip.py:RealTimeProcessor",
-    "linha": 331
+    "linha": 342
    }
   ],
   "quot": [
@@ -30899,7 +31499,7 @@
    {
     "nome": "_rb",
     "tipo": "def",
-    "onde": "aplicar_space_v2.py",
+    "onde": "archive/patches/aplicar_space_v2.py",
     "linha": 30
    }
   ],
@@ -30963,217 +31563,217 @@
    {
     "nome": "_read",
     "tipo": "def",
-    "onde": "aplicar_assistente_fix.py",
+    "onde": "archive/patches/aplicar_assistente_fix.py",
     "linha": 18
    },
    {
     "nome": "_read",
     "tipo": "def",
-    "onde": "aplicar_basemap_menu.py",
+    "onde": "archive/patches/aplicar_basemap_menu.py",
     "linha": 25
    },
    {
     "nome": "_read",
     "tipo": "def",
-    "onde": "aplicar_bloco1_fixes.py",
+    "onde": "archive/patches/aplicar_bloco1_fixes.py",
     "linha": 59
    },
    {
     "nome": "_read",
     "tipo": "def",
-    "onde": "aplicar_cmd_suggest.py",
+    "onde": "archive/patches/aplicar_cmd_suggest.py",
     "linha": 24
    },
    {
     "nome": "_read",
     "tipo": "def",
-    "onde": "aplicar_cogo_add.py",
+    "onde": "archive/patches/aplicar_cogo_add.py",
     "linha": 20
    },
    {
     "nome": "_read",
     "tipo": "def",
-    "onde": "aplicar_cogo_d1.py",
+    "onde": "archive/patches/aplicar_cogo_d1.py",
     "linha": 25
    },
    {
     "nome": "_read",
     "tipo": "def",
-    "onde": "aplicar_cogo_d12.py",
+    "onde": "archive/patches/aplicar_cogo_d12.py",
     "linha": 22
    },
    {
     "nome": "_read",
     "tipo": "def",
-    "onde": "aplicar_cogo_fix2.py",
+    "onde": "archive/patches/aplicar_cogo_fix2.py",
     "linha": 21
    },
    {
     "nome": "_read",
     "tipo": "def",
-    "onde": "aplicar_cogo_fix3.py",
+    "onde": "archive/patches/aplicar_cogo_fix3.py",
     "linha": 20
    },
    {
     "nome": "_read",
     "tipo": "def",
-    "onde": "aplicar_cogo_fix4.py",
+    "onde": "archive/patches/aplicar_cogo_fix4.py",
     "linha": 20
    },
    {
     "nome": "_read",
     "tipo": "def",
-    "onde": "aplicar_cogo_fix5.py",
+    "onde": "archive/patches/aplicar_cogo_fix5.py",
     "linha": 22
    },
    {
     "nome": "_read",
     "tipo": "def",
-    "onde": "aplicar_cogo_fix6.py",
+    "onde": "archive/patches/aplicar_cogo_fix6.py",
     "linha": 23
    },
    {
     "nome": "_read",
     "tipo": "def",
-    "onde": "aplicar_cogo_fix7.py",
+    "onde": "archive/patches/aplicar_cogo_fix7.py",
     "linha": 20
    },
    {
     "nome": "_read",
     "tipo": "def",
-    "onde": "aplicar_cogo_osnap.py",
+    "onde": "archive/patches/aplicar_cogo_osnap.py",
     "linha": 21
    },
    {
     "nome": "_read",
     "tipo": "def",
-    "onde": "aplicar_dimstyle.py",
+    "onde": "archive/patches/aplicar_dimstyle.py",
     "linha": 23
    },
    {
     "nome": "_read",
     "tipo": "def",
-    "onde": "aplicar_dimstyle_ui.py",
+    "onde": "archive/patches/aplicar_dimstyle_ui.py",
     "linha": 23
    },
    {
     "nome": "_read",
     "tipo": "def",
-    "onde": "aplicar_fantasma.py",
+    "onde": "archive/patches/aplicar_fantasma.py",
     "linha": 24
    },
    {
     "nome": "_read",
     "tipo": "def",
-    "onde": "aplicar_gpkg.py",
+    "onde": "archive/patches/aplicar_gpkg.py",
     "linha": 23
    },
    {
     "nome": "_read",
     "tipo": "def",
-    "onde": "aplicar_gpkg_1e.py",
+    "onde": "archive/patches/aplicar_gpkg_1e.py",
     "linha": 24
    },
    {
     "nome": "_read",
     "tipo": "def",
-    "onde": "aplicar_gpkg_blocks.py",
+    "onde": "archive/patches/aplicar_gpkg_blocks.py",
     "linha": 22
    },
    {
     "nome": "_read",
     "tipo": "def",
-    "onde": "aplicar_gpkg_bridge.py",
+    "onde": "archive/patches/aplicar_gpkg_bridge.py",
     "linha": 23
    },
    {
     "nome": "_read",
     "tipo": "def",
-    "onde": "aplicar_list.py",
+    "onde": "archive/patches/aplicar_list.py",
     "linha": 15
    },
    {
     "nome": "_read",
     "tipo": "def",
-    "onde": "aplicar_live_basemap.py",
+    "onde": "archive/patches/aplicar_live_basemap.py",
     "linha": 25
    },
    {
     "nome": "_read",
     "tipo": "def",
-    "onde": "aplicar_memorial_coords.py",
+    "onde": "archive/patches/aplicar_memorial_coords.py",
     "linha": 30
    },
    {
     "nome": "_read",
     "tipo": "def",
-    "onde": "aplicar_mundo_utm.py",
+    "onde": "archive/patches/aplicar_mundo_utm.py",
     "linha": 24
    },
    {
     "nome": "_read",
     "tipo": "def",
-    "onde": "aplicar_osnap.py",
+    "onde": "archive/patches/aplicar_osnap.py",
     "linha": 24
    },
    {
     "nome": "_read",
     "tipo": "def",
-    "onde": "aplicar_pedit.py",
+    "onde": "archive/patches/aplicar_pedit.py",
     "linha": 23
    },
    {
     "nome": "_read",
     "tipo": "def",
-    "onde": "aplicar_polish_1d.py",
+    "onde": "archive/patches/aplicar_polish_1d.py",
     "linha": 20
    },
    {
     "nome": "_read",
     "tipo": "def",
-    "onde": "aplicar_prompt_basemaps_pdf.py",
+    "onde": "archive/patches/aplicar_prompt_basemaps_pdf.py",
     "linha": 70
    },
    {
     "nome": "_read",
     "tipo": "def",
-    "onde": "aplicar_quadro_props.py",
+    "onde": "archive/patches/aplicar_quadro_props.py",
     "linha": 24
    },
    {
     "nome": "_read",
     "tipo": "def",
-    "onde": "aplicar_rtk_2g1.py",
+    "onde": "archive/patches/aplicar_rtk_2g1.py",
     "linha": 24
    },
    {
     "nome": "_read",
     "tipo": "def",
-    "onde": "aplicar_rtk_2g2.py",
+    "onde": "archive/patches/aplicar_rtk_2g2.py",
     "linha": 24
    },
    {
     "nome": "_read",
     "tipo": "def",
-    "onde": "aplicar_rtk_2g2b.py",
+    "onde": "archive/patches/aplicar_rtk_2g2b.py",
     "linha": 24
    },
    {
     "nome": "_read",
     "tipo": "def",
-    "onde": "aplicar_rtk_dedup.py",
+    "onde": "archive/patches/aplicar_rtk_dedup.py",
     "linha": 24
    },
    {
     "nome": "_read",
     "tipo": "def",
-    "onde": "aplicar_rtk_posimp.py",
+    "onde": "archive/patches/aplicar_rtk_posimp.py",
     "linha": 24
    },
    {
     "nome": "_read",
     "tipo": "def",
-    "onde": "aplicar_zoom_longe.py",
+    "onde": "archive/patches/aplicar_zoom_longe.py",
     "linha": 24
    }
   ],
@@ -31235,7 +31835,7 @@
    {
     "nome": "read_file",
     "tipo": "def",
-    "onde": "aplicar_cogo_cpoint_fix.py",
+    "onde": "archive/patches/aplicar_cogo_cpoint_fix.py",
     "linha": 12
    },
    {
@@ -31274,7 +31874,7 @@
     "nome": "_read_loop",
     "tipo": "method",
     "onde": "core/rtk_ntrip.py:NtripClient",
-    "linha": 185
+    "linha": 193
    }
   ],
   "readods": [
@@ -31290,6 +31890,12 @@
     "nome": "read_pairs",
     "tipo": "def",
     "onde": "dxf_hatch_diag.py",
+    "linha": 14
+   },
+   {
+    "nome": "read_pairs",
+    "tipo": "def",
+    "onde": "tools/dxf_hatch_diag.py",
     "linha": 14
    }
   ],
@@ -31410,7 +32016,7 @@
     "nome": "RealTimeProcessor",
     "tipo": "class",
     "onde": "core/rtk_ntrip.py",
-    "linha": 331
+    "linha": 342
    }
   ],
   "reaplicarsinalizacao": [
@@ -31487,12 +32093,20 @@
     "linha": 111
    }
   ],
+  "reconnect": [
+   {
+    "nome": "_reconnect",
+    "tipo": "method",
+    "onde": "core/rtk_ntrip.py:NtripClient",
+    "linha": 258
+   }
+  ],
   "reconnectcount": [
    {
     "nome": "_reconnect_count",
     "tipo": "attr",
     "onde": "core/rtk_ntrip.py:NtripClient",
-    "linha": 85
+    "linha": 86
    }
   ],
   "reconnectdelay": [
@@ -31500,7 +32114,7 @@
     "nome": "reconnect_delay",
     "tipo": "attr",
     "onde": "core/rtk_ntrip.py:NtripClient",
-    "linha": 85
+    "linha": 86
    }
   ],
   "rect": [
@@ -31812,7 +32426,7 @@
     "nome": "register_names",
     "tipo": "def",
     "onde": "core/cogo_cmd.py",
-    "linha": 446
+    "linha": 466
    }
   ],
   "registerpolygon": [
@@ -32209,12 +32823,28 @@
     "linha": 86
    }
   ],
+  "replaceexact": [
+   {
+    "nome": "replace_exact",
+    "tipo": "def",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 804
+   }
+  ],
   "replacepolylinesegment": [
    {
     "nome": "replace_polyline_segment",
     "tipo": "method",
     "onde": "core/chamfer_cmd.py:ChamferSession",
-    "linha": 277
+    "linha": 287
+   }
+  ],
+  "replaceregex": [
+   {
+    "nome": "replace_regex",
+    "tipo": "def",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 814
    }
   ],
   "repol": [
@@ -32223,6 +32853,14 @@
     "tipo": "const",
     "onde": "core/coordinates.py",
     "linha": 10
+   }
+  ],
+  "reporoot": [
+   {
+    "nome": "REPO_ROOT",
+    "tipo": "const",
+    "onde": "tools/healthcheck.py",
+    "linha": 19
    }
   ],
   "report": [
@@ -32285,6 +32923,14 @@
     "linha": 147
    }
   ],
+  "reportname": [
+   {
+    "nome": "REPORT_NAME",
+    "tipo": "const",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 44
+   }
+  ],
   "reportrows": [
    {
     "nome": "report_rows",
@@ -32297,7 +32943,7 @@
    {
     "nome": "REQ_LINE",
     "tipo": "const",
-    "onde": "aplicar_prompt_basemaps_pdf.py",
+    "onde": "archive/patches/aplicar_prompt_basemaps_pdf.py",
     "linha": 63
    }
   ],
@@ -32329,33 +32975,73 @@
    {
     "nome": "REQUIRED",
     "tipo": "const",
-    "onde": "aplicar_list.py",
+    "onde": "archive/patches/aplicar_list.py",
     "linha": 11
+   }
+  ],
+  "requirementsall": [
+   {
+    "nome": "REQUIREMENTS_ALL",
+    "tipo": "const",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 253
+   }
+  ],
+  "requirementsassistant": [
+   {
+    "nome": "REQUIREMENTS_ASSISTANT",
+    "tipo": "const",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 235
+   }
+  ],
+  "requirementsdev": [
+   {
+    "nome": "REQUIREMENTS_DEV",
+    "tipo": "const",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 242
+   }
+  ],
+  "requirementsminimal": [
+   {
+    "nome": "REQUIREMENTS_MINIMAL",
+    "tipo": "const",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 220
+   }
+  ],
+  "requirementsoptional": [
+   {
+    "nome": "REQUIREMENTS_OPTIONAL",
+    "tipo": "const",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 225
    }
   ],
   "requires": [
    {
     "nome": "REQUIRES",
     "tipo": "const",
-    "onde": "aplicar_basemap_menu.py",
+    "onde": "archive/patches/aplicar_basemap_menu.py",
     "linha": 16
    },
    {
     "nome": "REQUIRES",
     "tipo": "const",
-    "onde": "aplicar_edit2d.py",
+    "onde": "archive/patches/aplicar_edit2d.py",
     "linha": 8
    },
    {
     "nome": "REQUIRES",
     "tipo": "const",
-    "onde": "aplicar_fantasma.py",
+    "onde": "archive/patches/aplicar_fantasma.py",
     "linha": 16
    },
    {
     "nome": "REQUIRES",
     "tipo": "const",
-    "onde": "aplicar_live_basemap.py",
+    "onde": "archive/patches/aplicar_live_basemap.py",
     "linha": 16
    }
   ],
@@ -32519,31 +33205,31 @@
    {
     "nome": "restore_backup",
     "tipo": "def",
-    "onde": "aplicar_ivf.py",
+    "onde": "archive/patches/aplicar_ivf.py",
     "linha": 115
    },
    {
     "nome": "restore_backup",
     "tipo": "def",
-    "onde": "aplicar_ivg.py",
+    "onde": "archive/patches/aplicar_ivg.py",
     "linha": 86
    },
    {
     "nome": "restore_backup",
     "tipo": "def",
-    "onde": "aplicar_mmq.py",
+    "onde": "archive/patches/aplicar_mmq.py",
     "linha": 190
    },
    {
     "nome": "restore_backup",
     "tipo": "def",
-    "onde": "aplicar_v.py",
+    "onde": "archive/patches/aplicar_v.py",
     "linha": 132
    },
    {
     "nome": "restore_backup",
     "tipo": "def",
-    "onde": "aplicar_vi.py",
+    "onde": "archive/patches/aplicar_vi.py",
     "linha": 150
    }
   ],
@@ -32639,31 +33325,31 @@
    {
     "nome": "revert_all",
     "tipo": "def",
-    "onde": "aplicar_ivf.py",
+    "onde": "archive/patches/aplicar_ivf.py",
     "linha": 220
    },
    {
     "nome": "revert_all",
     "tipo": "def",
-    "onde": "aplicar_ivg.py",
+    "onde": "archive/patches/aplicar_ivg.py",
     "linha": 187
    },
    {
     "nome": "revert_all",
     "tipo": "def",
-    "onde": "aplicar_mmq.py",
+    "onde": "archive/patches/aplicar_mmq.py",
     "linha": 291
    },
    {
     "nome": "revert_all",
     "tipo": "def",
-    "onde": "aplicar_v.py",
+    "onde": "archive/patches/aplicar_v.py",
     "linha": 236
    },
    {
     "nome": "revert_all",
     "tipo": "def",
-    "onde": "aplicar_vi.py",
+    "onde": "archive/patches/aplicar_vi.py",
     "linha": 251
    }
   ],
@@ -32671,31 +33357,31 @@
    {
     "nome": "revert_patch",
     "tipo": "def",
-    "onde": "aplicar_ivf.py",
+    "onde": "archive/patches/aplicar_ivf.py",
     "linha": 147
    },
    {
     "nome": "revert_patch",
     "tipo": "def",
-    "onde": "aplicar_ivg.py",
+    "onde": "archive/patches/aplicar_ivg.py",
     "linha": 118
    },
    {
     "nome": "revert_patch",
     "tipo": "def",
-    "onde": "aplicar_mmq.py",
+    "onde": "archive/patches/aplicar_mmq.py",
     "linha": 222
    },
    {
     "nome": "revert_patch",
     "tipo": "def",
-    "onde": "aplicar_v.py",
+    "onde": "archive/patches/aplicar_v.py",
     "linha": 164
    },
    {
     "nome": "revert_patch",
     "tipo": "def",
-    "onde": "aplicar_vi.py",
+    "onde": "archive/patches/aplicar_vi.py",
     "linha": 182
    }
   ],
@@ -32813,391 +33499,391 @@
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_assistente_fix.py",
+    "onde": "archive/patches/aplicar_assistente_fix.py",
     "linha": 7
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_basemap_menu.py",
+    "onde": "archive/patches/aplicar_basemap_menu.py",
     "linha": 13
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_bloco1.py",
+    "onde": "archive/patches/aplicar_bloco1.py",
     "linha": 13
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_bloco1_fixes.py",
+    "onde": "archive/patches/aplicar_bloco1_fixes.py",
     "linha": 7
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_bloco2.py",
+    "onde": "archive/patches/aplicar_bloco2.py",
     "linha": 15
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_cmd_suggest.py",
+    "onde": "archive/patches/aplicar_cmd_suggest.py",
     "linha": 13
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_cogo_add.py",
+    "onde": "archive/patches/aplicar_cogo_add.py",
     "linha": 10
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_cogo_d1.py",
+    "onde": "archive/patches/aplicar_cogo_d1.py",
     "linha": 14
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_cogo_d12.py",
+    "onde": "archive/patches/aplicar_cogo_d12.py",
     "linha": 12
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_cogo_d2.py",
+    "onde": "archive/patches/aplicar_cogo_d2.py",
     "linha": 15
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_cogo_d3.py",
+    "onde": "archive/patches/aplicar_cogo_d3.py",
     "linha": 4
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_cogo_d3_fix1.py",
+    "onde": "archive/patches/aplicar_cogo_d3_fix1.py",
     "linha": 4
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_cogo_fix2.py",
+    "onde": "archive/patches/aplicar_cogo_fix2.py",
     "linha": 12
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_cogo_fix3.py",
+    "onde": "archive/patches/aplicar_cogo_fix3.py",
     "linha": 10
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_cogo_fix4.py",
+    "onde": "archive/patches/aplicar_cogo_fix4.py",
     "linha": 11
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_cogo_fix5.py",
+    "onde": "archive/patches/aplicar_cogo_fix5.py",
     "linha": 12
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_cogo_fix6.py",
+    "onde": "archive/patches/aplicar_cogo_fix6.py",
     "linha": 13
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_cogo_fix7.py",
+    "onde": "archive/patches/aplicar_cogo_fix7.py",
     "linha": 10
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_cogo_osnap.py",
+    "onde": "archive/patches/aplicar_cogo_osnap.py",
     "linha": 11
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_dimstyle.py",
+    "onde": "archive/patches/aplicar_dimstyle.py",
     "linha": 13
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_dimstyle_ui.py",
+    "onde": "archive/patches/aplicar_dimstyle_ui.py",
     "linha": 13
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_dxf_appid.py",
+    "onde": "archive/patches/aplicar_dxf_appid.py",
     "linha": 4
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_dxf_hatch.py",
+    "onde": "archive/patches/aplicar_dxf_hatch.py",
     "linha": 4
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_dxf_labels.py",
+    "onde": "archive/patches/aplicar_dxf_labels.py",
     "linha": 4
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_dxf_labels2000.py",
+    "onde": "archive/patches/aplicar_dxf_labels2000.py",
     "linha": 4
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_dxf_layer_fix2.py",
+    "onde": "archive/patches/aplicar_dxf_layer_fix2.py",
     "linha": 4
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_dxf_tables.py",
+    "onde": "archive/patches/aplicar_dxf_tables.py",
     "linha": 4
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_edit2d.py",
+    "onde": "archive/patches/aplicar_edit2d.py",
     "linha": 5
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_escala.py",
+    "onde": "archive/patches/aplicar_escala.py",
     "linha": 8
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_exibicao.py",
+    "onde": "archive/patches/aplicar_exibicao.py",
     "linha": 8
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_fantasma.py",
+    "onde": "archive/patches/aplicar_fantasma.py",
     "linha": 13
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_gpkg.py",
+    "onde": "archive/patches/aplicar_gpkg.py",
     "linha": 13
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_gpkg_1e.py",
+    "onde": "archive/patches/aplicar_gpkg_1e.py",
     "linha": 14
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_gpkg_blocks.py",
+    "onde": "archive/patches/aplicar_gpkg_blocks.py",
     "linha": 12
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_gpkg_bridge.py",
+    "onde": "archive/patches/aplicar_gpkg_bridge.py",
     "linha": 13
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_hatch2.py",
+    "onde": "archive/patches/aplicar_hatch2.py",
     "linha": 5
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_ivf.py",
+    "onde": "archive/patches/aplicar_ivf.py",
     "linha": 16
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_ivg.py",
+    "onde": "archive/patches/aplicar_ivg.py",
     "linha": 16
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_list.py",
+    "onde": "archive/patches/aplicar_list.py",
     "linha": 9
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_live_basemap.py",
+    "onde": "archive/patches/aplicar_live_basemap.py",
     "linha": 13
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_memorial_coords.py",
+    "onde": "archive/patches/aplicar_memorial_coords.py",
     "linha": 19
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_mmq.py",
+    "onde": "archive/patches/aplicar_mmq.py",
     "linha": 16
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_mundo_utm.py",
+    "onde": "archive/patches/aplicar_mundo_utm.py",
     "linha": 13
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_osnap.py",
+    "onde": "archive/patches/aplicar_osnap.py",
     "linha": 13
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_pedit.py",
+    "onde": "archive/patches/aplicar_pedit.py",
     "linha": 13
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_pointstyle.py",
+    "onde": "archive/patches/aplicar_pointstyle.py",
     "linha": 12
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_pointstyle_fix1.py",
+    "onde": "archive/patches/aplicar_pointstyle_fix1.py",
     "linha": 12
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_pointstyle_fix2.py",
+    "onde": "archive/patches/aplicar_pointstyle_fix2.py",
     "linha": 11
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_polish_1d.py",
+    "onde": "archive/patches/aplicar_polish_1d.py",
     "linha": 11
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_prompt_basemaps_pdf.py",
+    "onde": "archive/patches/aplicar_prompt_basemaps_pdf.py",
     "linha": 18
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_qt_msgs.py",
+    "onde": "archive/patches/aplicar_qt_msgs.py",
     "linha": 6
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_quadro_props.py",
+    "onde": "archive/patches/aplicar_quadro_props.py",
     "linha": 13
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_rtk_2g1.py",
+    "onde": "archive/patches/aplicar_rtk_2g1.py",
     "linha": 14
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_rtk_2g2.py",
+    "onde": "archive/patches/aplicar_rtk_2g2.py",
     "linha": 13
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_rtk_2g2b.py",
+    "onde": "archive/patches/aplicar_rtk_2g2b.py",
     "linha": 13
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_rtk_dedup.py",
+    "onde": "archive/patches/aplicar_rtk_dedup.py",
     "linha": 13
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_rtk_posimp.py",
+    "onde": "archive/patches/aplicar_rtk_posimp.py",
     "linha": 13
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_space_v2.py",
+    "onde": "archive/patches/aplicar_space_v2.py",
     "linha": 12
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_traceback_fix.py",
+    "onde": "archive/patches/aplicar_traceback_fix.py",
     "linha": 26
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_uid.py",
+    "onde": "archive/patches/aplicar_uid.py",
     "linha": 9
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_v.py",
+    "onde": "archive/patches/aplicar_v.py",
     "linha": 16
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_vi.py",
+    "onde": "archive/patches/aplicar_vi.py",
     "linha": 16
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_via.py",
+    "onde": "archive/patches/aplicar_via.py",
     "linha": 5
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_width_guard.py",
+    "onde": "archive/patches/aplicar_width_guard.py",
     "linha": 6
    },
    {
     "nome": "ROOT",
     "tipo": "const",
-    "onde": "aplicar_zoom_longe.py",
+    "onde": "archive/patches/aplicar_zoom_longe.py",
     "linha": 13
    },
    {
@@ -33231,6 +33917,14 @@
     "tipo": "method",
     "onde": "ui/panels_enhanced.py:LayerPanelEnhanced",
     "linha": 251
+   }
+  ],
+  "rootdir": [
+   {
+    "nome": "ROOT_DIR",
+    "tipo": "const",
+    "onde": "tests/conftest.py",
+    "linha": 5
    }
   ],
   "rot": [
@@ -33438,7 +34132,7 @@
     "nome": "RTCM3_PREAMBLE",
     "tipo": "const",
     "onde": "core/rtk_ntrip.py",
-    "linha": 36
+    "linha": 37
    }
   ],
   "rtcmprocessor": [
@@ -33446,7 +34140,7 @@
     "nome": "RtcmProcessor",
     "tipo": "class",
     "onde": "core/rtk_ntrip.py",
-    "linha": 300
+    "linha": 313
    }
   ],
   "rtk": [
@@ -33470,7 +34164,7 @@
     "nome": "rtklib_bin",
     "tipo": "attr",
     "onde": "core/rtk_ntrip.py:RealTimeProcessor",
-    "linha": 331
+    "linha": 342
    }
   ],
   "rtkrtsubs": [
@@ -33478,7 +34172,7 @@
     "nome": "RTK_RT_SUBS",
     "tipo": "const",
     "onde": "core/rtk_ntrip.py",
-    "linha": 431
+    "linha": 442
    }
   ],
   "ruledecide": [
@@ -33528,7 +34222,7 @@
     "nome": "_run",
     "tipo": "method",
     "onde": "core/rtk_ntrip.py:NtripClient",
-    "linha": 258
+    "linha": 271
    },
    {
     "nome": "_run",
@@ -33595,6 +34289,20 @@
     "tipo": "def",
     "onde": "core/rtk_tools_cmd.py",
     "linha": 27
+   },
+   {
+    "nome": "run_cmd",
+    "tipo": "def",
+    "onde": "tools/healthcheck.py",
+    "linha": 23
+   }
+  ],
+  "rundiagnostics": [
+   {
+    "nome": "run_diagnostics",
+    "tipo": "def",
+    "onde": "core/diag_sistema.py",
+    "linha": 112
    }
   ],
   "runextra": [
@@ -33603,6 +34311,14 @@
     "tipo": "method",
     "onde": "ui/main_window_ext.py:VitaCADExtWindow",
     "linha": 210
+   }
+  ],
+  "runfulltestsuite": [
+   {
+    "nome": "run_full_test_suite",
+    "tipo": "def",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 1312
    }
   ],
   "runinthread": [
@@ -33632,13 +34348,13 @@
     "nome": "_running",
     "tipo": "attr",
     "onde": "core/rtk_ntrip.py:NtripClient",
-    "linha": 85
+    "linha": 86
    },
    {
     "nome": "_running",
     "tipo": "attr",
     "onde": "core/rtk_ntrip.py:RealTimeProcessor",
-    "linha": 331
+    "linha": 342
    }
   ],
   "runofflength": [
@@ -33662,7 +34378,15 @@
     "nome": "run_rtk_rt",
     "tipo": "def",
     "onde": "core/rtk_ntrip.py",
-    "linha": 433
+    "linha": 444
+   }
+  ],
+  "runruffcheck": [
+   {
+    "nome": "run_ruff_check",
+    "tipo": "def",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 1350
    }
   ],
   "runs": [
@@ -33681,12 +34405,20 @@
     "linha": 216
    }
   ],
+  "runspecifictests": [
+   {
+    "nome": "run_specific_tests",
+    "tipo": "def",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 1275
+   }
+  ],
   "runstreaming": [
    {
     "nome": "_run_streaming",
     "tipo": "method",
     "onde": "core/rtk_ntrip.py:RealTimeProcessor",
-    "linha": 413
+    "linha": 424
    }
   ],
   "runwith": [
@@ -34391,6 +35123,12 @@
     "linha": 28
    },
    {
+    "nome": "SECTION",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_ajuste_janelas.py",
+    "linha": 28
+   },
+   {
     "nome": "_section",
     "tipo": "def",
     "onde": "core/dxf_labels2000.py",
@@ -34488,6 +35226,12 @@
     "nome": "seg_cross",
     "tipo": "def",
     "onde": "dxf_hatch_diag.py",
+    "linha": 65
+   },
+   {
+    "nome": "seg_cross",
+    "tipo": "def",
+    "onde": "tools/dxf_hatch_diag.py",
     "linha": 65
    }
   ],
@@ -34727,6 +35471,12 @@
     "tipo": "def",
     "onde": "dxf_hatch_diag.py",
     "linha": 71
+   },
+   {
+    "nome": "self_intersections",
+    "tipo": "def",
+    "onde": "tools/dxf_hatch_diag.py",
+    "linha": 71
    }
   ],
   "selfintersects": [
@@ -34830,13 +35580,7 @@
     "nome": "_send_gga",
     "tipo": "method",
     "onde": "core/rtk_ntrip.py:NtripClient",
-    "linha": 139
-   },
-   {
-    "nome": "_send_gga",
-    "tipo": "method",
-    "onde": "core/rtk_ntrip.py:NtripClient",
-    "linha": 243
+    "linha": 155
    }
   ],
   "sepdeg": [
@@ -34868,6 +35612,12 @@
     "nome": "SEQ_VARS",
     "tipo": "const",
     "onde": "condensar_vitacad.py",
+    "linha": 62
+   },
+   {
+    "nome": "SEQ_VARS",
+    "tipo": "const",
+    "onde": "tools/condensar_vitacad.py",
     "linha": 62
    }
   ],
@@ -35448,7 +36198,7 @@
     "nome": "set_pick",
     "tipo": "def",
     "onde": "core/chamfer_cmd.py",
-    "linha": 55
+    "linha": 57
    },
    {
     "nome": "set_pick",
@@ -35542,7 +36292,7 @@
     "nome": "set_position",
     "tipo": "method",
     "onde": "core/rtk_ntrip.py:NtripClient",
-    "linha": 123
+    "linha": 125
    }
   ],
   "setprefer": [
@@ -36121,13 +36871,19 @@
     "tipo": "def",
     "onde": "condensar_vitacad.py",
     "linha": 80
+   },
+   {
+    "nome": "sha1_bytes",
+    "tipo": "def",
+    "onde": "tools/condensar_vitacad.py",
+    "linha": 80
    }
   ],
   "sha256dir": [
    {
     "nome": "sha256_dir",
     "tipo": "def",
-    "onde": "aplicar_v.py",
+    "onde": "archive/patches/aplicar_v.py",
     "linha": 112
    }
   ],
@@ -36135,31 +36891,31 @@
    {
     "nome": "sha256_file",
     "tipo": "def",
-    "onde": "aplicar_ivf.py",
+    "onde": "archive/patches/aplicar_ivf.py",
     "linha": 100
    },
    {
     "nome": "sha256_file",
     "tipo": "def",
-    "onde": "aplicar_ivg.py",
+    "onde": "archive/patches/aplicar_ivg.py",
     "linha": 71
    },
    {
     "nome": "sha256_file",
     "tipo": "def",
-    "onde": "aplicar_mmq.py",
+    "onde": "archive/patches/aplicar_mmq.py",
     "linha": 175
    },
    {
     "nome": "sha256_file",
     "tipo": "def",
-    "onde": "aplicar_v.py",
+    "onde": "archive/patches/aplicar_v.py",
     "linha": 104
    },
    {
     "nome": "sha256_file",
     "tipo": "def",
-    "onde": "aplicar_vi.py",
+    "onde": "archive/patches/aplicar_vi.py",
     "linha": 135
    },
    {
@@ -36214,6 +36970,12 @@
     "nome": "SHORTCUT_RX",
     "tipo": "const",
     "onde": "condensar_vitacad.py",
+    "linha": 65
+   },
+   {
+    "nome": "SHORTCUT_RX",
+    "tipo": "const",
+    "onde": "tools/condensar_vitacad.py",
     "linha": 65
    }
   ],
@@ -36608,6 +37370,12 @@
    },
    {
     "nome": "_sig",
+    "tipo": "def",
+    "onde": "tools/condensar_vitacad.py",
+    "linha": 133
+   },
+   {
+    "nome": "_sig",
     "tipo": "attr",
     "onde": "ui/preview_ui.py:GhostOverlay",
     "linha": 34
@@ -36745,7 +37513,13 @@
    {
     "nome": "SKIP_DIRS",
     "tipo": "const",
-    "onde": "mapear_vitacad.py",
+    "onde": "tools/condensar_vitacad.py",
+    "linha": 54
+   },
+   {
+    "nome": "SKIP_DIRS",
+    "tipo": "const",
+    "onde": "tools/mapear_vitacad.py",
     "linha": 14
    }
   ],
@@ -36754,6 +37528,12 @@
     "nome": "SKIP_PREFIX",
     "tipo": "const",
     "onde": "condensar_vitacad.py",
+    "linha": 56
+   },
+   {
+    "nome": "SKIP_PREFIX",
+    "tipo": "const",
+    "onde": "tools/condensar_vitacad.py",
     "linha": 56
    }
   ],
@@ -36770,6 +37550,12 @@
     "nome": "SKIP_SUFFIX",
     "tipo": "const",
     "onde": "condensar_vitacad.py",
+    "linha": 55
+   },
+   {
+    "nome": "SKIP_SUFFIX",
+    "tipo": "const",
+    "onde": "tools/condensar_vitacad.py",
     "linha": 55
    }
   ],
@@ -36878,7 +37664,7 @@
     "nome": "_sock",
     "tipo": "attr",
     "onde": "core/rtk_ntrip.py:NtripClient",
-    "linha": 85
+    "linha": 86
    }
   ],
   "solvenormalequations": [
@@ -37161,6 +37947,12 @@
     "tipo": "def",
     "onde": "dxf_hatch_diag.py",
     "linha": 35
+   },
+   {
+    "nome": "split_entities",
+    "tipo": "def",
+    "onde": "tools/dxf_hatch_diag.py",
+    "linha": 35
    }
   ],
   "splw": [
@@ -37309,6 +38101,14 @@
     "linha": 36
    }
   ],
+  "stabilizentripsource": [
+   {
+    "nome": "stabilize_ntrip_source",
+    "tipo": "def",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 831
+   }
+  ],
   "stakeoutascii": [
    {
     "nome": "stakeout_ascii",
@@ -37362,7 +38162,7 @@
     "nome": "start_ntrip",
     "tipo": "method",
     "onde": "core/rtk_ntrip.py:RealTimeProcessor",
-    "linha": 364
+    "linha": 375
    }
   ],
   "startselectionwindow": [
@@ -37378,7 +38178,7 @@
     "nome": "start_streaming",
     "tipo": "method",
     "onde": "core/rtk_ntrip.py:RealTimeProcessor",
-    "linha": 403
+    "linha": 414
    }
   ],
   "state": [
@@ -37444,7 +38244,7 @@
     "nome": "_stats",
     "tipo": "attr",
     "onde": "core/rtk_ntrip.py:NtripClient",
-    "linha": 85
+    "linha": 86
    }
   ],
   "statsline": [
@@ -37529,6 +38329,12 @@
     "tipo": "const",
     "onde": "condensar_vitacad.py",
     "linha": 71
+   },
+   {
+    "nome": "STD_KEYS",
+    "tipo": "const",
+    "onde": "tools/condensar_vitacad.py",
+    "linha": 71
    }
   ],
   "stdlayers": [
@@ -37589,6 +38395,14 @@
     "linha": 94
    }
   ],
+  "stepresult": [
+   {
+    "nome": "StepResult",
+    "tipo": "class",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 421
+   }
+  ],
   "steps": [
    {
     "nome": "STEPS",
@@ -37600,6 +38414,18 @@
     "nome": "STEPS",
     "tipo": "const",
     "onde": "aplicar_tudo.py",
+    "linha": 52
+   },
+   {
+    "nome": "STEPS",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_limpeza_testes.py",
+    "linha": 74
+   },
+   {
+    "nome": "STEPS",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_tudo.py",
     "linha": 52
    }
   ],
@@ -37630,13 +38456,13 @@
     "nome": "_stop_event",
     "tipo": "attr",
     "onde": "core/rtk_ntrip.py:NtripClient",
-    "linha": 85
+    "linha": 86
    },
    {
     "nome": "_stop_event",
     "tipo": "attr",
     "onde": "core/rtk_ntrip.py:RealTimeProcessor",
-    "linha": 331
+    "linha": 342
    }
   ],
   "stopnames": [
@@ -37644,6 +38470,12 @@
     "nome": "STOP_NAMES",
     "tipo": "const",
     "onde": "condensar_vitacad.py",
+    "linha": 64
+   },
+   {
+    "nome": "STOP_NAMES",
+    "tipo": "const",
+    "onde": "tools/condensar_vitacad.py",
     "linha": 64
    }
   ],
@@ -37717,6 +38549,12 @@
     "tipo": "const",
     "onde": "condensar_vitacad.py",
     "linha": 67
+   },
+   {
+    "nome": "STRICT_ALIAS_RX",
+    "tipo": "const",
+    "onde": "tools/condensar_vitacad.py",
+    "linha": 67
    }
   ],
   "strictprovenance": [
@@ -37759,6 +38597,12 @@
     "tipo": "def",
     "onde": "condensar_vitacad.py",
     "linha": 310
+   },
+   {
+    "nome": "strip_code",
+    "tipo": "def",
+    "onde": "tools/condensar_vitacad.py",
+    "linha": 310
    }
   ],
   "stripcodes": [
@@ -37783,6 +38627,12 @@
     "tipo": "const",
     "onde": "condensar_vitacad.py",
     "linha": 61
+   },
+   {
+    "nome": "STRONG_VARS",
+    "tipo": "const",
+    "onde": "tools/condensar_vitacad.py",
+    "linha": 61
    }
   ],
   "strvalues": [
@@ -37790,6 +38640,12 @@
     "nome": "_str_values",
     "tipo": "def",
     "onde": "condensar_vitacad.py",
+    "linha": 190
+   },
+   {
+    "nome": "_str_values",
+    "tipo": "def",
+    "onde": "tools/condensar_vitacad.py",
     "linha": 190
    }
   ],
@@ -37820,6 +38676,12 @@
     "nome": "stub_guard",
     "tipo": "def",
     "onde": "aplicar_limpeza_testes.py",
+    "linha": 20
+   },
+   {
+    "nome": "stub_guard",
+    "tipo": "def",
+    "onde": "archive/patches/aplicar_limpeza_testes.py",
     "linha": 20
    }
   ],
@@ -37949,6 +38811,12 @@
     "linha": 31
    },
    {
+    "nome": "_sub",
+    "tipo": "def",
+    "onde": "archive/patches/aplicar_limpeza_testes.py",
+    "linha": 31
+   },
+   {
     "nome": "__sub__",
     "tipo": "method",
     "onde": "tests/test_cogo_view.py:P",
@@ -38042,6 +38910,12 @@
     "nome": "SUBS_RX",
     "tipo": "const",
     "onde": "condensar_vitacad.py",
+    "linha": 68
+   },
+   {
+    "nome": "SUBS_RX",
+    "tipo": "const",
+    "onde": "tools/condensar_vitacad.py",
     "linha": 68
    }
   ],
@@ -38208,7 +39082,7 @@
     "nome": "_sync",
     "tipo": "method",
     "onde": "core/chamfer_cmd.py:ChamferSession",
-    "linha": 78
+    "linha": 80
    },
    {
     "nome": "_sync",
@@ -38338,6 +39212,12 @@
     "nome": "sync_test",
     "tipo": "def",
     "onde": "aplicar_limpeza_testes.py",
+    "linha": 68
+   },
+   {
+    "nome": "sync_test",
+    "tipo": "def",
+    "onde": "archive/patches/aplicar_limpeza_testes.py",
     "linha": 68
    }
   ],
@@ -38813,204 +39693,6 @@
    {
     "nome": "TAG",
     "tipo": "const",
-    "onde": "aplicar_basemap_menu.py",
-    "linha": 14
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_bloco1.py",
-    "linha": 14
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_bloco1_fixes.py",
-    "linha": 8
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_bloco2.py",
-    "linha": 16
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_cmd_suggest.py",
-    "linha": 14
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_cogo_add.py",
-    "linha": 11
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_cogo_d1.py",
-    "linha": 15
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_cogo_d12.py",
-    "linha": 13
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_cogo_d2.py",
-    "linha": 16
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_cogo_d3.py",
-    "linha": 5
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_cogo_d3_fix1.py",
-    "linha": 5
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_cogo_fix2.py",
-    "linha": 13
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_cogo_fix3.py",
-    "linha": 11
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_cogo_fix4.py",
-    "linha": 12
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_cogo_fix5.py",
-    "linha": 13
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_cogo_fix6.py",
-    "linha": 14
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_cogo_fix7.py",
-    "linha": 11
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_cogo_osnap.py",
-    "linha": 12
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_dimstyle.py",
-    "linha": 14
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_dimstyle_ui.py",
-    "linha": 14
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_dxf_appid.py",
-    "linha": 5
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_dxf_hatch.py",
-    "linha": 5
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_dxf_labels.py",
-    "linha": 5
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_dxf_labels2000.py",
-    "linha": 5
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_dxf_layer_fix2.py",
-    "linha": 5
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_dxf_tables.py",
-    "linha": 5
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_edit2d.py",
-    "linha": 6
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_fantasma.py",
-    "linha": 14
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_gpkg.py",
-    "linha": 14
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_gpkg_1e.py",
-    "linha": 15
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_gpkg_blocks.py",
-    "linha": 13
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_gpkg_bridge.py",
-    "linha": 14
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_hatch2.py",
-    "linha": 6
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
     "onde": "aplicar_hatch3.py",
     "linha": 8
    },
@@ -39023,128 +39705,14 @@
    {
     "nome": "TAG",
     "tipo": "const",
-    "onde": "aplicar_live_basemap.py",
-    "linha": 14
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_memorial_coords.py",
-    "linha": 20
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_mundo_utm.py",
-    "linha": 14
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_osnap.py",
-    "linha": 14
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_pedit.py",
-    "linha": 14
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_pointstyle.py",
-    "linha": 13
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_pointstyle_fix1.py",
-    "linha": 13
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_pointstyle_fix2.py",
-    "linha": 12
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_polish_1d.py",
-    "linha": 12
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_prompt_basemaps_pdf.py",
-    "linha": 19
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_quadro_props.py",
-    "linha": 14
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_rtk_2g1.py",
-    "linha": 15
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_rtk_2g2.py",
-    "linha": 14
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_rtk_2g2b.py",
-    "linha": 14
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_rtk_dedup.py",
-    "linha": 14
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_rtk_posimp.py",
-    "linha": 14
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
     "onde": "aplicar_selecao.py",
     "linha": 7
    },
    {
     "nome": "TAG",
     "tipo": "const",
-    "onde": "aplicar_space_v2.py",
-    "linha": 13
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_traceback_fix.py",
-    "linha": 25
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
     "onde": "aplicar_tudo.py",
     "linha": 19
-   },
-   {
-    "nome": "TAG",
-    "tipo": "const",
-    "onde": "aplicar_via.py",
-    "linha": 6
    },
    {
     "nome": "TAG",
@@ -39179,8 +39747,388 @@
    {
     "nome": "TAG",
     "tipo": "const",
-    "onde": "aplicar_zoom_longe.py",
+    "onde": "archive/patches/aplicar_ajuste_janelas.py",
+    "linha": 11
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_basemap_menu.py",
     "linha": 14
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_bloco1.py",
+    "linha": 14
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_bloco1_fixes.py",
+    "linha": 8
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_bloco2.py",
+    "linha": 16
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_cmd_suggest.py",
+    "linha": 14
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_cogo_add.py",
+    "linha": 11
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_cogo_d1.py",
+    "linha": 15
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_cogo_d12.py",
+    "linha": 13
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_cogo_d2.py",
+    "linha": 16
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_cogo_d3.py",
+    "linha": 5
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_cogo_d3_fix1.py",
+    "linha": 5
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_cogo_fix2.py",
+    "linha": 13
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_cogo_fix3.py",
+    "linha": 11
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_cogo_fix4.py",
+    "linha": 12
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_cogo_fix5.py",
+    "linha": 13
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_cogo_fix6.py",
+    "linha": 14
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_cogo_fix7.py",
+    "linha": 11
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_cogo_osnap.py",
+    "linha": 12
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_dimstyle.py",
+    "linha": 14
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_dimstyle_ui.py",
+    "linha": 14
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_dxf_appid.py",
+    "linha": 5
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_dxf_hatch.py",
+    "linha": 5
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_dxf_labels.py",
+    "linha": 5
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_dxf_labels2000.py",
+    "linha": 5
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_dxf_layer_fix2.py",
+    "linha": 5
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_dxf_tables.py",
+    "linha": 5
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_edit2d.py",
+    "linha": 6
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_fantasma.py",
+    "linha": 14
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_gpkg.py",
+    "linha": 14
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_gpkg_1e.py",
+    "linha": 15
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_gpkg_blocks.py",
+    "linha": 13
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_gpkg_bridge.py",
+    "linha": 14
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_hatch2.py",
+    "linha": 6
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_hatch3.py",
+    "linha": 8
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_limpeza_testes.py",
+    "linha": 17
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_live_basemap.py",
+    "linha": 14
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_memorial_coords.py",
+    "linha": 20
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_mundo_utm.py",
+    "linha": 14
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_osnap.py",
+    "linha": 14
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_pedit.py",
+    "linha": 14
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_pointstyle.py",
+    "linha": 13
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_pointstyle_fix1.py",
+    "linha": 13
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_pointstyle_fix2.py",
+    "linha": 12
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_polish_1d.py",
+    "linha": 12
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_prompt_basemaps_pdf.py",
+    "linha": 19
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_quadro_props.py",
+    "linha": 14
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_rtk_2g1.py",
+    "linha": 15
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_rtk_2g2.py",
+    "linha": 14
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_rtk_2g2b.py",
+    "linha": 14
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_rtk_dedup.py",
+    "linha": 14
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_rtk_posimp.py",
+    "linha": 14
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_selecao.py",
+    "linha": 7
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_space_v2.py",
+    "linha": 13
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_traceback_fix.py",
+    "linha": 25
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_tudo.py",
+    "linha": 19
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_via.py",
+    "linha": 6
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_viadialog.py",
+    "linha": 7
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_viahatch.py",
+    "linha": 6
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_viaquant.py",
+    "linha": 7
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_viasinal.py",
+    "linha": 7
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_viasinal_diag.py",
+    "linha": 7
+   },
+   {
+    "nome": "TAG",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_zoom_longe.py",
+    "linha": 14
+   }
+  ],
+  "tagname": [
+   {
+    "nome": "TAG_NAME",
+    "tipo": "const",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 43
    }
   ],
   "takeoffreport": [
@@ -39249,25 +40197,31 @@
    {
     "nome": "TARGET",
     "tipo": "const",
-    "onde": "aplicar_exibicao.py",
-    "linha": 9
-   },
-   {
-    "nome": "TARGET",
-    "tipo": "const",
-    "onde": "aplicar_qt_msgs.py",
-    "linha": 7
-   },
-   {
-    "nome": "TARGET",
-    "tipo": "const",
-    "onde": "aplicar_uid.py",
+    "onde": "archive/patches/aplicar_ajuste_janelas.py",
     "linha": 10
    },
    {
     "nome": "TARGET",
     "tipo": "const",
-    "onde": "aplicar_width_guard.py",
+    "onde": "archive/patches/aplicar_exibicao.py",
+    "linha": 9
+   },
+   {
+    "nome": "TARGET",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_qt_msgs.py",
+    "linha": 7
+   },
+   {
+    "nome": "TARGET",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_uid.py",
+    "linha": 10
+   },
+   {
+    "nome": "TARGET",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_width_guard.py",
     "linha": 7
    }
   ],
@@ -39299,7 +40253,7 @@
    {
     "nome": "_tbl",
     "tipo": "def",
-    "onde": "aplicar_cogo_d3.py",
+    "onde": "archive/patches/aplicar_cogo_d3.py",
     "linha": 7
    }
   ],
@@ -40297,6 +41251,12 @@
     "tipo": "const",
     "onde": "aplicar_tudo.py",
     "linha": 13
+   },
+   {
+    "nome": "TEST_BODY",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_tudo.py",
+    "linha": 13
    }
   ],
   "testboundaryandhatchfrom": [
@@ -41110,7 +42070,7 @@
     "nome": "test_controller_converts_legacy_points",
     "tipo": "def",
     "onde": "tests/test_cogo_d2.py",
-    "linha": 413
+    "linha": 414
    }
   ],
   "testcontrollerfiltersorteditselectzoomgroupcsv": [
@@ -41118,7 +42078,7 @@
     "nome": "test_controller_filter_sort_edit_select_zoom_group_csv",
     "tipo": "def",
     "onde": "tests/test_cogo_d2.py",
-    "linha": 387
+    "linha": 388
    }
   ],
   "testconvertcompressedinputs": [
@@ -42367,7 +43327,7 @@
    {
     "nome": "TEST_EDIT",
     "tipo": "const",
-    "onde": "aplicar_assistente_fix.py",
+    "onde": "archive/patches/aplicar_assistente_fix.py",
     "linha": 10
    }
   ],
@@ -44210,7 +45170,7 @@
     "nome": "test_install_idempotent_passthrough_and_space_rules",
     "tipo": "def",
     "onde": "tests/test_cogo_d2.py",
-    "linha": 361
+    "linha": 362
    }
   ],
   "testinstallignoreshelpermodulesandprints": [
@@ -44368,7 +45328,7 @@
     "nome": "test_install_survives_broken_window",
     "tipo": "def",
     "onde": "tests/test_cogo_d2.py",
-    "linha": 375
+    "linha": 376
    },
    {
     "nome": "test_install_survives_broken_window",
@@ -46424,7 +47384,7 @@
     "nome": "test_patch_files_are_wired",
     "tipo": "def",
     "onde": "tests/test_cogo_d2.py",
-    "linha": 447
+    "linha": 448
    }
   ],
   "testpatchisidempotentandloadpathusesit": [
@@ -47281,6 +48241,12 @@
     "tipo": "const",
     "onde": "aplicar_tudo.py",
     "linha": 18
+   },
+   {
+    "nome": "TEST_RE",
+    "tipo": "const",
+    "onde": "archive/patches/aplicar_tudo.py",
+    "linha": 18
    }
   ],
   "testreadonlyandreopen": [
@@ -48059,6 +49025,14 @@
     "linha": 32
    }
   ],
+  "testsdir": [
+   {
+    "nome": "TESTS_DIR",
+    "tipo": "const",
+    "onde": "tests/conftest.py",
+    "linha": 4
+   }
+  ],
   "testsdr33andgts7andnikon": [
    {
     "nome": "test_sdr33_and_gts7_and_nikon",
@@ -48606,7 +49580,7 @@
     "nome": "test_submit_case_insensitive_options",
     "tipo": "def",
     "onde": "tests/test_cogo_cpoint_fix.py",
-    "linha": 123
+    "linha": 124
    }
   ],
   "testsubmitmultipleoptionsandcoords": [
@@ -48622,7 +49596,7 @@
     "nome": "test_submit_options_then_coords_separate",
     "tipo": "def",
     "onde": "tests/test_cogo_cpoint_fix.py",
-    "linha": 101
+    "linha": 102
    }
   ],
   "testsuggestercatalogisaplainmethod": [
@@ -49102,7 +50076,7 @@
     "nome": "test_ui_module_has_no_undefined_names_and_install_sets_opener",
     "tipo": "def",
     "onde": "tests/test_cogo_d2.py",
-    "linha": 421
+    "linha": 422
    }
   ],
   "testunassignedgoestooutros": [
@@ -49761,7 +50735,13 @@
    {
     "nome": "TEXT_EXT",
     "tipo": "const",
-    "onde": "mapear_vitacad.py",
+    "onde": "tools/condensar_vitacad.py",
+    "linha": 57
+   },
+   {
+    "nome": "TEXT_EXT",
+    "tipo": "const",
+    "onde": "tools/mapear_vitacad.py",
     "linha": 16
    }
   ],
@@ -49880,13 +50860,13 @@
     "nome": "_thread",
     "tipo": "attr",
     "onde": "core/rtk_ntrip.py:NtripClient",
-    "linha": 85
+    "linha": 86
    },
    {
     "nome": "_thread",
     "tipo": "attr",
     "onde": "core/rtk_ntrip.py:RealTimeProcessor",
-    "linha": 331
+    "linha": 342
    }
   ],
   "tick": [
@@ -50639,6 +51619,14 @@
     "linha": 51
    }
   ],
+  "trackedfiles": [
+   {
+    "nome": "tracked_files",
+    "tipo": "def",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 701
+   }
+  ],
   "trackingangle": [
    {
     "nome": "_tracking_angle",
@@ -50762,7 +51750,7 @@
     "nome": "trim_mode",
     "tipo": "attr",
     "onde": "core/chamfer_cmd.py:ChamferSession",
-    "linha": 70
+    "linha": 72
    }
   ],
   "trimwords": [
@@ -50795,6 +51783,14 @@
     "tipo": "def",
     "onde": "core/dimstyle_mgr.py",
     "linha": 24
+   }
+  ],
+  "tryimport": [
+   {
+    "nome": "try_import",
+    "tipo": "def",
+    "onde": "core/diag_sistema.py",
+    "linha": 103
    }
   ],
   "ts": [
@@ -51279,6 +52275,14 @@
     "linha": 354
    }
   ],
+  "updateconfigurationfiles": [
+   {
+    "nome": "update_configuration_files",
+    "tipo": "def",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 676
+   }
+  ],
   "updatecurrent": [
    {
     "nome": "update_current",
@@ -51293,6 +52297,14 @@
     "tipo": "method",
     "onde": "core/gpkg.py:GeoPackage",
     "linha": 564
+   }
+  ],
+  "updatentrip": [
+   {
+    "nome": "update_ntrip",
+    "tipo": "def",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 1189
    }
   ],
   "updatepreview": [
@@ -51382,7 +52394,7 @@
     "nome": "user_agent",
     "tipo": "attr",
     "onde": "core/rtk_ntrip.py:NtripClient",
-    "linha": 85
+    "linha": 86
    }
   ],
   "userdir": [
@@ -51583,6 +52595,14 @@
     "linha": 145
    }
   ],
+  "validatepythonsyntax": [
+   {
+    "nome": "validate_python_syntax",
+    "tipo": "def",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 1229
+   }
+  ],
   "validname": [
    {
     "nome": "valid_name",
@@ -51764,6 +52784,12 @@
     "nome": "VERSAO",
     "tipo": "const",
     "onde": "condensar_vitacad.py",
+    "linha": 53
+   },
+   {
+    "nome": "VERSAO",
+    "tipo": "const",
+    "onde": "tools/condensar_vitacad.py",
     "linha": 53
    }
   ],
@@ -52297,6 +53323,12 @@
     "tipo": "const",
     "onde": "condensar_vitacad.py",
     "linha": 63
+   },
+   {
+    "nome": "WEAK_VARS",
+    "tipo": "const",
+    "onde": "tools/condensar_vitacad.py",
+    "linha": 63
    }
   ],
   "weightpx": [
@@ -52513,6 +53545,14 @@
     "linha": 34
    }
   ],
+  "workingtreechanges": [
+   {
+    "nome": "working_tree_changes",
+    "tipo": "def",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 549
+   }
+  ],
   "worldext": [
    {
     "nome": "WORLD_EXT",
@@ -52703,7 +53743,7 @@
    {
     "nome": "write_file",
     "tipo": "def",
-    "onde": "aplicar_cogo_cpoint_fix.py",
+    "onde": "archive/patches/aplicar_cogo_cpoint_fix.py",
     "linha": 16
    }
   ],
@@ -52713,6 +53753,14 @@
     "tipo": "def",
     "onde": "tests/test_cogo_d3.py",
     "linha": 121
+   }
+  ],
+  "writeifchanged": [
+   {
+    "nome": "write_if_changed",
+    "tipo": "def",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 661
    }
   ],
   "writekml": [
@@ -52729,6 +53777,14 @@
     "tipo": "def",
     "onde": "core/legal_io.py",
     "linha": 36
+   }
+  ],
+  "writereport": [
+   {
+    "nome": "write_report",
+    "tipo": "def",
+    "onde": "tools/estabilizacao_a.py",
+    "linha": 1558
    }
   ],
   "writertf": [

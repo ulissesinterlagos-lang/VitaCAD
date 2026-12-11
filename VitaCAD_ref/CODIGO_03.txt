@@ -1,5 +1,5 @@
 
-#### FILE extensions/gerador_plantas_topograficas.py.py | ENXUTO (sem comentarios/docstrings) | 1591 linhas | sha1 6519cab766
+#### FILE extensions/gerador_plantas_topograficas.py.py | ENXUTO (sem comentarios/docstrings) | 1591 linhas | sha1 449eab53f7
 import importlib
 import io
 import math
@@ -1455,59 +1455,12 @@ def register(ext):
     )
 #### END FILE extensions/gerador_plantas_topograficas.py.py
 
-#### FILE extensions/startup.py | ENXUTO (sem comentarios/docstrings) | 13 linhas | sha1 631afec755
+#### FILE extensions/startup.py | ENXUTO (sem comentarios/docstrings) | 13 linhas | sha1 6cde3f22e6
 def register(ext):
     ext.log("startup.py carregado (api v%d)" % ext.api_version)
 #### END FILE extensions/startup.py
 
-#### FILE fix_install.py | ENXUTO (sem comentarios/docstrings) | 20 linhas | sha1 6e58d954cf
-with open('model/certificacao.py', 'r', encoding='utf-8') as f:
-    content = f.read()
-new_content = content[:-1] + '''
-def install(win):
-    """Instala o comando CERTIFICACAO no gerenciador de comandos."""
-    try:
-        from core.command_manager import ALIASES
-        if "CERTIFICACAO" not in ALIASES:
-            ALIASES["CERTIFICACAO"] = "CERTIFICACAO"
-            ALIASES["CERT"] = "CERTIFICACAO"
-    except Exception:
-        pass
-}'''
-with open('model/certificacao.py', 'w', encoding='utf-8') as f:
-    f.write(new_content)
-print('Done')
-#### END FILE fix_install.py
-
-#### FILE fix_install2.py | ENXUTO (sem comentarios/docstrings) | 20 linhas | sha1 6e58d954cf
-with open('model/certificacao.py', 'r', encoding='utf-8') as f:
-    content = f.read()
-new_content = content[:-1] + '''
-def install(win):
-    """Instala o comando CERTIFICACAO no gerenciador de comandos."""
-    try:
-        from core.command_manager import ALIASES
-        if "CERTIFICACAO" not in ALIASES:
-            ALIASES["CERTIFICACAO"] = "CERTIFICACAO"
-            ALIASES["CERT"] = "CERTIFICACAO"
-    except Exception:
-        pass
-}'''
-with open('model/certificacao.py', 'w', encoding='utf-8') as f:
-    f.write(new_content)
-print('Done')
-#### END FILE fix_install2.py
-
-#### FILE fix_install3.py | ENXUTO (sem comentarios/docstrings) | 9 linhas | sha1 20ef840afb
-with open('model/certificacao.py', 'r', encoding='utf-8') as f:
-    content = f.read()
-new_content = content[:-1] + '\n\ndef install(win):\n    """Instala o comando CERTIFICACAO no gerenciador de comandos."""\n    try:\n        from core.command_manager import ALIASES\n        if "CERTIFICACAO" not in ALIASES:\n            ALIASES["CERTIFICACAO"] = "CERTIFICACAO"\n            ALIASES["CERT"] = "CERTIFICACAO"\n    except Exception:\n        pass\n}'
-with open('model/certificacao.py', 'w', encoding='utf-8') as f:
-    f.write(new_content)
-print('Done')
-#### END FILE fix_install3.py
-
-#### FILE hatch_variantes.py | ENXUTO (sem comentarios/docstrings) | 95 linhas | sha1 f4860b6121
+#### FILE hatch_variantes.py | ENXUTO (sem comentarios/docstrings) | 95 linhas | sha1 6870d3b1d5
 import os
 import sys
 NOTES = {
@@ -1587,7 +1540,7 @@ if __name__ == "__main__":
     sys.exit(main(sys.argv))
 #### END FILE hatch_variantes.py
 
-#### FILE main.py | ENXUTO (sem comentarios/docstrings) | 341 linhas | sha1 8c12053354
+#### FILE main.py | ENXUTO (sem comentarios/docstrings) | 346 linhas | sha1 17c2df1a11
 import sys
 from PySide6.QtWidgets import QApplication
 from ui.main_window_ext import VitaCADExtWindow as VitaCADMainWindow
@@ -1918,173 +1871,22 @@ def main() -> int:
         project_mode.install(win)
     except Exception as exc:
         print("VitaCAD PROJECT MODE indisponivel:", exc)
+    try:
+        from core import diag_sistema
+        diag_sistema.install(win)
+    except Exception as exc:
+        print("VitaCAD DIAG SISTEMA indisponivel:", exc)
     win.show()
     return app.exec()
 if __name__ == "__main__":
     raise SystemExit(main())
 #### END FILE main.py
 
-#### FILE mapear_vitacad.py | ENXUTO (sem comentarios/docstrings) | 182 linhas | sha1 384748e166
-import argparse, ast, hashlib, os, pathlib, platform, re, sys
-SKIP_DIRS = {"__pycache__", ".git", ".venv", "venv", "node_modules", ".pytest_cache", "build", "dist",
-             ".idea", ".vscode", ".mypy_cache"}
-TEXT_EXT = {".py", ".md", ".txt", ".json", ".toml", ".ini", ".cfg", ".qss", ".bat", ".ps1", ".csv", ".yml", ".yaml"}
-BIN_NOTE = {".dxf", ".png", ".jpg", ".pdf", ".zip", ".gguf", ".pyc", ".exe", ".dll", ".ods", ".docx"}
-MAX_FILE_KB = 600
-def sha(b):
-    return hashlib.sha1(b).hexdigest()[:10]
-def outline(text):
-    try:
-        tree = ast.parse(text)
-    except SyntaxError as e:
-        return ["  !! SyntaxError linha %s: %s" % (e.lineno, e.msg)], set()
-    out, imports = [], set()
-    for n in tree.body:
-        if isinstance(n, ast.ClassDef):
-            bases = ", ".join(ast.unparse(b) for b in n.bases)
-            out.append("  class %s(%s)  L%d-%d" % (n.name, bases, n.lineno, n.end_lineno))
-            for m in n.body:
-                if isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                    out.append("    def %s  L%d-%d" % (m.name, m.lineno, m.end_lineno))
-        elif isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            out.append("  def %s  L%d-%d" % (n.name, n.lineno, n.end_lineno))
-        elif isinstance(n, ast.Assign):
-            for t in n.targets:
-                if isinstance(t, ast.Name) and t.id.isupper():
-                    out.append("  const %s  L%d" % (t.id, n.lineno))
-    for n in ast.walk(tree):
-        if isinstance(n, ast.Import):
-            imports.update(a.name for a in n.names)
-        elif isinstance(n, ast.ImportFrom) and n.module:
-            imports.add(n.module + ("" if not n.names else ""))
-            for a in n.names:
-                imports.add(n.module + "." + a.name)
-    return out, imports
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--root", default=".")
-    ap.add_argument("--max-kb", type=int, default=1200)
-    ap.add_argument("--so-indice", action="store_true")
-    a = ap.parse_args()
-    root = pathlib.Path(a.root).resolve()
-    if not (root / "ui").is_dir():
-        sys.exit("Rode dentro da pasta raiz do projeto (a que contem ui\\) ou use --root. Atual: %s" % root)
-    files = []
-    for dp, dns, fns in os.walk(root):
-        dns[:] = sorted(d for d in dns if d not in SKIP_DIRS)
-        for fn in sorted(fns):
-            p = pathlib.Path(dp) / fn
-            files.append(p)
-    idx = []
-    idx.append("VITACAD - INDICE DA VERSAO ATUAL")
-    idx.append("raiz: %s" % root)
-    idx.append("python: %s | so: %s" % (sys.version.split()[0], platform.platform()))
-    try:
-        import PySide6
-        idx.append("PySide6: %s" % PySide6.__version__)
-    except Exception as e:
-        idx.append("PySide6: nao importa (%s)" % e)
-    for mod in ("llama_cpp", "serial", "pytest"):
-        try:
-            m = __import__(mod)
-            idx.append("%s: %s" % (mod, getattr(m, "__version__", "ok")))
-        except Exception:
-            idx.append("%s: ausente" % mod)
-    idx.append("")
-    idx.append("== ARVORE (tamanho em bytes | linhas | sha1) ==")
-    local_mods = {}
-    entries = []
-    for p in files:
-        rel = p.relative_to(root).as_posix()
-        raw = p.read_bytes()
-        ext = p.suffix.lower()
-        lines = raw.count(b"\n") + (1 if raw and not raw.endswith(b"\n") else 0) if ext in TEXT_EXT else 0
-        idx.append("%-58s %9d %6d  %s" % (rel, len(raw), lines, sha(raw)))
-        entries.append((rel, p, raw, ext))
-        if ext == ".py":
-            local_mods[rel[:-3].replace("/", ".")] = rel
-    idx.append("")
-    idx.append("== DUPLICATAS DE NOME (mesmo arquivo em pastas diferentes) ==")
-    seen = {}
-    for rel, *_ in entries:
-        seen.setdefault(os.path.basename(rel), []).append(rel)
-    dup = {k: v for k, v in seen.items() if len(v) > 1 and k != "__init__.py"}
-    idx.extend("  %s: %s" % (k, ", ".join(v)) for k, v in sorted(dup.items())) if dup else idx.append("  nenhuma")
-    idx.append("")
-    idx.append("== ESQUELETO DOS .py (classes, funcoes, constantes, linhas) + imports locais ==")
-    texts = {}
-    for rel, p, raw, ext in entries:
-        if ext != ".py":
-            continue
-        text = raw.decode("utf-8", errors="replace").replace("\r\n", "\n")
-        texts[rel] = text
-        out, imps = outline(text)
-        loc = sorted(i for i in imps if i in local_mods or i.rsplit(".", 1)[0] in local_mods)
-        idx.append("")
-        idx.append("# %s  (%d linhas)" % (rel, text.count("\n") + 1))
-        if loc:
-            idx.append("  usa: " + ", ".join(loc))
-        idx.extend(out)
-    idx.append("")
-    idx.append("== PONTOS CRITICOS (grep) ==")
-    pats = [r"def _on_(new|open|save|print|import)", r"def import_dxf|def export_dxf", r"room_rect", r"file_ops|doc_ops|docfile_ops|dxf_read|plot_setup|print_dialog",
-            r"setSceneRect|_ensure_scene_bounds|def zoom_extents|def zoom_window", r"Ctrl\+[NOPS]\b", r"class VitaCAD\w*Window", r"QGraphicsScene\(", r"CommandManager\w*\(",
-            r"def (start|submit)\(self"]
-    for pt in pats:
-        rx = re.compile(pt)
-        idx.append("")
-        idx.append("[%s]" % pt)
-        n = 0
-        for rel, text in texts.items():
-            for i, ln in enumerate(text.split("\n"), 1):
-                if rx.search(ln):
-                    idx.append("  %s:%d: %s" % (rel, i, ln.strip()[:150]))
-                    n += 1
-                    if n > 80:
-                        break
-            if n > 80:
-                idx.append("  ... (truncado)")
-                break
-    (root / "VitaCAD_mapa_indice.txt").write_text("\n".join(idx) + "\n", encoding="utf-8")
-    print("Indice: VitaCAD_mapa_indice.txt (%d arquivos)" % len(entries))
-    if a.so_indice:
-        return
-    limit = a.max_kb * 1024
-    part, buf, size = 1, [], 0
-    def flush():
-        nonlocal part, buf, size
-        if not buf:
-            return
-        name = "VitaCAD_mapa_parte%02d.txt" % part
-        (root / name).write_text("".join(buf), encoding="utf-8")
-        print("Gerado:", name, "%d KB" % (size // 1024))
-        part += 1
-        buf, size = [], 0
-    order = sorted(entries, key=lambda e: (0 if e[3] == ".py" and "/" not in e[0] else 1, e[0]))
-    for rel, p, raw, ext in order:
-        if rel.startswith("VitaCAD_mapa_"):
-            continue
-        if ext in BIN_NOTE or ext not in TEXT_EXT:
-            blk = "\n===== FILE: %s | BINARIO/IGNORADO | %d bytes | %s =====\n" % (rel, len(raw), sha(raw))
-        elif len(raw) > MAX_FILE_KB * 1024:
-            blk = "\n===== FILE: %s | MUITO GRANDE (%d bytes) | %s | omitido =====\n" % (rel, len(raw), sha(raw))
-        else:
-            text = raw.decode("utf-8", errors="replace").replace("\r\n", "\n")
-            blk = "\n===== FILE: %s | %d bytes | %s =====\n%s\n===== END FILE: %s =====\n" % (rel, len(raw), sha(raw), text, rel)
-        if size and size + len(blk.encode("utf-8")) > limit:
-            flush()
-        buf.append(blk)
-        size += len(blk.encode("utf-8"))
-    flush()
-    print("Pronto. Anexe VitaCAD_mapa_indice.txt e todas as VitaCAD_mapa_parteNN.txt ao chat.")
-main()
-#### END FILE mapear_vitacad.py
-
-#### FILE model/__init__.py | ENXUTO (sem comentarios/docstrings) | 1 linhas | sha1 adc83b19e7
+#### FILE model/__init__.py | ENXUTO (sem comentarios/docstrings) | 1 linhas | sha1 ba8ab5a028
 
 #### END FILE model/__init__.py
 
-#### FILE model/app_rl.py | ENXUTO (sem comentarios/docstrings) | 454 linhas | sha1 e1aebf372f
+#### FILE model/app_rl.py | ENXUTO (sem comentarios/docstrings) | 454 linhas | sha1 fb2e3daf61
 from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import Enum
@@ -2383,7 +2185,7 @@ def analisar_app_rl_completo(model, bioma: str = "mata_atlantica") -> Dict:
     }
 #### END FILE model/app_rl.py
 
-#### FILE model/area_ops.py | ENXUTO (sem comentarios/docstrings) | 137 linhas | sha1 d02e66204a
+#### FILE model/area_ops.py | ENXUTO (sem comentarios/docstrings) | 137 linhas | sha1 527230ccab
 from __future__ import annotations
 import math
 def area_gauss(pts) -> float:
@@ -2495,7 +2297,7 @@ def divide_through_point(pts, target_area, pivot, iterations=80):
     return _clip(pts, nrm, t, True), _clip(pts, nrm, t, False), cut_segment(pts, nrm, t)
 #### END FILE model/area_ops.py
 
-#### FILE model/cad_model.py | ENXUTO (sem comentarios/docstrings) | 447 linhas | sha1 5a17555f23
+#### FILE model/cad_model.py | ENXUTO (sem comentarios/docstrings) | 447 linhas | sha1 80c393b8de
 from __future__ import annotations
 import copy
 import itertools
@@ -2902,7 +2704,7 @@ class CADModel:
         self.entities = copy.deepcopy(snap)
 #### END FILE model/cad_model.py
 
-#### FILE model/cad_model_dim2.py | ENXUTO (sem comentarios/docstrings) | 121 linhas | sha1 55271649db
+#### FILE model/cad_model_dim2.py | ENXUTO (sem comentarios/docstrings) | 121 linhas | sha1 21346ae41e
 from __future__ import annotations
 import copy
 import math
@@ -3012,7 +2814,7 @@ class CADModelDim2(_Base):
         super().restore(snap)
 #### END FILE model/cad_model_dim2.py
 
-#### FILE model/cad_model_ext.py | ENXUTO (sem comentarios/docstrings) | 418 linhas | sha1 91e683e3ac
+#### FILE model/cad_model_ext.py | ENXUTO (sem comentarios/docstrings) | 418 linhas | sha1 b82ab2d076
 from __future__ import annotations
 import copy
 import math
@@ -3381,7 +3183,7 @@ class CADModelEx(CADModel):
         return super().extend(picked_id, click, boundary_ids)
 #### END FILE model/cad_model_ext.py
 
-#### FILE model/cad_model_fase3.py | ENXUTO (sem comentarios/docstrings) | 134 linhas | sha1 d2e3933ad1
+#### FILE model/cad_model_fase3.py | ENXUTO (sem comentarios/docstrings) | 134 linhas | sha1 4a6c560efd
 from __future__ import annotations
 import copy
 import math
@@ -3503,7 +3305,7 @@ class CADModelFase3(_Base):
         super().restore(snap)
 #### END FILE model/cad_model_fase3.py
 
-#### FILE model/cad_model_fase4.py | ENXUTO (sem comentarios/docstrings) | 282 linhas | sha1 e7679a98d9
+#### FILE model/cad_model_fase4.py | ENXUTO (sem comentarios/docstrings) | 282 linhas | sha1 69b048f742
 from __future__ import annotations
 import copy
 try:
@@ -3754,7 +3556,7 @@ class CADModelFase4(_Base):
         super().restore(snap)
 #### END FILE model/cad_model_fase4.py
 
-#### FILE model/cad_model_legal.py | ENXUTO (sem comentarios/docstrings) | 131 linhas | sha1 26335bc994
+#### FILE model/cad_model_legal.py | ENXUTO (sem comentarios/docstrings) | 131 linhas | sha1 d41d69a34e
 from __future__ import annotations
 import copy
 try:
@@ -3870,7 +3672,7 @@ class CADModelLegal(_Base):
         super().restore(snap)
 #### END FILE model/cad_model_legal.py
 
-#### FILE model/cad_model_topo.py | ENXUTO (sem comentarios/docstrings) | 213 linhas | sha1 e83cfd65b7
+#### FILE model/cad_model_topo.py | ENXUTO (sem comentarios/docstrings) | 213 linhas | sha1 9ea2e2d386
 from __future__ import annotations
 import copy
 from dataclasses import dataclass, field
@@ -4056,7 +3858,7 @@ class CADModelTopo(CADModelEx):
         super().restore(snap)
 #### END FILE model/cad_model_topo.py
 
-#### FILE model/cad_model_topo2.py | ENXUTO (sem comentarios/docstrings) | 128 linhas | sha1 43bac6100b
+#### FILE model/cad_model_topo2.py | ENXUTO (sem comentarios/docstrings) | 128 linhas | sha1 acc056aa57
 from __future__ import annotations
 import copy
 try:
@@ -4172,7 +3974,7 @@ class CADModelTopo2(_Base):
         super().restore(snap)
 #### END FILE model/cad_model_topo2.py
 
-#### FILE model/cad_tools.py | ENXUTO (sem comentarios/docstrings) | 279 linhas | sha1 6a476f2fda
+#### FILE model/cad_tools.py | ENXUTO (sem comentarios/docstrings) | 279 linhas | sha1 61af91353f
 from __future__ import annotations
 import math
 def area(pts):
@@ -4415,7 +4217,7 @@ def _clip_to_block(subject, block):
     return out if len(out) >= 3 else []
 #### END FILE model/cad_tools.py
 
-#### FILE model/cartas_anuencia.py | ENXUTO (sem comentarios/docstrings) | 728 linhas | sha1 b8f48157f1
+#### FILE model/cartas_anuencia.py | ENXUTO (sem comentarios/docstrings) | 728 linhas | sha1 60d21bf27d
 from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import Enum
@@ -5421,7 +5223,7 @@ def install(win):
         pass
 #### END FILE model/certificacao.py
 
-#### FILE model/clothoid.py | ENXUTO (sem comentarios/docstrings) | 152 linhas | sha1 19155cb990
+#### FILE model/clothoid.py | ENXUTO (sem comentarios/docstrings) | 152 linhas | sha1 d489c045ac
 from __future__ import annotations
 import math
 def _simpson(f, a, b, n):
@@ -5546,7 +5348,7 @@ def clothoid_report(res):
     return chr(10).join(L) + chr(10)
 #### END FILE model/clothoid.py
 
-#### FILE model/contour_smooth.py | ENXUTO (sem comentarios/docstrings) | 93 linhas | sha1 8f5debf57e
+#### FILE model/contour_smooth.py | ENXUTO (sem comentarios/docstrings) | 93 linhas | sha1 ee90b6e560
 from __future__ import annotations
 import math
 def chaikin(pts, iterations=2, closed=False):
@@ -5629,7 +5431,7 @@ def label_contours(levels, spacing=120.0, text_h=3.0, min_len=40.0,
     return out
 #### END FILE model/contour_smooth.py
 
-#### FILE model/coordparse.py | ENXUTO (sem comentarios/docstrings) | 322 linhas | sha1 04629ac210
+#### FILE model/coordparse.py | ENXUTO (sem comentarios/docstrings) | 322 linhas | sha1 538c205da3
 from __future__ import annotations
 import math
 import re
@@ -5903,7 +5705,7 @@ def find_coordinates(text, datum="SIRGAS2000", zone=None):
     return allc, info
 #### END FILE model/coordparse.py
 
-#### FILE model/coordsys.py | ENXUTO (sem comentarios/docstrings) | 108 linhas | sha1 986a604a40
+#### FILE model/coordsys.py | ENXUTO (sem comentarios/docstrings) | 108 linhas | sha1 807fb5f65c
 from __future__ import annotations
 import math
 DATUMS = {
@@ -5998,7 +5800,7 @@ def apply_helmert(pts, par):
     return [(a * x - b * y + tx, b * x + a * y + ty) for x, y in pts]
 #### END FILE model/coordsys.py
 
-#### FILE model/dim_advanced.py | ENXUTO (sem comentarios/docstrings) | 91 linhas | sha1 0cd57e940b
+#### FILE model/dim_advanced.py | ENXUTO (sem comentarios/docstrings) | 91 linhas | sha1 480b13ed05
 from __future__ import annotations
 import math
 def _ang(vertex, p):
@@ -6070,7 +5872,7 @@ def dim_report(rows, title="COTAS"):
     return chr(10).join(L) + chr(10)
 #### END FILE model/dim_advanced.py
 
-#### FILE model/dim_render.py | ENXUTO (sem comentarios/docstrings) | 147 linhas | sha1 f05c9e404b
+#### FILE model/dim_render.py | ENXUTO (sem comentarios/docstrings) | 147 linhas | sha1 aaf9023fa6
 from __future__ import annotations
 import math
 from dataclasses import dataclass
@@ -6195,7 +5997,7 @@ def styled_primitives(e, st):
     return out
 #### END FILE model/dim_render.py
 
-#### FILE model/dimension.py | ENXUTO (sem comentarios/docstrings) | 95 linhas | sha1 2bc5222c12
+#### FILE model/dimension.py | ENXUTO (sem comentarios/docstrings) | 95 linhas | sha1 f3f2ec15c7
 from __future__ import annotations
 import math
 from dataclasses import dataclass, field
@@ -6279,7 +6081,7 @@ def primitives(e):
     return out
 #### END FILE model/dimension.py
 
-#### FILE model/dimstyle.py | ENXUTO (sem comentarios/docstrings) | 129 linhas | sha1 a65772f123
+#### FILE model/dimstyle.py | ENXUTO (sem comentarios/docstrings) | 129 linhas | sha1 d3e92009f5
 from __future__ import annotations
 from dataclasses import asdict, dataclass
 @dataclass
@@ -6396,7 +6198,7 @@ class StyleBook:
         return True
 #### END FILE model/dimstyle.py
 
-#### FILE model/dimstyle_ext.py | ENXUTO (sem comentarios/docstrings) | 383 linhas | sha1 0585fa8a57
+#### FILE model/dimstyle_ext.py | ENXUTO (sem comentarios/docstrings) | 383 linhas | sha1 7123c0a092
 from __future__ import annotations
 import math
 import re
@@ -6727,7 +6529,7 @@ class StyleBookEx(StyleBook):
         return ok
 #### END FILE model/dimstyle_ext.py
 
-#### FILE model/geodesy.py | ENXUTO (sem comentarios/docstrings) | 167 linhas | sha1 18678516bc
+#### FILE model/geodesy.py | ENXUTO (sem comentarios/docstrings) | 167 linhas | sha1 c5c3f120ae
 from __future__ import annotations
 import math
 DATUMS = {
@@ -6870,7 +6672,7 @@ def apply_helmert(pts, par):
     return [(a * x - b * y + tx, b * x + a * y + ty) for x, y in pts]
 #### END FILE model/geodesy.py
 
-#### FILE model/geom.py | ENXUTO (sem comentarios/docstrings) | 156 linhas | sha1 e22b265858
+#### FILE model/geom.py | ENXUTO (sem comentarios/docstrings) | 156 linhas | sha1 31cfab9179
 from __future__ import annotations
 import math
 Point = tuple[float, float]
@@ -7002,7 +6804,7 @@ def arc_samples(p1, p2, p3, n: int = 32):
     return out
 #### END FILE model/geom.py
 
-#### FILE model/hatch.py | ENXUTO (sem comentarios/docstrings) | 58 linhas | sha1 7b61b20b4e
+#### FILE model/hatch.py | ENXUTO (sem comentarios/docstrings) | 58 linhas | sha1 a9698eb7f9
 from __future__ import annotations
 import math
 MAX_LINES = 4000
@@ -7054,7 +6856,7 @@ def circle_polygon(center, radius, n: int = 64):
              cy + radius * math.sin(2 * math.pi * i / n)) for i in range(n)]
 #### END FILE model/hatch.py
 
-#### FILE model/hatch_patterns.py | ENXUTO (sem comentarios/docstrings) | 168 linhas | sha1 95e23a1524
+#### FILE model/hatch_patterns.py | ENXUTO (sem comentarios/docstrings) | 168 linhas | sha1 08bc7dd145
 from __future__ import annotations
 import math
 MAX_SEGMENTS = 9000
@@ -7201,7 +7003,7 @@ def pattern_lines(rings, name="ANSI31", scale=1.0, angle_offset=0.0):
     return out[:MAX_SEGMENTS]
 #### END FILE model/hatch_patterns.py
 
-#### FILE model/intersection.py | ENXUTO (sem comentarios/docstrings) | 111 linhas | sha1 4256bd7ec8
+#### FILE model/intersection.py | ENXUTO (sem comentarios/docstrings) | 111 linhas | sha1 6a8649c486
 from __future__ import annotations
 import math
 def _unit(dx, dy):
@@ -7296,7 +7098,7 @@ def intersection_report(res, radius):
     return chr(10).join(L) + chr(10)
 #### END FILE model/intersection.py
 
-#### FILE model/legal.py | ENXUTO (sem comentarios/docstrings) | 281 linhas | sha1 540599f1c9
+#### FILE model/legal.py | ENXUTO (sem comentarios/docstrings) | 281 linhas | sha1 505c18097c
 from __future__ import annotations
 import math
 import re
@@ -7539,7 +7341,7 @@ def diagnose(res, preset="Urbano (conferencia)", tol=None):
             "vertices": len(res.points), "avisos": list(res.warnings)}
 #### END FILE model/legal.py
 
-#### FILE model/linetypes.py | ENXUTO (sem comentarios/docstrings) | 19 linhas | sha1 18e1ae9068
+#### FILE model/linetypes.py | ENXUTO (sem comentarios/docstrings) | 19 linhas | sha1 76cbafcb44
 from __future__ import annotations
 LINETYPES: dict[str, list[float]] = {
     "CONTINUOUS": [], "DASHED": [6.0, 3.0], "HIDDEN": [3.0, 2.0],
@@ -7555,7 +7357,7 @@ def weight_px(mm: float) -> int:
     return max(1, int(round(float(mm) * 4.0)))
 #### END FILE model/linetypes.py
 
-#### FILE model/memoparse.py | ENXUTO (sem comentarios/docstrings) | 224 linhas | sha1 a3102ef10b
+#### FILE model/memoparse.py | ENXUTO (sem comentarios/docstrings) | 224 linhas | sha1 1946e22ed5
 from __future__ import annotations
 import re
 from model.legal import DEGCH, Element, az_to_rumo, num, parse_angle, rumo_to_az
@@ -7763,7 +7565,7 @@ def elements_to_text(elements):
     return chr(10).join(out)
 #### END FILE model/memoparse.py
 
-#### FILE model/mmq.py | ENXUTO (sem comentarios/docstrings) | 695 linhas | sha1 f8012235d6
+#### FILE model/mmq.py | ENXUTO (sem comentarios/docstrings) | 695 linhas | sha1 78f9502344
 from __future__ import annotations
 import math
 from dataclasses import dataclass, field
@@ -8240,7 +8042,7 @@ if __name__ == "__main__":
         print(f"\nOutliers detectados: {result.outlier_indices}")
 #### END FILE model/mmq.py
 
-#### FILE model/orcamento.py | ENXUTO (sem comentarios/docstrings) | 194 linhas | sha1 8661eca429
+#### FILE model/orcamento.py | ENXUTO (sem comentarios/docstrings) | 194 linhas | sha1 5652bd4509
 import csv
 import io
 import json
@@ -8398,7 +8200,7 @@ def carregar_json(path):
         return estado_de_json(json.load(fh))
 #### END FILE model/orcamento.py
 
-#### FILE model/paperspace.py | ENXUTO (sem comentarios/docstrings) | 134 linhas | sha1 45217f13c1
+#### FILE model/paperspace.py | ENXUTO (sem comentarios/docstrings) | 134 linhas | sha1 186f1b6d27
 from __future__ import annotations
 import math
 from dataclasses import dataclass, field
@@ -8504,7 +8306,7 @@ def layout_report(layout):
     return chr(10).join(L) + chr(10)
 #### END FILE model/paperspace.py
 
-#### FILE model/pointcloud.py | ENXUTO (sem comentarios/docstrings) | 135 linhas | sha1 be3d44990d
+#### FILE model/pointcloud.py | ENXUTO (sem comentarios/docstrings) | 135 linhas | sha1 82071b2b20
 from __future__ import annotations
 import math
 import struct
@@ -8618,7 +8420,7 @@ def cloud_report(pts, meta=None):
     return chr(10).join(L) + chr(10)
 #### END FILE model/pointcloud.py
 
-#### FILE model/quantities.py | ENXUTO (sem comentarios/docstrings) | 94 linhas | sha1 31ee9133a0
+#### FILE model/quantities.py | ENXUTO (sem comentarios/docstrings) | 94 linhas | sha1 d96fc9405f
 from __future__ import annotations
 import math
 from model import survey
@@ -8703,7 +8505,7 @@ def NL_JOIN(seq):
     return chr(10).join(seq)
 #### END FILE model/quantities.py
 
-#### FILE model/rectify.py | ENXUTO (sem comentarios/docstrings) | 141 linhas | sha1 d10394c811
+#### FILE model/rectify.py | ENXUTO (sem comentarios/docstrings) | 141 linhas | sha1 8a675d4c81
 from __future__ import annotations
 import math
 from model.cad_tools import align_transform, apply_transform
@@ -8824,7 +8626,7 @@ def rectification_report(cmp_res, fit=None, title="RETIFICACAO DE MATRICULA"):
     return chr(10).join(L) + chr(10)
 #### END FILE model/rectify.py
 
-#### FILE model/registry.py | ENXUTO (sem comentarios/docstrings) | 120 linhas | sha1 69a64f9e1d
+#### FILE model/registry.py | ENXUTO (sem comentarios/docstrings) | 120 linhas | sha1 e6069a4f5e
 from __future__ import annotations
 import json
 import os
@@ -8929,7 +8731,7 @@ class Registry:
         return n
 #### END FILE model/registry.py
 
-#### FILE model/roadway.py | ENXUTO (sem comentarios/docstrings) | 94 linhas | sha1 67f691821b
+#### FILE model/roadway.py | ENXUTO (sem comentarios/docstrings) | 94 linhas | sha1 d3de9d8ac8
 from __future__ import annotations
 import math
 def circular_curve(delta_deg, radius):
@@ -9009,7 +8811,7 @@ def vertical_table(vc, step=20.0):
     return rows
 #### END FILE model/roadway.py
 
-#### FILE model/roadwork.py | ENXUTO (sem comentarios/docstrings) | 122 linhas | sha1 b029a95561
+#### FILE model/roadwork.py | ENXUTO (sem comentarios/docstrings) | 122 linhas | sha1 32ec52f44a
 from __future__ import annotations
 import math
 from model.terrain import cross_section, section_areas
@@ -9116,7 +8918,7 @@ def service_note(res, title="NOTA DE SERVICO - TERRAPLANAGEM"):
     return chr(10).join(L) + chr(10)
 #### END FILE model/roadwork.py
 
-#### FILE model/sheet.py | ENXUTO (sem comentarios/docstrings) | 112 linhas | sha1 23e5a9e51c
+#### FILE model/sheet.py | ENXUTO (sem comentarios/docstrings) | 112 linhas | sha1 75fa768cdf
 from __future__ import annotations
 import math
 SIZES = {"A0": (1189.0, 841.0), "A1": (841.0, 594.0), "A2": (594.0, 420.0),
@@ -9210,7 +9012,7 @@ def legend(entries, origin, height=5.0, width=40.0):
     return prims
 #### END FILE model/sheet.py
 
-#### FILE model/sig_advanced.py | ENXUTO (sem comentarios/docstrings) | 169 linhas | sha1 1098615693
+#### FILE model/sig_advanced.py | ENXUTO (sem comentarios/docstrings) | 169 linhas | sha1 a6d2aaeab9
 from __future__ import annotations
 import json
 import math
@@ -9356,7 +9158,7 @@ def earth_url(lat, lon, zoom=18):
     return "https://earth.google.com/web/@" + f"{lat:.8f},{lon:.8f},0a,1000d,35y,0h,0t,0r"
 #### END FILE model/sig_advanced.py
 
-#### FILE model/superelev.py | ENXUTO (sem comentarios/docstrings) | 106 linhas | sha1 cf4f6ff805
+#### FILE model/superelev.py | ENXUTO (sem comentarios/docstrings) | 106 linhas | sha1 b27d26c8d0
 from __future__ import annotations
 import math
 TABLE = {
@@ -9438,7 +9240,7 @@ def superelev_report(res, e_pct, speed, radius, lanes):
     return chr(10).join(L) + chr(10)
 #### END FILE model/superelev.py
 
-#### FILE model/survey.py | ENXUTO (sem comentarios/docstrings) | 217 linhas | sha1 6e8c07f749
+#### FILE model/survey.py | ENXUTO (sem comentarios/docstrings) | 217 linhas | sha1 37906bed47
 from __future__ import annotations
 import math
 from dataclasses import dataclass, field
@@ -9620,7 +9422,7 @@ def level_run(start_z, sights, close_z=None, adjust=True) -> LevelResult:
     return res
 #### END FILE model/survey.py
 
-#### FILE model/survey_legal.py | ENXUTO (sem comentarios/docstrings) | 142 linhas | sha1 fee97d64e7
+#### FILE model/survey_legal.py | ENXUTO (sem comentarios/docstrings) | 142 linhas | sha1 a298c128aa
 from __future__ import annotations
 import math
 from dataclasses import dataclass, field
@@ -9739,7 +9541,7 @@ def stakeout_ascii(rows, delim=",", decimals=3):
     return chr(10).join(lines) + chr(10)
 #### END FILE model/survey_legal.py
 
-#### FILE model/terrain.py | ENXUTO (sem comentarios/docstrings) | 249 linhas | sha1 4bfe74762e
+#### FILE model/terrain.py | ENXUTO (sem comentarios/docstrings) | 249 linhas | sha1 afc9df4807
 from __future__ import annotations
 import math
 from collections import Counter
@@ -9960,7 +9762,7 @@ def volume_platform(tin, boundary, platform_z, step=10.0):
             "area": abs(area_gauss(boundary)), "celulas": count}
 #### END FILE model/terrain.py
 
-#### FILE model/terrain2.py | ENXUTO (sem comentarios/docstrings) | 386 linhas | sha1 f82d25d355
+#### FILE model/terrain2.py | ENXUTO (sem comentarios/docstrings) | 386 linhas | sha1 2f50298a18
 from __future__ import annotations
 import math
 from model.terrain import TIN, triangulate
@@ -10298,7 +10100,7 @@ def plateau_volume(tin, boundary, z0, gx_pct=0.0, gy_pct=0.0, step=5.0,
             "total_corte": cut + ring_cut, "total_aterro": fill + ring_fill}
 #### END FILE model/terrain2.py
 
-#### FILE model/text_table.py | ENXUTO (sem comentarios/docstrings) | 84 linhas | sha1 e86e98c583
+#### FILE model/text_table.py | ENXUTO (sem comentarios/docstrings) | 84 linhas | sha1 c46af9053f
 from __future__ import annotations
 import re
 _CODES = re.compile(r"\\[A-Za-z][^;\\]*;|[{}]")
@@ -10373,7 +10175,7 @@ def table_prims(rows, origin, col_widths=None, row_h=8.0, text_h=3.0,
     return P
 #### END FILE model/text_table.py
 
-#### FILE model/topology.py | ENXUTO (sem comentarios/docstrings) | 275 linhas | sha1 5ef2eb4856
+#### FILE model/topology.py | ENXUTO (sem comentarios/docstrings) | 275 linhas | sha1 d8db03f126
 from __future__ import annotations
 import math
 from dataclasses import dataclass, field
@@ -10612,7 +10414,7 @@ def check_subdivision(mother, parts, step=None, area_tol=0.01):
                           else "DIVERGENTE")}
 #### END FILE model/topology.py
 
-#### FILE model/trafego.py | ENXUTO (sem comentarios/docstrings) | 1355 linhas | sha1 de06c8771d
+#### FILE model/trafego.py | ENXUTO (sem comentarios/docstrings) | 1355 linhas | sha1 013b2fa8a7
 from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import Enum
@@ -11606,7 +11408,7 @@ def install(win):
         pass
 #### END FILE model/trafego.py
 
-#### FILE model/via_param.py | ENXUTO (sem comentarios/docstrings) | 444 linhas | sha1 e3457137b8
+#### FILE model/via_param.py | ENXUTO (sem comentarios/docstrings) | 444 linhas | sha1 916b3f46da
 from __future__ import annotations
 import math
 from dataclasses import asdict, dataclass, field
@@ -11989,7 +11791,7 @@ def _alca(est, x, y, az, off, lado, nome, uso, desc, fonte, z, extra=None):
     return d
 #### END FILE model/via_param.py
 
-#### FILE model/via_persist.py | ENXUTO (sem comentarios/docstrings) | 511 linhas | sha1 39f0ac1378
+#### FILE model/via_persist.py | ENXUTO (sem comentarios/docstrings) | 511 linhas | sha1 90ee5d5153
 from __future__ import annotations
 import json
 import uuid
@@ -12349,7 +12151,7 @@ if __name__ == "__main__":
     print("\nSidecar JSON:", sc.to_json())
 #### END FILE model/via_persist.py
 
-#### FILE model/via_placas.py | ENXUTO (sem comentarios/docstrings) | 246 linhas | sha1 985a7be12c
+#### FILE model/via_placas.py | ENXUTO (sem comentarios/docstrings) | 246 linhas | sha1 d8261869f8
 from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
@@ -12520,7 +12322,7 @@ def resumo_biblioteca() -> str:
     return "\n".join(linhas)
 #### END FILE model/via_placas.py
 
-#### FILE model/via_quant.py | ENXUTO (sem comentarios/docstrings) | 149 linhas | sha1 3b32e29963
+#### FILE model/via_quant.py | ENXUTO (sem comentarios/docstrings) | 149 linhas | sha1 906a3162d9
 import csv
 import math
 CHAVES = {
@@ -12639,7 +12441,7 @@ def texto_totais(rows):
     return L
 #### END FILE model/via_quant.py
 
-#### FILE model/via_sinal.py | ENXUTO (sem comentarios/docstrings) | 532 linhas | sha1 5a37a51f14
+#### FILE model/via_sinal.py | ENXUTO (sem comentarios/docstrings) | 532 linhas | sha1 115739ca2c
 import math
 from model import via_param as V
 MBST4 = "MBST Vol. IV"
@@ -13027,7 +12829,17 @@ def quantificar(via, ms):
     return rows
 #### END FILE model/via_sinal.py
 
-#### FILE tests/test_aplicar_ajuste_janelas.py | ENXUTO (sem comentarios/docstrings) | 26 linhas | sha1 06d84f97d5
+#### FILE tests/conftest.py | ENXUTO (sem comentarios/docstrings) | 9 linhas | sha1 695d3b6f84
+import sys
+from pathlib import Path
+TESTS_DIR = Path(__file__).resolve().parent
+ROOT_DIR = TESTS_DIR.parent
+for path in (str(ROOT_DIR), str(TESTS_DIR)):
+    if path not in sys.path:
+        sys.path.insert(0, path)
+#### END FILE tests/conftest.py
+
+#### FILE tests/test_aplicar_ajuste_janelas.py | ENXUTO (sem comentarios/docstrings) | 26 linhas | sha1 5d996f1093
 import aplicar_ajuste_janelas as A
 CTX = "class X:\n    def a(self):\n"
 SAMPLE = (CTX + "".join(old if i != 2 else old for i, (old, _n) in enumerate(A.PLAIN)).replace("\n\n", "\n")
@@ -13049,7 +12861,7 @@ def test_crlf_preserved_and_methods_indented_like_class_body():
     assert "        def _ajustar_tamanho(self):" in new.replace("\r\n", "\n")
 #### END FILE tests/test_aplicar_ajuste_janelas.py
 
-#### FILE tests/test_aplicar_hatch3.py | ENXUTO (sem comentarios/docstrings) | 45 linhas | sha1 710067ffd1
+#### FILE tests/test_aplicar_hatch3.py | ENXUTO (sem comentarios/docstrings) | 45 linhas | sha1 9368a9062f
 import os
 import aplicar_hatch3 as A
 MAIN = "import sys\n\ndef main():\n    app = 1\n    win = 2\n    try:\n        pass\n    except Exception as exc:\n        print(exc)\n\n    win.show()\n    return app.exec()\n"
@@ -13089,7 +12901,7 @@ def test_crlf_and_anchor_errors(tmp_path, monkeypatch):
     assert A.main(["x"]) == 2
 #### END FILE tests/test_aplicar_hatch3.py
 
-#### FILE tests/test_aplicar_limpeza_testes.py | ENXUTO (sem comentarios/docstrings) | 48 linhas | sha1 90b3138462
+#### FILE tests/test_aplicar_limpeza_testes.py | ENXUTO (sem comentarios/docstrings) | 48 linhas | sha1 3f4dddf41f
 import re
 import aplicar_limpeza_testes as A
 BLOCO_TESTE = ("import sys, os, types\nclass _Qt: pass\n"
@@ -13130,7 +12942,7 @@ def test_main_check_apply_revert_and_crlf(tmp_path, monkeypatch):
     assert A.main(["x", "--reverter"]) == 0 and "_REAL_QT" not in f.read_text()
 #### END FILE tests/test_aplicar_limpeza_testes.py
 
-#### FILE tests/test_aplicar_selecao.py | ENXUTO (sem comentarios/docstrings) | 42 linhas | sha1 e619334f31
+#### FILE tests/test_aplicar_selecao.py | ENXUTO (sem comentarios/docstrings) | 42 linhas | sha1 a0558fd2ce
 import aplicar_selecao as A
 MAIN = "def main():\n    app = 1\n    win = 2\n\n    win.show()\n    return app.exec()\n"
 def mk(tp, text=MAIN):
@@ -13168,7 +12980,7 @@ def test_crlf_and_errors(tmp_path, monkeypatch):
     assert A.main(["x"]) == 2
 #### END FILE tests/test_aplicar_selecao.py
 
-#### FILE tests/test_aplicar_tudo.py | ENXUTO (sem comentarios/docstrings) | 52 linhas | sha1 00ede1d985
+#### FILE tests/test_aplicar_tudo.py | ENXUTO (sem comentarios/docstrings) | 52 linhas | sha1 92746b9106
 import aplicar_tudo as A
 MAIN = "def main():\n    app = 1\n    win = 2\n\n    win.show()\n    return app.exec()\n"
 SEL = "class X:\n    def f(self):\n        def mudou(*a, **k):\n            r = antigo(*a, **k) if callable(antigo) else None\n            return r\n"
@@ -13216,7 +13028,7 @@ def test_crlf_preserved_and_errors(tmp_path, monkeypatch):
     assert A.main(["x"]) == 2
 #### END FILE tests/test_aplicar_tudo.py
 
-#### FILE tests/test_aplicar_viadialog.py | ENXUTO (sem comentarios/docstrings) | 42 linhas | sha1 062cd10ab1
+#### FILE tests/test_aplicar_viadialog.py | ENXUTO (sem comentarios/docstrings) | 42 linhas | sha1 627743120f
 import aplicar_viadialog as A
 MAIN = "def main():\n    app = 1\n    win = 2\n\n    win.show()\n    return app.exec()\n"
 def mk(tp, text=MAIN):
@@ -13254,7 +13066,7 @@ def test_crlf_and_errors(tmp_path, monkeypatch):
     assert A.main(["x"]) == 2
 #### END FILE tests/test_aplicar_viadialog.py
 
-#### FILE tests/test_aplicar_viahatch.py | ENXUTO (sem comentarios/docstrings) | 42 linhas | sha1 813fe2d3c2
+#### FILE tests/test_aplicar_viahatch.py | ENXUTO (sem comentarios/docstrings) | 42 linhas | sha1 e1d674f8aa
 import aplicar_viahatch as A
 MAIN = "def main():\n    app = 1\n    win = 2\n\n    win.show()\n    return app.exec()\n"
 def mk(tp, text=MAIN):
@@ -13292,7 +13104,7 @@ def test_crlf_and_errors(tmp_path, monkeypatch):
     assert A.main(["x"]) == 2
 #### END FILE tests/test_aplicar_viahatch.py
 
-#### FILE tests/test_aplicar_viaquant.py | ENXUTO (sem comentarios/docstrings) | 36 linhas | sha1 f1d9293100
+#### FILE tests/test_aplicar_viaquant.py | ENXUTO (sem comentarios/docstrings) | 36 linhas | sha1 906d71700d
 import aplicar_viaquant as A
 MAIN = "def main():\n    app = 1\n    win = 2\n\n    win.show()\n    return app.exec()\n"
 def mk(tp, text=MAIN):
@@ -13326,7 +13138,7 @@ def test_apply_idempotent_revert_crlf_and_errors(tmp_path, monkeypatch):
     assert A.main(["x"]) == 2
 #### END FILE tests/test_aplicar_viaquant.py
 
-#### FILE tests/test_aplicar_viasinal.py | ENXUTO (sem comentarios/docstrings) | 36 linhas | sha1 dbb249c2a5
+#### FILE tests/test_aplicar_viasinal.py | ENXUTO (sem comentarios/docstrings) | 36 linhas | sha1 b06f81bc4e
 import aplicar_viasinal as A
 MAIN = "def main():\n    app = 1\n    win = 2\n\n    win.show()\n    return app.exec()\n"
 def mk(tp, text=MAIN, files=A.NEEDED):
@@ -13360,7 +13172,7 @@ def test_apply_idempotent_revert_crlf_and_missing_files(tmp_path, monkeypatch):
     assert A.main(["x"]) == 2
 #### END FILE tests/test_aplicar_viasinal.py
 
-#### FILE tests/test_aplicar_viasinal_diag.py | ENXUTO (sem comentarios/docstrings) | 25 linhas | sha1 940aa68aa8
+#### FILE tests/test_aplicar_viasinal_diag.py | ENXUTO (sem comentarios/docstrings) | 25 linhas | sha1 e2a8c5a8d8
 import aplicar_viasinal_diag as A
 MAIN = "def main():\n    win = 2\n    win.show()\n    return 0\n"
 def test_apply_idempotent_revert_crlf_missing(tmp_path, monkeypatch):
@@ -13385,7 +13197,7 @@ def test_apply_idempotent_revert_crlf_missing(tmp_path, monkeypatch):
     assert A.main(["x", "--check"]) == 2
 #### END FILE tests/test_aplicar_viasinal_diag.py
 
-#### FILE tests/test_app_rl.py | ENXUTO (sem comentarios/docstrings) | 159 linhas | sha1 7a59836f0e
+#### FILE tests/test_app_rl.py | ENXUTO (sem comentarios/docstrings) | 159 linhas | sha1 a2ac37740f
 import sys
 import os
 import math
@@ -13507,7 +13319,7 @@ if __name__ == "__main__":
     print("\n✅ Todos os testes APP/RL passaram!")
 #### END FILE tests/test_app_rl.py
 
-#### FILE tests/test_area_fillet.py | ENXUTO (sem comentarios/docstrings) | 420 linhas | sha1 f1f061d05e
+#### FILE tests/test_area_fillet.py | ENXUTO (sem comentarios/docstrings) | 420 linhas | sha1 9db24fa4e9
 import math
 import types
 import pytest
@@ -13846,7 +13658,7 @@ def test_viewport_and_main_are_patched():
     assert "area_fillet_cmd.install(win)" in m and m.index("area_fillet_cmd.install(win)") < m.index("win.show()")
 #### END FILE tests/test_area_fillet.py
 
-#### FILE tests/test_assistant.py | ENXUTO (sem comentarios/docstrings) | 205 linhas | sha1 a85b029b9d
+#### FILE tests/test_assistant.py | ENXUTO (sem comentarios/docstrings) | 205 linhas | sha1 4d68a55f85
 import math
 import pytest
 from assistant import backend, context, prompts, tools
@@ -14009,7 +13821,7 @@ def test_runtime_unsupported_never_improvises():
     assert len(m.entities) == 0
 #### END FILE tests/test_assistant.py
 
-#### FILE tests/test_assistant_busy.py | ENXUTO (sem comentarios/docstrings) | 80 linhas | sha1 d74c5d0257
+#### FILE tests/test_assistant_busy.py | ENXUTO (sem comentarios/docstrings) | 80 linhas | sha1 9e3f46c9b9
 import threading
 from assistant import backend, llm_safety, prompts, runtime, tools
 from model.cad_model_ext import CADModelEx as Model
@@ -14068,7 +13880,7 @@ def test_validator_still_catches_underscore_rules():
     assert llm_safety.validate_gbnf('root ::= a_b\na_b ::= "x"\n')
 #### END FILE tests/test_assistant_busy.py
 
-#### FILE tests/test_assistant_fix.py | ENXUTO (sem comentarios/docstrings) | 141 linhas | sha1 d77e462cec
+#### FILE tests/test_assistant_fix.py | ENXUTO (sem comentarios/docstrings) | 141 linhas | sha1 6871843653
 import pytest
 from assistant import backend, boot, llm_safety, prompts, runtime, tools, tools_draw
 from assistant.contract import Ledger
@@ -14175,7 +13987,7 @@ def test_catalog_consistent_and_idempotent():
     assert names.count("draw_rectangle") == 1
 #### END FILE tests/test_assistant_fix.py
 
-#### FILE tests/test_assistente_integration.py | ENXUTO (sem comentarios/docstrings) | 432 linhas | sha1 38d14ed0c8
+#### FILE tests/test_assistente_integration.py | ENXUTO (sem comentarios/docstrings) | 432 linhas | sha1 4431df4753
 import pytest
 import json
 import os
@@ -14494,7 +14306,7 @@ if __name__ == "__main__":
     pytest.main([__file__, "-v"])
 #### END FILE tests/test_assistente_integration.py
 
-#### FILE tests/test_basemap_menu.py | ENXUTO (sem comentarios/docstrings) | 265 linhas | sha1 9c7c3d0b0e
+#### FILE tests/test_basemap_menu.py | ENXUTO (sem comentarios/docstrings) | 265 linhas | sha1 cbff22666e
 import ast
 import builtins
 import importlib
@@ -14703,7 +14515,7 @@ def test_add_provider_dialog_ok_path(bm):
     assert not d.accepted and "reservado" in d.shown
 #### END FILE tests/test_basemap_menu.py
 
-#### FILE tests/test_basemap_ops.py | ENXUTO (sem comentarios/docstrings) | 140 linhas | sha1 b435ecdc8a
+#### FILE tests/test_basemap_ops.py | ENXUTO (sem comentarios/docstrings) | 140 linhas | sha1 81f1091079
 import pytest
 from core import basemap_ops as O
 from core import basemaps as B
@@ -14814,7 +14626,7 @@ def test_status_lines(cfg):
     assert any("desligada" in l for l in lines) and any("EPSG 31983" in l for l in lines)
 #### END FILE tests/test_basemap_ops.py
 
-#### FILE tests/test_basemap_ui_static.py | ENXUTO (sem comentarios/docstrings) | 99 linhas | sha1 4146980fb6
+#### FILE tests/test_basemap_ui_static.py | ENXUTO (sem comentarios/docstrings) | 99 linhas | sha1 5d87ce0119
 import ast
 import os
 import sys
@@ -14899,7 +14711,7 @@ def test_commands_without_network(ui, tmp_path, monkeypatch):
     assert any("google_sat" in s and "restrita" in s for s in w.cli.lines)
 #### END FILE tests/test_basemap_ui_static.py
 
-#### FILE tests/test_basemaps.py | ENXUTO (sem comentarios/docstrings) | 180 linhas | sha1 f4e052017d
+#### FILE tests/test_basemaps.py | ENXUTO (sem comentarios/docstrings) | 180 linhas | sha1 6c106263a3
 import io
 import json
 import os
@@ -15043,7 +14855,7 @@ def test_raster_missing_tiles_transparent_and_limits(tmp_path):
         B.plan_raster((0, 0, -1, 5), 23)
 #### END FILE tests/test_basemaps.py
 
-#### FILE tests/test_bloco1_alias.py | ENXUTO (sem comentarios/docstrings) | 101 linhas | sha1 36c250e2bc
+#### FILE tests/test_bloco1_alias.py | ENXUTO (sem comentarios/docstrings) | 101 linhas | sha1 091b46a7d7
 import ast
 import os
 import pytest
@@ -15120,7 +14932,7 @@ def test_extra_catalog_names_are_valid_and_searchable():
     assert S.suggest(cat, "rtk")[0]["name"] == "RTK" and "PPK" in cat["RTK"]["desc"]
 #### END FILE tests/test_bloco1_alias.py
 
-#### FILE tests/test_bloco1_fixes.py | ENXUTO (sem comentarios/docstrings) | 225 linhas | sha1 94a26a3a91
+#### FILE tests/test_bloco1_fixes.py | ENXUTO (sem comentarios/docstrings) | 225 linhas | sha1 882d8dc04b
 from __future__ import annotations
 import ast
 import builtins
@@ -15301,7 +15113,7 @@ def test_form_labels_ast_no_undefined_names():
     assert not (used - defined), used - defined
 #### END FILE tests/test_bloco1_fixes.py
 
-#### FILE tests/test_break.py | ENXUTO (sem comentarios/docstrings) | 136 linhas | sha1 7d6cbde457
+#### FILE tests/test_break.py | ENXUTO (sem comentarios/docstrings) | 136 linhas | sha1 108e140d48
 import sys, os, types
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 class _Qt:
@@ -15418,7 +15230,7 @@ if __name__ == "__main__":
     print("\n✅ Todos os testes de break_ops passaram!")
 #### END FILE tests/test_break.py
 
-#### FILE tests/test_calc.py | ENXUTO (sem comentarios/docstrings) | 119 linhas | sha1 4ea424c040
+#### FILE tests/test_calc.py | ENXUTO (sem comentarios/docstrings) | 119 linhas | sha1 3d741b93b2
 import math
 import pytest
 from core.calc_engine import CalcError, Calculator, deg_to_dms, format_dms
@@ -15516,7 +15328,7 @@ def test_exponent_notation_and_comma():
     assert v("sqrt(4)+1") == 3
 #### END FILE tests/test_calc.py
 
-#### FILE tests/test_cmd_suggest.py | ENXUTO (sem comentarios/docstrings) | 99 linhas | sha1 bf9411a738
+#### FILE tests/test_cmd_suggest.py | ENXUTO (sem comentarios/docstrings) | 99 linhas | sha1 6bbb0bba76
 import types
 import pytest
 from core import cmd_suggest as S
@@ -15589,7 +15401,7 @@ def test_core_commands_rank_first(cat):
     assert names(S.suggest(cat, "E"))[0] == "ERASE"
 #### END FILE tests/test_cmd_suggest.py
 
-#### FILE tests/test_cmd_suggest_ui.py | ENXUTO (sem comentarios/docstrings) | 243 linhas | sha1 2fbc2c9d9e
+#### FILE tests/test_cmd_suggest_ui.py | ENXUTO (sem comentarios/docstrings) | 243 linhas | sha1 a091f0eeec
 import ast
 import builtins
 import importlib
@@ -15784,7 +15596,7 @@ def test_install_and_toggle_command(ui):
     assert sg.enabled is False
 #### END FILE tests/test_cmd_suggest_ui.py
 
-#### FILE tests/test_cogo.py | ENXUTO (sem comentarios/docstrings) | 417 linhas | sha1 00f5a11fd0
+#### FILE tests/test_cogo.py | ENXUTO (sem comentarios/docstrings) | 417 linhas | sha1 839fa041ce
 import copy
 import math
 from dataclasses import dataclass, field
@@ -16126,7 +15938,7 @@ def test_install_reports_missing_hooks_and_survives_garbage(monkeypatch):
     assert rep == ["DXF: modulo core.dxf indisponivel"]
 #### END FILE tests/test_cogo.py
 
-#### FILE tests/test_cogo_add.py | ENXUTO (sem comentarios/docstrings) | 42 linhas | sha1 17020c52b9
+#### FILE tests/test_cogo_add.py | ENXUTO (sem comentarios/docstrings) | 42 linhas | sha1 f0445da329
 from dataclasses import dataclass, field
 import pytest
 from core import cogo as C
@@ -16158,7 +15970,7 @@ def test_create_reports_candidates_when_no_adder():
         C.create(Bad(), "A", 1.0, 2.0)
 #### END FILE tests/test_cogo_add.py
 
-#### FILE tests/test_cogo_apply_name.py | ENXUTO (sem comentarios/docstrings) | 30 linhas | sha1 33a6b68880
+#### FILE tests/test_cogo_apply_name.py | ENXUTO (sem comentarios/docstrings) | 30 linhas | sha1 47083ef280
 from types import SimpleNamespace as NS
 from ui import cogo_extra as X
 def real_like_module():
@@ -16181,7 +15993,7 @@ def test_old_name_still_accepted():
     assert X.patch_dxf_read(rep, M) is True and rep == ["ok: dxf_read.parse/apply_drawing (POINT)"]
 #### END FILE tests/test_cogo_apply_name.py
 
-#### FILE tests/test_cogo_cpoint_fix.py | ENXUTO (sem comentarios/docstrings) | 147 linhas | sha1 7b63df5f5a
+#### FILE tests/test_cogo_cpoint_fix.py | ENXUTO (sem comentarios/docstrings) | 148 linhas | sha1 086919dddb
 import sys, os, types
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 class _Qt:
@@ -16251,13 +16063,13 @@ def test_submit_multiple_options_and_coords():
     cm = FakeCM()
     win = FakeWin()
     s = PointSession(cm, win)
-    s.opts = {"z": 0.0, "code": "", "desc": "", "prefix": ""}
+    s.opts = {"z": 0.0, "code": "", "desc": "", "prefix": "", "exact_name": ""}
     s.n = 0
     created = []
     def fake_create(x, y, z=None):
         created.append((x, y, s.opts["z"] if z is None else z))
     s.create = fake_create
-    result = s.submit("Z=100 COD=POSTE DESC=teste NOME=P1 511000 7926000")
+    result = s.submit("Z=100 COD=POSTE DESC=teste PREFIXO=P1 511000 7926000")
     assert result is True
     assert s.opts["z"] == 100.0
     assert s.opts["code"] == "POSTE"
@@ -16308,7 +16120,7 @@ if __name__ == "__main__":
     print("\n✅ Todos os testes passaram!")
 #### END FILE tests/test_cogo_cpoint_fix.py
 
-#### FILE tests/test_cogo_d2.py | ENXUTO (sem comentarios/docstrings) | 453 linhas | sha1 900cf8fe5c
+#### FILE tests/test_cogo_d2.py | ENXUTO (sem comentarios/docstrings) | 454 linhas | sha1 d5e428160a
 import ast
 import builtins
 import math
@@ -16576,7 +16388,7 @@ def test_cpconv_check_convert_and_report():
     assert "nenhum ponto antigo" in run(win, "CPCONV")[0] and cm.undo == 1
 def test_cpoint_session_clicks_options_and_typed_coordinates():
     win, cm = make(fresh())
-    run(win, "CPOINT z=590 cod=POSTE nome=PT")
+    run(win, "CPOINT z=590 cod=POSTE prefixo=PT")
     assert cm._cmd == "CPOINT" and win.state.active_command == "CPOINT" and "<Z=590 COD=POSTE>" in cm.cli.prompts[-1]
     cm.viewport.point_clicked.fns[-1](Pt(1.0, 2.0))
     cm.cli.command_submitted.fns[-1]("10,20,5.5")
@@ -16676,7 +16488,7 @@ def test_patch_files_are_wired():
         assert '"%s"' % k in x
 #### END FILE tests/test_cogo_d2.py
 
-#### FILE tests/test_cogo_d3.py | ENXUTO (sem comentarios/docstrings) | 306 linhas | sha1 7cd14166b6
+#### FILE tests/test_cogo_d3.py | ENXUTO (sem comentarios/docstrings) | 306 linhas | sha1 c43efd39f5
 import csv
 import json
 import math
@@ -16917,7 +16729,7 @@ def test_real_ibge_residuals():
     assert rep["fora_grade"] == 0 and rep["rms_fator"] < 0.02 and rep["max_fator"] < 0.15
 #### END FILE tests/test_cogo_d3.py
 
-#### FILE tests/test_cogo_d3_fix1.py | ENXUTO (sem comentarios/docstrings) | 71 linhas | sha1 ad20acb950
+#### FILE tests/test_cogo_d3_fix1.py | ENXUTO (sem comentarios/docstrings) | 71 linhas | sha1 122be49a82
 import pytest
 from core import cogo as C
 from core import cogo_d3 as D3
@@ -16977,7 +16789,7 @@ def test_patch_without_points_changes_nothing(orig_loads):
     assert "cogo_points" not in st and st["imported"] == 1
 #### END FILE tests/test_cogo_d3_fix1.py
 
-#### FILE tests/test_cogo_extra.py | ENXUTO (sem comentarios/docstrings) | 225 linhas | sha1 ec370626db
+#### FILE tests/test_cogo_extra.py | ENXUTO (sem comentarios/docstrings) | 225 linhas | sha1 7506c189b0
 import types
 from dataclasses import dataclass, field
 from types import SimpleNamespace as NS
@@ -17151,7 +16963,7 @@ def test_perf_lines_reports_and_restores_everything():
     assert True in vp.grabs and False in vp.grabs
 #### END FILE tests/test_cogo_extra.py
 
-#### FILE tests/test_cogo_names.py | ENXUTO (sem comentarios/docstrings) | 55 linhas | sha1 ce2031b4b0
+#### FILE tests/test_cogo_names.py | ENXUTO (sem comentarios/docstrings) | 55 linhas | sha1 7d101f55ba
 import sys
 import types
 from dataclasses import dataclass, field
@@ -17201,7 +17013,7 @@ def test_find_grip_with_underscore_module(monkeypatch):
     assert CI._find_grip() is Grip
 #### END FILE tests/test_cogo_names.py
 
-#### FILE tests/test_cogo_osnap.py | ENXUTO (sem comentarios/docstrings) | 13 linhas | sha1 89b7d38760
+#### FILE tests/test_cogo_osnap.py | ENXUTO (sem comentarios/docstrings) | 13 linhas | sha1 7e20aa13e8
 from types import SimpleNamespace as NS
 from ui import cogo_install as CI
 def test_add_mode_for_every_collection_type():
@@ -17214,7 +17026,7 @@ def test_add_mode_for_every_collection_type():
     assert st.osnap_modes == ("a", "node")
 #### END FILE tests/test_cogo_osnap.py
 
-#### FILE tests/test_cogo_props.py | ENXUTO (sem comentarios/docstrings) | 19 linhas | sha1 70b10e8a2c
+#### FILE tests/test_cogo_props.py | ENXUTO (sem comentarios/docstrings) | 19 linhas | sha1 4faa5f7cef
 from types import SimpleNamespace as NS
 import pytest
 PI = pytest.importorskip("core.propsinfo")
@@ -17232,7 +17044,7 @@ def test_cogo_number_and_ortho_rows_in_point_section():
     assert "Número" not in q and "Altitude ortométrica" not in q
 #### END FILE tests/test_cogo_props.py
 
-#### FILE tests/test_cogo_tools.py | ENXUTO (sem comentarios/docstrings) | 244 linhas | sha1 b4f4abc0c0
+#### FILE tests/test_cogo_tools.py | ENXUTO (sem comentarios/docstrings) | 244 linhas | sha1 fd3452ab80
 from types import SimpleNamespace as NS
 from ui import cogo_tools as T
 class Item:
@@ -17419,7 +17231,7 @@ def test_pan_survives_a_failing_synthetic_event():
     assert any(ln.startswith("PAN: erro (RuntimeError: sem QMouseEvent)") for ln in log) and finished == [1]
 #### END FILE tests/test_cogo_tools.py
 
-#### FILE tests/test_cogo_view.py | ENXUTO (sem comentarios/docstrings) | 176 linhas | sha1 193562557f
+#### FILE tests/test_cogo_view.py | ENXUTO (sem comentarios/docstrings) | 176 linhas | sha1 50f5ef1c2a
 from types import SimpleNamespace as NS
 import pytest
 from ui import cogo_view as V
@@ -17550,7 +17362,7 @@ def test_mouse_toggle_logs_and_removes_filter():
     assert V.mouse_toggle(win, qt)[0].startswith("COGOMOUSE: registro DESLIGADO") and removed == [f] and win._vc_mouse_filter is None
 #### END FILE tests/test_cogo_view.py
 
-#### FILE tests/test_cogo_view_missing.py | ENXUTO (sem comentarios/docstrings) | 10 linhas | sha1 4fc8fcd494
+#### FILE tests/test_cogo_view_missing.py | ENXUTO (sem comentarios/docstrings) | 10 linhas | sha1 f487fa65ef
 from types import SimpleNamespace as NS
 from ui import cogo_view as V
 def test_patch_view_limits_without_viewport_is_only_a_warning():
@@ -17560,7 +17372,7 @@ def test_patch_view_limits_without_viewport_is_only_a_warning():
     assert not [r for r in rep if r.startswith(("FALTA", "FALHA"))]
 #### END FILE tests/test_cogo_view_missing.py
 
-#### FILE tests/test_command_sync.py | ENXUTO (sem comentarios/docstrings) | 177 linhas | sha1 0e9a4cbde5
+#### FILE tests/test_command_sync.py | ENXUTO (sem comentarios/docstrings) | 177 linhas | sha1 fa96cf8264
 import pathlib
 import sys
 import types
@@ -17699,7 +17511,7 @@ def test_names_used_exist_in_real_sources():
     assert "def _run(self, name)" in mw and "menuBar()" in mw
 #### END FILE tests/test_command_sync.py
 
-#### FILE tests/test_condensar_vitacad.py | ENXUTO (sem comentarios/docstrings) | 403 linhas | sha1 4805e85dd4
+#### FILE tests/test_condensar_vitacad.py | ENXUTO (sem comentarios/docstrings) | 403 linhas | sha1 e15437c23b
 import ast
 import csv
 import importlib.util
@@ -18043,7 +17855,7 @@ def test_decode_handles_bom_and_cp1252_and_crlf_and_big_binary_is_hashed_not_rea
     assert "`GNSS/grande.atx` | 3000000 | 0 |" in read(tmp_path, "00_INDICE.md")
 #### END FILE tests/test_condensar_vitacad.py
 
-#### FILE tests/test_confirm.py | ENXUTO (sem comentarios/docstrings) | 68 linhas | sha1 ed96551fd1
+#### FILE tests/test_confirm.py | ENXUTO (sem comentarios/docstrings) | 68 linhas | sha1 a02535c360
 import pytest
 from assistant import boot, confirm, runtime
 from model.cad_model_ext import CADModelEx as Model
@@ -18093,7 +17905,7 @@ def test_discard_and_no_pending():
     assert not r2.ok and "pendente" in r2.message and len(m.entities) == n0
 #### END FILE tests/test_confirm.py
 
-#### FILE tests/test_coordparse.py | ENXUTO (sem comentarios/docstrings) | 120 linhas | sha1 43a123498f
+#### FILE tests/test_coordparse.py | ENXUTO (sem comentarios/docstrings) | 120 linhas | sha1 58daf91fd2
 import math
 import pytest
 from model import coordparse as C
@@ -18191,7 +18003,7 @@ def test_multiple_in_one_text_keep_order():
     assert [round(c["e"], 2) for c in cs] == [510000.0, 510006.05]
 #### END FILE tests/test_coordparse.py
 
-#### FILE tests/test_dim_render.py | ENXUTO (sem comentarios/docstrings) | 137 linhas | sha1 6dc8357b37
+#### FILE tests/test_dim_render.py | ENXUTO (sem comentarios/docstrings) | 137 linhas | sha1 6d4b2e0ed2
 import math
 import pytest
 from model import dim_render as R
@@ -18299,7 +18111,7 @@ def test_degenerate_inputs_do_not_crash():
     assert R.styled_primitives(e, style()) == []
 #### END FILE tests/test_dim_render.py
 
-#### FILE tests/test_dimensor2.py | ENXUTO (sem comentarios/docstrings) | 117 linhas | sha1 3de1cd7751
+#### FILE tests/test_dimensor2.py | ENXUTO (sem comentarios/docstrings) | 117 linhas | sha1 2151b410f6
 import math
 import pytest
 from core import shp
@@ -18399,7 +18211,7 @@ def test_model_dim2_croqui_and_undo():
     assert isinstance(m.entities, dict)
 #### END FILE tests/test_dimensor2.py
 
-#### FILE tests/test_dimstyle_cmd.py | ENXUTO (sem comentarios/docstrings) | 154 linhas | sha1 43ab8a26e2
+#### FILE tests/test_dimstyle_cmd.py | ENXUTO (sem comentarios/docstrings) | 154 linhas | sha1 900bdd4ec7
 import types
 import pytest
 from core import dimstyle_cmd as C
@@ -18529,7 +18341,7 @@ def test_export_import_and_errors(win, tmp_path):
     assert last(win).startswith("Uso: DSTYLE")
 #### END FILE tests/test_dimstyle_cmd.py
 
-#### FILE tests/test_dimstyle_ext.py | ENXUTO (sem comentarios/docstrings) | 215 linhas | sha1 0c1489ca81
+#### FILE tests/test_dimstyle_ext.py | ENXUTO (sem comentarios/docstrings) | 215 linhas | sha1 0452f7fdf8
 import types
 import pytest
 from model import dimstyle_ext as X
@@ -18709,7 +18521,7 @@ def test_fields_table_consistent_with_dataclass():
         assert X.validate_field(f[0], getattr(d, f[0])) == getattr(d, f[0])
 #### END FILE tests/test_dimstyle_ext.py
 
-#### FILE tests/test_dimstyle_mgr.py | ENXUTO (sem comentarios/docstrings) | 151 linhas | sha1 0241bc5621
+#### FILE tests/test_dimstyle_mgr.py | ENXUTO (sem comentarios/docstrings) | 151 linhas | sha1 199a231795
 import types
 import pytest
 from core import dimstyle_mgr as M
@@ -18836,7 +18648,7 @@ def test_import_export_roundtrip(mgr, tmp_path):
     assert res == [("Meu_2", "renomeado")] and warns == []
 #### END FILE tests/test_dimstyle_mgr.py
 
-#### FILE tests/test_dimstyle_model.py | ENXUTO (sem comentarios/docstrings) | 24 linhas | sha1 9f44c80187
+#### FILE tests/test_dimstyle_model.py | ENXUTO (sem comentarios/docstrings) | 24 linhas | sha1 14a3385480
 from model import dimstyle_ext as X
 from model.cad_model_fase3 import CADModelFase3
 def test_model_uses_extended_book_and_snapshot_roundtrip():
@@ -18858,7 +18670,7 @@ def test_apply_dimstyle_records_style_and_formats():
     assert e.dim_style == "TOPO_BR" and e.text == "1.234,50 m"
 #### END FILE tests/test_dimstyle_model.py
 
-#### FILE tests/test_dimstyle_store.py | ENXUTO (sem comentarios/docstrings) | 119 linhas | sha1 d50aa82ec0
+#### FILE tests/test_dimstyle_store.py | ENXUTO (sem comentarios/docstrings) | 119 linhas | sha1 57b6416830
 import json
 import os
 import pytest
@@ -18960,7 +18772,7 @@ def test_install_wraps_plain_book_and_loads(tmp_path):
     S.install(types.SimpleNamespace(), p)
 #### END FILE tests/test_dimstyle_store.py
 
-#### FILE tests/test_dimstyle_ui.py | ENXUTO (sem comentarios/docstrings) | 317 linhas | sha1 0be8a75f1b
+#### FILE tests/test_dimstyle_ui.py | ENXUTO (sem comentarios/docstrings) | 317 linhas | sha1 26ad3fb362
 import ast
 import builtins
 import importlib
@@ -19232,7 +19044,7 @@ def test_open_dialog_never_raises(ui, monkeypatch):
     assert "erro ao abrir" in w.cli.lines[-1]
 #### END FILE tests/test_dimstyle_ui.py
 
-#### FILE tests/test_display.py | ENXUTO (sem comentarios/docstrings) | 570 linhas | sha1 849bedd045
+#### FILE tests/test_display.py | ENXUTO (sem comentarios/docstrings) | 570 linhas | sha1 6cde98ace9
 import pytest
 from core import display_ops as D
 TEMPLATE = """
@@ -19761,7 +19573,7 @@ def test_real_template_scales_and_stays_valid():
     assert D.scale_qss(TEMPLATE, 1.0, 12) == TEMPLATE
 #### END FILE tests/test_display.py
 
-#### FILE tests/test_dxf_appid.py | ENXUTO (sem comentarios/docstrings) | 91 linhas | sha1 4fc03590fc
+#### FILE tests/test_dxf_appid.py | ENXUTO (sem comentarios/docstrings) | 91 linhas | sha1 27b7ae24c7
 import sys
 import types
 import pytest
@@ -19835,7 +19647,7 @@ def test_failure_in_postprocess_returns_original(monkeypatch):
     assert A._safe(A.ensure_appids, "abc") == "abc"
 #### END FILE tests/test_dxf_appid.py
 
-#### FILE tests/test_dxf_check.py | ENXUTO (sem comentarios/docstrings) | 94 linhas | sha1 e14118b465
+#### FILE tests/test_dxf_check.py | ENXUTO (sem comentarios/docstrings) | 94 linhas | sha1 7ba8a77997
 import types
 import pytest
 from core import dxf, dxf2000, dxf_native
@@ -19912,7 +19724,7 @@ def test_command_only_intercepts_dxfcheck(tmp_path):
     assert any(str(x).startswith("DXFCHECK c.dxf: 0 erro(s)") for x in log) and any("nao encontrado" in str(x) for x in log)
 #### END FILE tests/test_dxf_check.py
 
-#### FILE tests/test_dxf_hatch.py | ENXUTO (sem comentarios/docstrings) | 165 linhas | sha1 38675eceab
+#### FILE tests/test_dxf_hatch.py | ENXUTO (sem comentarios/docstrings) | 165 linhas | sha1 6d585d64b5
 import sys
 import types
 import pytest
@@ -20033,7 +19845,7 @@ def test_install_wraps_writers_and_check_once(monkeypatch):
     assert k.check_text(a.dumps(None)) == [("AVISO", 0, "x")]
 #### END FILE tests/test_dxf_hatch.py
 
-#### FILE tests/test_dxf_hatch2.py | ENXUTO (sem comentarios/docstrings) | 97 linhas | sha1 9e8c764539
+#### FILE tests/test_dxf_hatch2.py | ENXUTO (sem comentarios/docstrings) | 97 linhas | sha1 69fe154706
 import types
 import pytest
 from core import dxf_hatch2 as H
@@ -20110,7 +19922,7 @@ def test_install_wraps_writers_and_check(monkeypatch):
     assert H.install() == []
 #### END FILE tests/test_dxf_hatch2.py
 
-#### FILE tests/test_dxf_hatch3.py | ENXUTO (sem comentarios/docstrings) | 113 linhas | sha1 91cca58d16
+#### FILE tests/test_dxf_hatch3.py | ENXUTO (sem comentarios/docstrings) | 113 linhas | sha1 393dade655
 import sys
 import types
 from core import dxf_hatch3 as H
@@ -20200,7 +20012,7 @@ def test_install_ignores_helper_modules_and_prints(monkeypatch, capsys):
     assert not getattr(m["core.dxfhatch"].dumps, "_hatch3", False)
 #### END FILE tests/test_dxf_hatch3.py
 
-#### FILE tests/test_dxf_hatch_diag.py | ENXUTO (sem comentarios/docstrings) | 84 linhas | sha1 b7b9055bf6
+#### FILE tests/test_dxf_hatch_diag.py | ENXUTO (sem comentarios/docstrings) | 84 linhas | sha1 76f6ed1460
 import dxf_hatch_diag as D
 def tbl(ms="1F"):
     return [("0", "SECTION"), ("2", "TABLES"), ("0", "TABLE"), ("2", "BLOCK_RECORD"), ("5", "1"), ("100", "AcDbSymbolTableRecord"), ("70", "1"),
@@ -20263,7 +20075,7 @@ def test_main_exit_codes(tmp_path, capsys):
     assert D.main(["x", str(q)]) == 1 and D.main(["x"]) == 2
 #### END FILE tests/test_dxf_hatch_diag.py
 
-#### FILE tests/test_dxf_hatch_read.py | ENXUTO (sem comentarios/docstrings) | 182 linhas | sha1 1a244330e7
+#### FILE tests/test_dxf_hatch_read.py | ENXUTO (sem comentarios/docstrings) | 182 linhas | sha1 e63583274f
 import sys
 import types
 from core import dxf_hatch_read as R
@@ -20408,7 +20220,7 @@ def test_dxf2000_loads_receives_sanitized_text(monkeypatch):
     assert loads_like_dxf2000(seen[0])[0] == [(1.8, 5.2), (11.8, 5.2), (11.8, 15.2), (1.8, 15.2)]
 #### END FILE tests/test_dxf_hatch_read.py
 
-#### FILE tests/test_dxf_labels.py | ENXUTO (sem comentarios/docstrings) | 178 linhas | sha1 563426a4a7
+#### FILE tests/test_dxf_labels.py | ENXUTO (sem comentarios/docstrings) | 178 linhas | sha1 45f2c1a000
 import sys
 import types
 import pytest
@@ -20551,7 +20363,7 @@ def test_install_command_intercepts_only_dxfpontos(monkeypatch):
     assert log[0] == ("orig", "LINE") and str(log[1]).startswith("DXFPONTOS: rotulos=")
 #### END FILE tests/test_dxf_labels.py
 
-#### FILE tests/test_dxf_labels2000.py | ENXUTO (sem comentarios/docstrings) | 156 linhas | sha1 ac80ee31c0
+#### FILE tests/test_dxf_labels2000.py | ENXUTO (sem comentarios/docstrings) | 156 linhas | sha1 d9ebbacd01
 import sys
 import types
 import pytest
@@ -20678,7 +20490,7 @@ def test_real_dxf_labels_names_exist():
         assert hasattr(DL, name)
 #### END FILE tests/test_dxf_labels2000.py
 
-#### FILE tests/test_dxf_layer_fix2.py | ENXUTO (sem comentarios/docstrings) | 72 linhas | sha1 6594fd45b9
+#### FILE tests/test_dxf_layer_fix2.py | ENXUTO (sem comentarios/docstrings) | 72 linhas | sha1 33a1c3a555
 import pytest
 from core import dxf2000, dxf_native
 from model.cad_model_fase3 import CADModelFase3
@@ -20738,3 +20550,182 @@ def test_r2000_still_reads_back():
     st = dxf2000.loads(dxf2000.dumps(m), CADModelFase3())
     assert st["imported"] == 2
 #### END FILE tests/test_dxf_layer_fix2.py
+
+#### FILE tests/test_dxf_tables.py | ENXUTO (sem comentarios/docstrings) | 165 linhas | sha1 c5a2567b5e
+import sys
+import types
+import pytest
+from core import dxf2000, dxf_native
+from core import dxf_tables as T
+from model.cad_model_fase3 import CADModelFase3
+from model.cad_model_fase4 import CADModelFase4
+MODELS = [(dxf2000, CADModelFase3), (dxf_native, CADModelFase4)]
+def pairs(text):
+    s = text.replace("\r\n", "\n").split("\n")
+    return [(s[i], s[i + 1]) for i in range(0, len(s) - 1, 2)]
+def build(mod, cls, appid_extra=False):
+    m = cls()
+    m.currentlayer = "PAREDES"
+    m.rect((511000.0, 7926000.0), (511050.0, 7926040.0))
+    m.circle((511020.0, 7926020.0), 5.0)
+    text = mod.dumps(m)
+    if appid_extra:
+        if "0\nTABLE\n2\nAPPID\n" not in text:
+            tb = ["0", "TABLE", "2", "APPID", "5", "EFA1", "100", "AcDbSymbolTable", "70", "1", "0", "APPID", "5", "EFA2",
+                  "100", "AcDbSymbolTableRecord", "100", "AcDbRegAppTableRecord", "2", "ACAD", "70", "0", "0", "ENDTAB"]
+            anchor = "0\nTABLE\n2\nDIMSTYLE\n" if "0\nTABLE\n2\nDIMSTYLE\n" in text else "0\nTABLE\n2\nBLOCK_RECORD\n"
+            text = text.replace(anchor, "\n".join(tb) + "\n" + anchor, 1)
+        pt = ["0", "POINT", "5", "EFA3", "100", "AcDbEntity", "8", "TOPO_PONTOS", "100", "AcDbPoint", "10", "1.0", "20", "2.0", "30", "3.0",
+              "1001", "VITACAD_COGO", "1000", "num=1", "1001", "OUTRO_APP", "1000", "x=1"]
+        k = text.rindex("0\nENDSEC")
+        text = text[:k] + "\n".join(pt) + "\n" + text[k:]
+    return text
+def table_names(text):
+    ps = pairs(text)
+    return [ps[i + 1][1] for i in range(len(ps) - 1) if ps[i] == ("0", "TABLE")]
+def count_records(text, table):
+    ps, n, inside = pairs(text), 0, False
+    for i, (c, v) in enumerate(ps):
+        if (c, v) == ("0", "TABLE"):
+            inside = ps[i + 1] == ("2", table)
+        elif (c, v) == ("0", "ENDTAB"):
+            inside = False
+        elif inside and c == "0":
+            n += 1
+    return n
+def handles(text):
+    ps = pairs(text)
+    return [v for i, (c, v) in enumerate(ps) if c in ("5", "105") and not (i and ps[i - 1] == ("9", "$HANDSEED"))]
+@pytest.mark.parametrize("mod,cls", MODELS)
+def test_all_nine_tables_in_autocad_order(mod, cls):
+    assert table_names(T.fix_r2000(build(mod, cls))) == T.CANON
+@pytest.mark.parametrize("mod,cls", MODELS)
+def test_counts_handles_and_handseed(mod, cls):
+    out = T.fix_r2000(build(mod, cls, appid_extra=True))
+    hs = handles(out)
+    assert len(hs) == len(set(hs))
+    ps = pairs(out)
+    seed = int(ps[ps.index(("9", "$HANDSEED")) + 1][1], 16)
+    assert seed > max(int(h, 16) for h in hs)
+    for name in ("VPORT", "VIEW", "UCS", "LTYPE", "DIMSTYLE", "APPID"):
+        i = ps.index(("2", name))
+        assert ps[i + 1][0] == "5"
+        if name != "DIMSTYLE":
+            assert ps[i + 3] == ("70", str(count_records(out, name)))
+    assert count_records(out, "VPORT") == 1 and count_records(out, "VIEW") == 0 and count_records(out, "UCS") == 0
+    assert count_records(out, "DIMSTYLE") >= 1
+    names = []
+    for j in range(len(ps)):
+        if ps[j] == ("0", "LTYPE"):
+            k = j + 1
+            while ps[k][0] != "2":
+                k += 1
+            names.append(ps[k][1].upper())
+    assert names[:2] == ["BYBLOCK", "BYLAYER"] and "CONTINUOUS" in names
+@pytest.mark.parametrize("mod,cls", MODELS)
+def test_appid_gets_every_1001_without_duplicate_table(mod, cls):
+    out = T.fix_r2000(build(mod, cls, appid_extra=True))
+    assert out.count("0\nTABLE\n2\nAPPID\n") == 1
+    ps = pairs(out)
+    names = []
+    for i in range(len(ps)):
+        if ps[i] == ("0", "APPID"):
+            j = i + 1
+            while ps[j][0] != "2":
+                j += 1
+            names.append(ps[j][1])
+    assert {"ACAD", "VITACAD_COGO", "OUTRO_APP"} <= set(names) and len(names) == len(set(names))
+    assert ps[ps.index(("2", "APPID")) + 3] == ("70", str(len(names)))
+@pytest.mark.parametrize("mod,cls", MODELS)
+def test_idempotent_and_other_sections_untouched(mod, cls):
+    raw = build(mod, cls, appid_extra=True)
+    out = T.fix_r2000(raw)
+    assert T.fix_r2000(out) == out
+    assert out[out.index("0\nSECTION\n2\nBLOCKS"):] == raw[raw.index("0\nSECTION\n2\nBLOCKS"):]
+@pytest.mark.parametrize("mod,cls", MODELS)
+def test_vport_centered_on_drawing(mod, cls):
+    ps = pairs(T.fix_r2000(build(mod, cls)))
+    i = ps.index(("2", "*ACTIVE"))
+    d = {}
+    for c, v in ps[i:i + 40]:
+        d.setdefault(c, v)
+    assert abs(float(d["12"]) - 511025.0) < 30 and abs(float(d["22"]) - 7926020.0) < 30 and float(d["40"]) > 40
+def test_duplicate_tables_are_left_alone():
+    raw = build(dxf2000, CADModelFase3)
+    dup = raw.replace("0\nTABLE\n2\nSTYLE\n", "0\nTABLE\n2\nSTYLE\n5\nEFB0\n100\nAcDbSymbolTable\n70\n0\n0\nENDTAB\n0\nTABLE\n2\nSTYLE\n", 1)
+    assert dup != raw and T.fix_r2000(dup) == dup
+def test_r12_and_foreign_text_untouched():
+    r12 = "0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n0\nENDSEC\n0\nEOF\n"
+    assert T.fix_r2000(r12) == r12
+    assert T.fix_r2000(None) is None and T.fix_r2000("") == ""
+    assert T.fix_r2000("0\nSECTION\n2") == "0\nSECTION\n2"
+def test_crlf_preserved():
+    out = T.fix_r2000(build(dxf2000, CADModelFase3).replace("\n", "\r\n"))
+    assert "\r\n" in out and "\n" not in out.replace("\r\n", "")
+def test_loader_still_reads_fixed_file():
+    m = CADModelFase3()
+    m.currentlayer = "PAREDES"
+    m.rect((0.0, 0.0), (10.0, 10.0))
+    m.circle((5.0, 5.0), 2.0)
+    assert dxf2000.loads(T.fix_r2000(dxf2000.dumps(m)), CADModelFase3())["imported"] == 2
+def test_failure_returns_original(monkeypatch):
+    monkeypatch.setattr(T, "fix_r2000", lambda t: 1 / 0)
+    assert T._safe("abc") == "abc"
+def test_install_wraps_both_writers_once(monkeypatch):
+    core = types.ModuleType("core")
+    core.__path__ = []
+    a, b = types.ModuleType("core.dxf2000"), types.ModuleType("core.dxf_native")
+    a.dumps = lambda m: build(dxf2000, CADModelFase3)
+    b.dumps = lambda m, stylename="VITACAD", stylekw=None: build(dxf_native, CADModelFase4)
+    for n, mod in (("core", core), ("core.dxf2000", a), ("core.dxf_native", b)):
+        monkeypatch.setitem(sys.modules, n, mod)
+    monkeypatch.setattr(core, "dxf2000", a, raising=False)
+    monkeypatch.setattr(core, "dxf_native", b, raising=False)
+    assert len(T.install([])) == 2 and T.install([]) == []
+    assert table_names(a.dumps(None)) == T.CANON and table_names(b.dumps(None, stylename="X")) == T.CANON
+#### END FILE tests/test_dxf_tables.py
+
+#### FILE tests/test_edit2d_diag_fix.py | ENXUTO (sem comentarios/docstrings) | 57 linhas | sha1 dc806ac7ce
+import os
+import sys
+import types
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, HERE)
+from ui import edit2d_menu as EM
+def src(rel):
+    with open(os.path.join(HERE, rel.replace("/", os.sep)), encoding="utf-8") as fh:
+        return fh.read()
+def mkwin(sg):
+    logs, started = [], []
+    win = types.SimpleNamespace(
+        cmd_suggest=sg, _edit2d_where=["menu CAD Avancado"],
+        cli=types.SimpleNamespace(log=logs.append),
+        commands=types.SimpleNamespace(start=started.append))
+    return win, logs, started
+def test_suggester_catalog_is_a_plain_method():
+    s = src("ui/cmd_suggest_ui.py")
+    i = s.index("    def catalog(self")
+    assert "@property" not in s[max(0, i - 40):i]
+def test_diag_reads_catalog_when_it_is_a_method():
+    cat = {c: 1 for _l, c, _i in EM.COMMANDS}
+    win, _l, _s = mkwin(types.SimpleNamespace(catalog=lambda: cat))
+    txt = "\n".join(EM.diag_lines(win))
+    assert "8/8 comandos no catalogo" in txt
+def test_diag_lists_missing_commands_from_method_catalog():
+    win, _l, _s = mkwin(types.SimpleNamespace(catalog=lambda: {"BREAK": 1}))
+    txt = "\n".join(EM.diag_lines(win))
+    assert "1/8" in txt and "faltam" in txt
+def test_diag_still_accepts_a_plain_dict_catalog():
+    win, _l, _s = mkwin(types.SimpleNamespace(catalog={"BREAK": 1}))
+    assert "1/8" in "\n".join(EM.diag_lines(win))
+def test_diag_reports_catalog_error_without_crashing():
+    def boom():
+        raise RuntimeError("x")
+    win, logs, started = mkwin(types.SimpleNamespace(catalog=boom))
+    EM._hook_diag(win)
+    win.commands.start("EDIT2DDIAG")
+    assert any("erro ao ler o catalogo" in ln for ln in logs)
+    assert not any("erro, veja o console" in ln for ln in logs)
+    win.commands.start("JOIN")
+    assert started == ["JOIN"]
+#### END FILE tests/test_edit2d_diag_fix.py

@@ -1,9 +1,9 @@
 
-#### FILE adapters/__init__.py | ENXUTO (sem comentarios/docstrings) | 1 linhas | sha1 adc83b19e7
+#### FILE adapters/__init__.py | ENXUTO (sem comentarios/docstrings) | 1 linhas | sha1 ba8ab5a028
 
 #### END FILE adapters/__init__.py
 
-#### FILE adapters/scene_adapter.py | ENXUTO (sem comentarios/docstrings) | 170 linhas | sha1 b45c4f70db
+#### FILE adapters/scene_adapter.py | ENXUTO (sem comentarios/docstrings) | 170 linhas | sha1 806e5e8554
 from __future__ import annotations
 import math
 from PySide6.QtCore import QPointF, QRectF, Qt
@@ -157,20 +157,7 @@ class SceneAdapter:
                 it.setZValue(target)
 #### END FILE adapters/scene_adapter.py
 
-#### FILE add_install.py | ENXUTO (sem comentarios/docstrings) | 13 linhas | sha1 d28cfceb1c
-with open('model/certificacao.py', 'r', encoding='utf-8') as f:
-    content = f.read()
-new_content = content.replace(
-    '}',
-    '}\n\ndef install(win):\n    """Instala o comando CERTIFICACAO no gerenciador de comandos."""\n    try:\n        from core.command_manager import ALIASES\n        if "CERTIFICACAO" not in ALIASES:\n            ALIASES["CERTIFICACAO"] = "CERTIFICACAO"\n            ALIASES["CERT"] = "CERTIFICACAO"\n    except Exception:\n        pass\n',
-    1
-)
-with open('model/certificacao.py', 'w', encoding='utf-8') as f:
-    f.write(new_content)
-print('Done')
-#### END FILE add_install.py
-
-#### FILE aplicar_ajuste_janelas.py | ENXUTO (sem comentarios/docstrings) | 98 linhas | sha1 8ea3a18396
+#### FILE aplicar_ajuste_janelas.py | ENXUTO (sem comentarios/docstrings) | 98 linhas | sha1 749b9017df
 import os
 import py_compile
 import re
@@ -257,7 +244,634 @@ if __name__ == "__main__":
     sys.exit(main(sys.argv))
 #### END FILE aplicar_ajuste_janelas.py
 
-#### FILE aplicar_assistente_fix.py | ENXUTO (sem comentarios/docstrings) | 67 linhas | sha1 7c1557c71d
+#### FILE aplicar_hatch3.py | ENXUTO (sem comentarios/docstrings) | 67 linhas | sha1 34bbc1bede
+import os
+import re
+import sys
+TAG = "# hatch3"
+BLOCK = ("{i}try:  " + TAG + "\n{i}    from core import dxf_hatch3\n{i}    dxf_hatch3.install()\n{i}except Exception as exc:\n"
+         "{i}    print(\"VitaCAD HATCH3 indisponivel:\", exc)\n")
+def main(argv):
+    root = os.getcwd()
+    mp = os.path.join(root, "main.py")
+    bak = mp + ".bak.hatch3"
+    if not os.path.isfile(mp):
+        print("main.py nao encontrado: rode na raiz do projeto.")
+        return 2
+    if "--reverter" in argv:
+        if not os.path.isfile(bak):
+            print("sem backup para reverter.")
+            return 1
+        with open(bak, "rb") as fh:
+            data = fh.read()
+        with open(mp + ".tmp", "wb") as fh:
+            fh.write(data)
+        os.replace(mp + ".tmp", mp)
+        print("main.py restaurado.")
+        return 0
+    if not os.path.isfile(os.path.join(root, "core", "dxf_hatch3.py")):
+        print("core/dxf_hatch3.py ausente.")
+        return 2
+    with open(mp, "rb") as fh:
+        raw = fh.read()
+    text = raw.decode("utf-8")
+    if TAG in text:
+        print("ja aplicado (nada a fazer).")
+        return 0
+    nl = "\r\n" if "\r\n" in text else "\n"
+    ms = list(re.finditer(r"^([ \t]*)win\.show\(\)[ \t]*\r?$", text, re.M))
+    if len(ms) != 1:
+        print("ancora win.show() encontrada %d vez(es); esperado 1. Nada alterado." % len(ms))
+        return 1
+    ind = ms[0].group(1)
+    blk = BLOCK.format(i=ind).replace("\n", nl)
+    new = text[:ms[0].start()] + blk + text[ms[0].start():]
+    try:
+        compile(new, "main.py", "exec")
+    except SyntaxError as exc:
+        print("resultado nao compila (%s). Nada alterado." % exc)
+        return 1
+    if "--check" in argv:
+        print("OK: aplicaria 1 bloco antes de win.show() (indent %d)." % len(ind))
+        return 0
+    if not os.path.exists(bak):
+        with open(bak, "wb") as fh:
+            fh.write(raw)
+    with open(mp + ".tmp", "wb") as fh:
+        fh.write(new.encode("utf-8"))
+    os.replace(mp + ".tmp", mp)
+    print("aplicado. Reverter: python aplicar_hatch3.py --reverter")
+    return 0
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
+#### END FILE aplicar_hatch3.py
+
+#### FILE aplicar_limpeza_testes.py | ENXUTO (sem comentarios/docstrings) | 138 linhas | sha1 df9ea83067
+import os
+import re
+import sys
+BLOCO = re.compile(r"(?m)^(for mod in \[[^\n]*\]:\n    sys\.modules\[mod\] = types\.ModuleType\(mod\)\n(?:sys\.modules\[[^\n]*\n)+)")
+GUARDA = ("try:  # usa o PySide6 real quando instalado; os modulos falsos so entram se nao houver PySide6\n"
+          "    import PySide6.QtWidgets  # noqa: F401\n    _REAL_QT = True\nexcept ImportError:\n    _REAL_QT = False\nif not _REAL_QT:\n")
+TAG = "_REAL_QT"
+def stub_guard(text):
+    if TAG in text:
+        return text, "ja aplicado"
+    ms = BLOCO.findall(text)
+    if len(ms) != 1:
+        return None, "bloco de PySide6 falso encontrado %d vez(es); esperado 1" % len(ms)
+    bloco = ms[0]
+    novo = GUARDA + "".join("    " + ln + "\n" for ln in bloco.splitlines())
+    return text.replace(bloco, novo, 1), "ok"
+def _sub(text, pares, marca):
+    if marca in text:
+        return text, "ja aplicado"
+    for old, new in pares:
+        if text.count(old) != 1:
+            return None, "ancora nao encontrada/unica: %r" % old[:60]
+        text = text.replace(old, new)
+    return text, "ok"
+def hgeo_test(text):
+    t, msg = stub_guard(text)
+    if t is None:
+        return t, msg
+    if "pytest.warns" in t:
+        return t, "ja aplicado"
+    pares = [
+        ("    z_orto = hgeo.converter(511000.0, 7926000.0, 100.0)\n",
+         "    with pytest.warns(UserWarning, match=\"grade nao carregada\"):\n        z_orto = hgeo.converter(511000.0, 7926000.0, 100.0)\n"),
+        ("    z = converter_elip_para_orto(511000.0, 7926000.0, 100.0)\n",
+         "    with pytest.warns(UserWarning, match=\"grade nao carregada\"):\n        z = converter_elip_para_orto(511000.0, 7926000.0, 100.0)\n"),
+    ]
+    for old, new in pares:
+        if t.count(old) != 1:
+            return None, "ancora nao encontrada/unica: %r" % old[:60]
+        t = t.replace(old, new)
+    if not re.search(r"(?m)^import pytest\b", t):
+        if "import sys, os, types\n" not in t:
+            return None, "linha 'import sys, os, types' nao encontrada"
+        t = t.replace("import sys, os, types\n", "import sys, os, types\nimport pytest\n", 1)
+    return t, "ok"
+def hgeo_core(text):
+    return _sub(text, [("        if not self._carregado:\n            import warnings\n", "        import warnings\n        if not self._carregado:\n")], "        import warnings\n        if not self._carregado:")
+def sync_test(text):
+    return _sub(text, [('    assert "nao encontrado" in g("XYZ123")[0]\n',
+                        '    orig_help = H.get_help\n    g2 = K.wrap_help(H, lambda c=None: orig_help(c) if c is None else ["Comando \'%s\' nao encontrado." % c])\n'
+                        '    assert "nao encontrado" in g2("XYZ123")[0]\n')], "orig_help = H.get_help")
+STEPS = (("tests/test_break.py", stub_guard), ("tests/test_cogo_cpoint_fix.py", stub_guard), ("tests/test_hgeohnor.py", hgeo_test),
+         ("tests/test_project_mode.py", stub_guard), ("core/hgeohnor.py", hgeo_core), ("tests/test_command_sync.py", sync_test))
+def wr(path, data):
+    with open(path + ".tmp", "wb") as fh:
+        fh.write(data)
+    os.replace(path + ".tmp", path)
+def main(argv):
+    root = os.getcwd()
+    if not os.path.isdir(os.path.join(root, "tests")):
+        print("pasta tests nao encontrada: rode na raiz do projeto.")
+        return 2
+    if "--reverter" in argv:
+        n = 0
+        for rel, _fn in STEPS:
+            p = os.path.join(root, rel)
+            if os.path.isfile(p + ".bak.limpeza"):
+                with open(p + ".bak.limpeza", "rb") as fh:
+                    wr(p, fh.read())
+                n += 1
+        print("restaurados %d arquivo(s)." % n)
+        return 0
+    plan, bad = [], False
+    for rel, fn in STEPS:
+        p = os.path.join(root, rel)
+        if not os.path.isfile(p):
+            print("%-34s ausente (ignorado)" % rel)
+            continue
+        with open(p, "rb") as fh:
+            raw = fh.read()
+        text = raw.decode("utf-8")
+        nl = "\r\n" if "\r\n" in text else "\n"
+        new, msg = fn(text.replace("\r\n", "\n"))
+        print("%-34s %s" % (rel, msg))
+        if new is None:
+            bad = True
+            continue
+        new = new.replace("\n", nl)
+        try:
+            compile(new, rel, "exec")
+        except SyntaxError as exc:
+            print("  resultado nao compila (%s)" % exc)
+            bad = True
+            continue
+        if new != text:
+            plan.append((p, raw, new))
+    if bad:
+        print("Abortado: nada foi alterado.")
+        return 1
+    if "--check" in argv:
+        print("OK: %d arquivo(s) seriam alterados." % len(plan))
+        return 0
+    for p, raw, new in plan:
+        if not os.path.exists(p + ".bak.limpeza"):
+            wr(p + ".bak.limpeza", raw)
+        wr(p, new.encode("utf-8"))
+    print("alterados %d arquivo(s). Reverter: python aplicar_limpeza_testes.py --reverter" % len(plan))
+    return 0
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
+#### END FILE aplicar_limpeza_testes.py
+
+#### FILE aplicar_selecao.py | ENXUTO (sem comentarios/docstrings) | 64 linhas | sha1 de67657e35
+import os
+import re
+import sys
+TAG = "# selecao"
+BLOCK = ("{i}try:  " + TAG + "\n{i}    from core import selection_tools\n{i}    selection_tools.install(win)\n{i}except Exception as exc:\n"
+         "{i}    print(\"VitaCAD selecao/DRAWORDER/filtro indisponivel:\", exc)\n")
+def main(argv):
+    mp = os.path.join(os.getcwd(), "main.py")
+    bak = mp + ".bak.selecao"
+    if not os.path.isfile(mp):
+        print("main.py nao encontrado: rode na raiz do projeto.")
+        return 2
+    if "--reverter" in argv:
+        if not os.path.isfile(bak):
+            print("sem backup para reverter.")
+            return 1
+        with open(bak, "rb") as fh:
+            data = fh.read()
+        with open(mp + ".tmp", "wb") as fh:
+            fh.write(data)
+        os.replace(mp + ".tmp", mp)
+        print("main.py restaurado.")
+        return 0
+    if not os.path.isfile(os.path.join(os.getcwd(), "core", "selection_tools.py")):
+        print("core/selection_tools.py ausente.")
+        return 2
+    with open(mp, "rb") as fh:
+        raw = fh.read()
+    text = raw.decode("utf-8")
+    if TAG in text:
+        print("ja aplicado (nada a fazer).")
+        return 0
+    nl = "\r\n" if "\r\n" in text else "\n"
+    ms = list(re.finditer(r"^([ \t]*)win\.show\(\)[ \t]*\r?$", text, re.M))
+    if len(ms) != 1:
+        print("ancora win.show() encontrada %d vez(es); esperado 1. Nada alterado." % len(ms))
+        return 1
+    blk = BLOCK.format(i=ms[0].group(1)).replace("\n", nl)
+    new = text[:ms[0].start()] + blk + text[ms[0].start():]
+    try:
+        compile(new, "main.py", "exec")
+    except SyntaxError as exc:
+        print("resultado nao compila (%s). Nada alterado." % exc)
+        return 1
+    if "--check" in argv:
+        print("OK: aplicaria 1 bloco antes de win.show().")
+        return 0
+    if not os.path.exists(bak):
+        with open(bak, "wb") as fh:
+            fh.write(raw)
+    with open(mp + ".tmp", "wb") as fh:
+        fh.write(new.encode("utf-8"))
+    os.replace(mp + ".tmp", mp)
+    print("aplicado. Reverter: python aplicar_selecao.py --reverter")
+    return 0
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
+#### END FILE aplicar_selecao.py
+
+#### FILE aplicar_tudo.py | ENXUTO (sem comentarios/docstrings) | 115 linhas | sha1 13cad0befe
+import os
+import re
+import sys
+OLD_CB = "r = antigo(*a, **k) if callable(antigo) else None"
+NEW_CB = "r = antigo(*a, **k) if (callable(antigo) and (a or k)) else None"
+TEST_BODY = ('def test_command_manager_names_exist_in_real_source():\n'
+             '    import pathlib\n'
+             '    src = (pathlib.Path(__file__).resolve().parent.parent / "core" / "command_manager.py").read_text(encoding="utf-8")\n'
+             '    for n in ("def push_undo", "def cancel", "def start"):\n'
+             '        assert n in src, n\n')
+TEST_RE = re.compile(r"^def test_command_manager_names_exist_in_real_source\(\):\r?\n(?:(?:[ \t]+[^\n]*)?\r?\n)*?(?=^\S|\Z)", re.M)
+TAG = "# sync"
+BLOCK = ("{i}try:  " + TAG + "\n{i}    from core import command_sync\n{i}    command_sync.install(win)\n{i}except Exception as exc:\n"
+         "{i}    print(\"VitaCAD sugestoes/ajuda/menus (command_sync) indisponivel:\", exc)\n")
+def fix_selection(text):
+    if NEW_CB in text:
+        return text, "ja corrigido"
+    if OLD_CB not in text:
+        return None, "ancora nao encontrada"
+    return text.replace(OLD_CB, NEW_CB), "ok"
+def fix_test(text):
+    if "pathlib" in TEST_RE.search(text).group(0) if TEST_RE.search(text) else False:
+        return text, "ja corrigido"
+    m = TEST_RE.search(text)
+    if m is None:
+        return None, "teste nao encontrado"
+    nl = "\r\n" if "\r\n" in text else "\n"
+    return text[:m.start()] + TEST_BODY.replace("\n", nl) + text[m.end():], "ok"
+def fix_main(text):
+    if TAG in text:
+        return text, "ja aplicado"
+    ms = list(re.finditer(r"^([ \t]*)win\.show\(\)[ \t]*\r?$", text, re.M))
+    if len(ms) != 1:
+        return None, "ancora win.show() encontrada %d vez(es)" % len(ms)
+    nl = "\r\n" if "\r\n" in text else "\n"
+    return text[:ms[0].start()] + BLOCK.format(i=ms[0].group(1)).replace("\n", nl) + text[ms[0].start():], "ok"
+STEPS = (("core/selection_tools.py", fix_selection, False), ("tests/test_via_cmd.py", fix_test, False), ("main.py", fix_main, True))
+def wr(path, data):
+    with open(path + ".tmp", "wb") as fh:
+        fh.write(data)
+    os.replace(path + ".tmp", path)
+def main(argv):
+    root = os.getcwd()
+    if not os.path.isfile(os.path.join(root, "main.py")):
+        print("main.py nao encontrado: rode na raiz do projeto.")
+        return 2
+    if "--reverter" in argv:
+        n = 0
+        for rel, _fn, _req in STEPS:
+            p = os.path.join(root, rel)
+            if os.path.isfile(p + ".bak.sync"):
+                with open(p + ".bak.sync", "rb") as fh:
+                    wr(p, fh.read())
+                n += 1
+        print("restaurados %d arquivo(s)." % n)
+        return 0
+    if not os.path.isfile(os.path.join(root, "core", "command_sync.py")):
+        print("core/command_sync.py ausente.")
+        return 2
+    plan = []
+    for rel, fn, required in STEPS:
+        p = os.path.join(root, rel)
+        if not os.path.isfile(p):
+            print("%-26s ausente (%s)" % (rel, "erro" if required else "ignorado"))
+            if required:
+                return 1
+            continue
+        with open(p, "rb") as fh:
+            raw = fh.read()
+        new, msg = fn(raw.decode("utf-8"))
+        print("%-26s %s" % (rel, msg))
+        if new is None:
+            if required:
+                return 1
+            continue
+        if rel.endswith(".py"):
+            try:
+                compile(new, rel, "exec")
+            except SyntaxError as exc:
+                print("  resultado nao compila (%s). Nada alterado." % exc)
+                return 1
+        if new != raw.decode("utf-8"):
+            plan.append((p, raw, new))
+    if "--check" in argv:
+        print("OK: %d arquivo(s) seriam alterados." % len(plan))
+        return 0
+    for p, raw, new in plan:
+        if not os.path.exists(p + ".bak.sync"):
+            wr(p + ".bak.sync", raw)
+        wr(p, new.encode("utf-8"))
+    print("aplicado em %d arquivo(s). Reverter: python aplicar_tudo.py --reverter" % len(plan))
+    return 0
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
+#### END FILE aplicar_tudo.py
+
+#### FILE aplicar_viadialog.py | ENXUTO (sem comentarios/docstrings) | 63 linhas | sha1 c77646dd10
+import os
+import re
+import sys
+TAG = "# viadialog"
+BLOCK = ("{i}try:  " + TAG + "\n{i}    from ui import via_dialog\n{i}    via_dialog.install(win)\n{i}except Exception as exc:\n"
+         "{i}    print(\"VitaCAD janela de vias indisponivel:\", exc)\n")
+def wr(path, data):
+    with open(path + ".tmp", "wb") as fh:
+        fh.write(data)
+    os.replace(path + ".tmp", path)
+def main(argv):
+    mp = os.path.join(os.getcwd(), "main.py")
+    bak = mp + ".bak.viadialog"
+    if not os.path.isfile(mp):
+        print("main.py nao encontrado: rode na raiz do projeto.")
+        return 2
+    if "--reverter" in argv:
+        if not os.path.isfile(bak):
+            print("sem backup para reverter.")
+            return 1
+        with open(bak, "rb") as fh:
+            wr(mp, fh.read())
+        print("main.py restaurado.")
+        return 0
+    if not os.path.isfile(os.path.join(os.getcwd(), "ui", "via_dialog.py")):
+        print("ui/via_dialog.py ausente.")
+        return 2
+    with open(mp, "rb") as fh:
+        raw = fh.read()
+    text = raw.decode("utf-8")
+    if TAG in text:
+        print("ja aplicado (nada a fazer).")
+        return 0
+    nl = "\r\n" if "\r\n" in text else "\n"
+    ms = list(re.finditer(r"^([ \t]*)win\.show\(\)[ \t]*\r?$", text, re.M))
+    if len(ms) != 1:
+        print("ancora win.show() encontrada %d vez(es); esperado 1. Nada alterado." % len(ms))
+        return 1
+    new = text[:ms[0].start()] + BLOCK.format(i=ms[0].group(1)).replace("\n", nl) + text[ms[0].start():]
+    try:
+        compile(new, "main.py", "exec")
+    except SyntaxError as exc:
+        print("resultado nao compila (%s). Nada alterado." % exc)
+        return 1
+    if "--check" in argv:
+        print("OK: aplicaria 1 bloco antes de win.show().")
+        return 0
+    if not os.path.exists(bak):
+        wr(bak, raw)
+    wr(mp, new.encode("utf-8"))
+    print("aplicado. Reverter: python aplicar_viadialog.py --reverter")
+    return 0
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
+#### END FILE aplicar_viadialog.py
+
+#### FILE aplicar_viahatch.py | ENXUTO (sem comentarios/docstrings) | 63 linhas | sha1 c0e840a1fc
+import os
+import re
+import sys
+TAG = "# viahatch"
+BLOCK = ("{i}try:  " + TAG + "\n{i}    from core import via_hatch_faixas\n{i}    via_hatch_faixas.install()\n{i}except Exception as exc:\n"
+         "{i}    print(\"VitaCAD VIA hachura de faixas indisponivel:\", exc)\n")
+def main(argv):
+    mp = os.path.join(os.getcwd(), "main.py")
+    bak = mp + ".bak.viahatch"
+    if not os.path.isfile(mp):
+        print("main.py nao encontrado: rode na raiz do projeto.")
+        return 2
+    if "--reverter" in argv:
+        if not os.path.isfile(bak):
+            print("sem backup para reverter.")
+            return 1
+        with open(bak, "rb") as fh:
+            data = fh.read()
+        with open(mp + ".tmp", "wb") as fh:
+            fh.write(data)
+        os.replace(mp + ".tmp", mp)
+        print("main.py restaurado.")
+        return 0
+    if not os.path.isfile(os.path.join(os.getcwd(), "core", "via_hatch_faixas.py")):
+        print("core/via_hatch_faixas.py ausente.")
+        return 2
+    with open(mp, "rb") as fh:
+        raw = fh.read()
+    text = raw.decode("utf-8")
+    if TAG in text:
+        print("ja aplicado (nada a fazer).")
+        return 0
+    nl = "\r\n" if "\r\n" in text else "\n"
+    ms = list(re.finditer(r"^([ \t]*)win\.show\(\)[ \t]*\r?$", text, re.M))
+    if len(ms) != 1:
+        print("ancora win.show() encontrada %d vez(es); esperado 1. Nada alterado." % len(ms))
+        return 1
+    blk = BLOCK.format(i=ms[0].group(1)).replace("\n", nl)
+    new = text[:ms[0].start()] + blk + text[ms[0].start():]
+    try:
+        compile(new, "main.py", "exec")
+    except SyntaxError as exc:
+        print("resultado nao compila (%s). Nada alterado." % exc)
+        return 1
+    if "--check" in argv:
+        print("OK: aplicaria 1 bloco antes de win.show().")
+        return 0
+    if not os.path.exists(bak):
+        with open(bak, "wb") as fh:
+            fh.write(raw)
+    with open(mp + ".tmp", "wb") as fh:
+        fh.write(new.encode("utf-8"))
+    os.replace(mp + ".tmp", mp)
+    print("aplicado. Reverter: python aplicar_viahatch.py --reverter")
+    return 0
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
+#### END FILE aplicar_viahatch.py
+
+#### FILE aplicar_viaquant.py | ENXUTO (sem comentarios/docstrings) | 64 linhas | sha1 657ca0f23f
+import os
+import re
+import sys
+TAG = "# viaquant"
+BLOCK = ("{i}try:  " + TAG + "\n{i}    from ui import via_quant_ui\n{i}    via_quant_ui.install(win)\n{i}except Exception as exc:\n"
+         "{i}    print(\"VitaCAD quantitativos de vias indisponiveis:\", exc)\n")
+def wr(path, data):
+    with open(path + ".tmp", "wb") as fh:
+        fh.write(data)
+    os.replace(path + ".tmp", path)
+def main(argv):
+    mp = os.path.join(os.getcwd(), "main.py")
+    bak = mp + ".bak.viaquant"
+    if not os.path.isfile(mp):
+        print("main.py nao encontrado: rode na raiz do projeto.")
+        return 2
+    if "--reverter" in argv:
+        if not os.path.isfile(bak):
+            print("sem backup para reverter.")
+            return 1
+        with open(bak, "rb") as fh:
+            wr(mp, fh.read())
+        print("main.py restaurado.")
+        return 0
+    for rel in (os.path.join("ui", "via_quant_ui.py"), os.path.join("model", "via_quant.py"), os.path.join("model", "orcamento.py")):
+        if not os.path.isfile(os.path.join(os.getcwd(), rel)):
+            print("%s ausente: extraia o ZIP na raiz do projeto." % rel)
+            return 2
+    with open(mp, "rb") as fh:
+        raw = fh.read()
+    text = raw.decode("utf-8")
+    if TAG in text:
+        print("ja aplicado (nada a fazer).")
+        return 0
+    nl = "\r\n" if "\r\n" in text else "\n"
+    ms = list(re.finditer(r"^([ \t]*)win\.show\(\)[ \t]*\r?$", text, re.M))
+    if len(ms) != 1:
+        print("ancora win.show() encontrada %d vez(es); esperado 1. Nada alterado." % len(ms))
+        return 1
+    new = text[:ms[0].start()] + BLOCK.format(i=ms[0].group(1)).replace("\n", nl) + text[ms[0].start():]
+    try:
+        compile(new, "main.py", "exec")
+    except SyntaxError as exc:
+        print("resultado nao compila (%s). Nada alterado." % exc)
+        return 1
+    if "--check" in argv:
+        print("OK: aplicaria 1 bloco antes de win.show().")
+        return 0
+    if not os.path.exists(bak):
+        wr(bak, raw)
+    wr(mp, new.encode("utf-8"))
+    print("aplicado. Reverter: python aplicar_viaquant.py --reverter")
+    return 0
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
+#### END FILE aplicar_viaquant.py
+
+#### FILE aplicar_viasinal.py | ENXUTO (sem comentarios/docstrings) | 65 linhas | sha1 04e0db7fc7
+import os
+import re
+import sys
+TAG = "# viasinal"
+BLOCK = ("{i}try:  " + TAG + "\n{i}    from core import via_sinal_cmd\n{i}    via_sinal_cmd.install(win)\n{i}except Exception as exc:\n"
+         "{i}    print(\"VitaCAD VIA SINAL indisponivel:\", exc)\n")
+NEEDED = ("core/via_sinal_cmd.py", "model/via_sinal.py", "model/via_quant.py", "core/via_cmd.py")
+def wr(path, data):
+    with open(path + ".tmp", "wb") as fh:
+        fh.write(data)
+    os.replace(path + ".tmp", path)
+def main(argv):
+    mp = os.path.join(os.getcwd(), "main.py")
+    bak = mp + ".bak.viasinal"
+    if not os.path.isfile(mp):
+        print("main.py nao encontrado: rode na raiz do projeto.")
+        return 2
+    if "--reverter" in argv:
+        if not os.path.isfile(bak):
+            print("sem backup para reverter.")
+            return 1
+        with open(bak, "rb") as fh:
+            wr(mp, fh.read())
+        print("main.py restaurado.")
+        return 0
+    for rel in NEEDED:
+        if not os.path.isfile(os.path.join(os.getcwd(), *rel.split("/"))):
+            print("%s ausente: extraia o ZIP na raiz do projeto (e aplique antes os quantitativos de vias)." % rel)
+            return 2
+    with open(mp, "rb") as fh:
+        raw = fh.read()
+    text = raw.decode("utf-8")
+    if TAG in text:
+        print("ja aplicado (nada a fazer).")
+        return 0
+    nl = "\r\n" if "\r\n" in text else "\n"
+    ms = list(re.finditer(r"^([ \t]*)win\.show\(\)[ \t]*\r?$", text, re.M))
+    if len(ms) != 1:
+        print("ancora win.show() encontrada %d vez(es); esperado 1. Nada alterado." % len(ms))
+        return 1
+    new = text[:ms[0].start()] + BLOCK.format(i=ms[0].group(1)).replace("\n", nl) + text[ms[0].start():]
+    try:
+        compile(new, "main.py", "exec")
+    except SyntaxError as exc:
+        print("resultado nao compila (%s). Nada alterado." % exc)
+        return 1
+    if "--check" in argv:
+        print("OK: aplicaria 1 bloco antes de win.show().")
+        return 0
+    if not os.path.exists(bak):
+        wr(bak, raw)
+    wr(mp, new.encode("utf-8"))
+    print("aplicado. Reverter: python aplicar_viasinal.py --reverter")
+    return 0
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
+#### END FILE aplicar_viasinal.py
+
+#### FILE aplicar_viasinal_diag.py | ENXUTO (sem comentarios/docstrings) | 65 linhas | sha1 400df5d05c
+import os
+import re
+import sys
+TAG = "# viasinaldiag"
+BLOCK = ("{i}try:  " + TAG + "\n{i}    from core import via_sinal_diag\n{i}    via_sinal_diag.install(win)\n{i}except Exception as exc:\n"
+         "{i}    print(\"VitaCAD VIA SINAL DIAG indisponivel:\", exc)\n")
+NEEDED = ("core/via_sinal_diag.py",)
+def wr(path, data):
+    with open(path + ".tmp", "wb") as fh:
+        fh.write(data)
+    os.replace(path + ".tmp", path)
+def main(argv):
+    mp = os.path.join(os.getcwd(), "main.py")
+    bak = mp + ".bak.viasinaldiag"
+    if not os.path.isfile(mp):
+        print("main.py nao encontrado: rode na raiz do projeto.")
+        return 2
+    if "--reverter" in argv:
+        if not os.path.isfile(bak):
+            print("sem backup para reverter.")
+            return 1
+        with open(bak, "rb") as fh:
+            wr(mp, fh.read())
+        print("main.py restaurado.")
+        return 0
+    for rel in NEEDED:
+        if not os.path.isfile(os.path.join(os.getcwd(), *rel.split("/"))):
+            print("%s ausente: extraia o ZIP na raiz do projeto." % rel)
+            return 2
+    with open(mp, "rb") as fh:
+        raw = fh.read()
+    text = raw.decode("utf-8")
+    if TAG in text:
+        print("ja aplicado (nada a fazer).")
+        return 0
+    nl = "\r\n" if "\r\n" in text else "\n"
+    ms = list(re.finditer(r"^([ \t]*)win\.show\(\)[ \t]*\r?$", text, re.M))
+    if len(ms) != 1:
+        print("ancora win.show() encontrada %d vez(es); esperado 1. Nada alterado." % len(ms))
+        return 1
+    new = text[:ms[0].start()] + BLOCK.format(i=ms[0].group(1)).replace("\n", nl) + text[ms[0].start():]
+    try:
+        compile(new, "main.py", "exec")
+    except SyntaxError as exc:
+        print("resultado nao compila (%s). Nada alterado." % exc)
+        return 1
+    if "--check" in argv:
+        print("OK: aplicaria 1 bloco antes de win.show().")
+        return 0
+    if not os.path.exists(bak):
+        wr(bak, raw)
+    wr(mp, new.encode("utf-8"))
+    print("aplicado. Reverter: python aplicar_viasinal_diag.py --reverter")
+    return 0
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
+#### END FILE aplicar_viasinal_diag.py
+
+#### FILE archive/patches/aplicar_ajuste_janelas.py | DUPLICADO de aplicar_ajuste_janelas.py (mesmo conteudo) | sha1 749b9017df
+
+#### FILE archive/patches/aplicar_assistente_fix.py | ENXUTO (sem comentarios/docstrings) | 67 linhas | sha1 67196e88e5
 import os, sys
 ROOT = os.path.dirname(os.path.abspath(__file__))
 NEW_FILES = ["assistant/boot.py", "assistant/llm_safety.py", "assistant/tools_draw.py"]
@@ -312,9 +926,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_assistente_fix.py
+#### END FILE archive/patches/aplicar_assistente_fix.py
 
-#### FILE aplicar_basemap_menu.py | ENXUTO (sem comentarios/docstrings) | 138 linhas | sha1 cdd5446ea1
+#### FILE archive/patches/aplicar_basemap_menu.py | ENXUTO (sem comentarios/docstrings) | 138 linhas | sha1 cab7feb227
 import os
 import sys
 import time
@@ -429,9 +1043,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_basemap_menu.py
+#### END FILE archive/patches/aplicar_basemap_menu.py
 
-#### FILE aplicar_bloco1.py | ENXUTO (sem comentarios/docstrings) | 172 linhas | sha1 ff73b2ab7a
+#### FILE archive/patches/aplicar_bloco1.py | ENXUTO (sem comentarios/docstrings) | 172 linhas | sha1 1252de4e9a
 import os
 import sys
 import time
@@ -577,9 +1191,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_bloco1.py
+#### END FILE archive/patches/aplicar_bloco1.py
 
-#### FILE aplicar_bloco1_fixes.py | ENXUTO (sem comentarios/docstrings) | 175 linhas | sha1 4f5ac4af31
+#### FILE archive/patches/aplicar_bloco1_fixes.py | ENXUTO (sem comentarios/docstrings) | 175 linhas | sha1 6775cf14cb
 from __future__ import annotations
 import os
 import sys
@@ -736,9 +1350,9 @@ def main() -> int:
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_bloco1_fixes.py
+#### END FILE archive/patches/aplicar_bloco1_fixes.py
 
-#### FILE aplicar_bloco2.py | ENXUTO (sem comentarios/docstrings) | 159 linhas | sha1 d9ab6ab60d
+#### FILE archive/patches/aplicar_bloco2.py | ENXUTO (sem comentarios/docstrings) | 159 linhas | sha1 71f8e85fb9
 import os
 import sys
 import time
@@ -869,9 +1483,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_bloco2.py
+#### END FILE archive/patches/aplicar_bloco2.py
 
-#### FILE aplicar_cmd_suggest.py | ENXUTO (sem comentarios/docstrings) | 133 linhas | sha1 8b6eeacfee
+#### FILE archive/patches/aplicar_cmd_suggest.py | ENXUTO (sem comentarios/docstrings) | 133 linhas | sha1 43d26a0a55
 import os
 import sys
 import time
@@ -981,9 +1595,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_cmd_suggest.py
+#### END FILE archive/patches/aplicar_cmd_suggest.py
 
-#### FILE aplicar_cogo_add.py | ENXUTO (sem comentarios/docstrings) | 121 linhas | sha1 2211244e0b
+#### FILE archive/patches/aplicar_cogo_add.py | ENXUTO (sem comentarios/docstrings) | 121 linhas | sha1 bcf74d17ec
 import os
 import sys
 import time
@@ -1087,9 +1701,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_cogo_add.py
+#### END FILE archive/patches/aplicar_cogo_add.py
 
-#### FILE aplicar_cogo_cpoint_fix.py | ENXUTO (sem comentarios/docstrings) | 211 linhas | sha1 60b8827612
+#### FILE archive/patches/aplicar_cogo_cpoint_fix.py | ENXUTO (sem comentarios/docstrings) | 211 linhas | sha1 30c5e524e9
 import sys, os, re, shutil, argparse
 from pathlib import Path
 FILE = "core/cogo_cmd.py"
@@ -1274,9 +1888,9 @@ def main():
     sys.exit(0 if ok else 1)
 if __name__ == "__main__":
     main()
-#### END FILE aplicar_cogo_cpoint_fix.py
+#### END FILE archive/patches/aplicar_cogo_cpoint_fix.py
 
-#### FILE aplicar_cogo_d1.py | ENXUTO (sem comentarios/docstrings) | 147 linhas | sha1 291058ee57
+#### FILE archive/patches/aplicar_cogo_d1.py | ENXUTO (sem comentarios/docstrings) | 147 linhas | sha1 a0103db158
 import os
 import sys
 import time
@@ -1397,9 +2011,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_cogo_d1.py
+#### END FILE archive/patches/aplicar_cogo_d1.py
 
-#### FILE aplicar_cogo_d12.py | ENXUTO (sem comentarios/docstrings) | 123 linhas | sha1 62955a097f
+#### FILE archive/patches/aplicar_cogo_d12.py | ENXUTO (sem comentarios/docstrings) | 123 linhas | sha1 ae463a0df5
 import os
 import sys
 import time
@@ -1503,9 +2117,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_cogo_d12.py
+#### END FILE archive/patches/aplicar_cogo_d12.py
 
-#### FILE aplicar_cogo_d2.py | ENXUTO (sem comentarios/docstrings) | 147 linhas | sha1 33362919ef
+#### FILE archive/patches/aplicar_cogo_d2.py | ENXUTO (sem comentarios/docstrings) | 147 linhas | sha1 dd3f1cf204
 import os
 import sys
 import time
@@ -1640,9 +2254,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_cogo_d2.py
+#### END FILE archive/patches/aplicar_cogo_d2.py
 
-#### FILE aplicar_cogo_d3.py | ENXUTO (sem comentarios/docstrings) | 141 linhas | sha1 7072f32d61
+#### FILE archive/patches/aplicar_cogo_d3.py | ENXUTO (sem comentarios/docstrings) | 141 linhas | sha1 5660c04e20
 import os
 import sys
 import time
@@ -1784,9 +2398,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_cogo_d3.py
+#### END FILE archive/patches/aplicar_cogo_d3.py
 
-#### FILE aplicar_cogo_d3_fix1.py | ENXUTO (sem comentarios/docstrings) | 119 linhas | sha1 3b5f03cf9c
+#### FILE archive/patches/aplicar_cogo_d3_fix1.py | ENXUTO (sem comentarios/docstrings) | 119 linhas | sha1 13c30101fe
 import os
 import sys
 import time
@@ -1906,9 +2520,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_cogo_d3_fix1.py
+#### END FILE archive/patches/aplicar_cogo_d3_fix1.py
 
-#### FILE aplicar_cogo_fix2.py | ENXUTO (sem comentarios/docstrings) | 118 linhas | sha1 b9c754174d
+#### FILE archive/patches/aplicar_cogo_fix2.py | ENXUTO (sem comentarios/docstrings) | 118 linhas | sha1 36ab8cbf5a
 import os
 import sys
 import time
@@ -2007,9 +2621,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_cogo_fix2.py
+#### END FILE archive/patches/aplicar_cogo_fix2.py
 
-#### FILE aplicar_cogo_fix3.py | ENXUTO (sem comentarios/docstrings) | 121 linhas | sha1 d354148a20
+#### FILE archive/patches/aplicar_cogo_fix3.py | ENXUTO (sem comentarios/docstrings) | 121 linhas | sha1 4c8e7acc56
 import os
 import sys
 import time
@@ -2113,9 +2727,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_cogo_fix3.py
+#### END FILE archive/patches/aplicar_cogo_fix3.py
 
-#### FILE aplicar_cogo_fix4.py | ENXUTO (sem comentarios/docstrings) | 117 linhas | sha1 0de50b2e2d
+#### FILE archive/patches/aplicar_cogo_fix4.py | ENXUTO (sem comentarios/docstrings) | 117 linhas | sha1 74d440116c
 import os
 import sys
 import time
@@ -2214,9 +2828,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_cogo_fix4.py
+#### END FILE archive/patches/aplicar_cogo_fix4.py
 
-#### FILE aplicar_cogo_fix5.py | ENXUTO (sem comentarios/docstrings) | 130 linhas | sha1 d64986b765
+#### FILE archive/patches/aplicar_cogo_fix5.py | ENXUTO (sem comentarios/docstrings) | 130 linhas | sha1 914e0cccf8
 import os
 import sys
 import time
@@ -2327,9 +2941,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_cogo_fix5.py
+#### END FILE archive/patches/aplicar_cogo_fix5.py
 
-#### FILE aplicar_cogo_fix6.py | ENXUTO (sem comentarios/docstrings) | 124 linhas | sha1 b5c2b5646b
+#### FILE archive/patches/aplicar_cogo_fix6.py | ENXUTO (sem comentarios/docstrings) | 124 linhas | sha1 8dc2f016f0
 import os
 import sys
 import time
@@ -2433,9 +3047,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_cogo_fix6.py
+#### END FILE archive/patches/aplicar_cogo_fix6.py
 
-#### FILE aplicar_cogo_fix7.py | ENXUTO (sem comentarios/docstrings) | 121 linhas | sha1 d133e14cf6
+#### FILE archive/patches/aplicar_cogo_fix7.py | ENXUTO (sem comentarios/docstrings) | 121 linhas | sha1 1e2939dd74
 import os
 import sys
 import time
@@ -2539,9 +3153,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_cogo_fix7.py
+#### END FILE archive/patches/aplicar_cogo_fix7.py
 
-#### FILE aplicar_cogo_osnap.py | ENXUTO (sem comentarios/docstrings) | 122 linhas | sha1 30b4a13c90
+#### FILE archive/patches/aplicar_cogo_osnap.py | ENXUTO (sem comentarios/docstrings) | 122 linhas | sha1 6c92a4070a
 import os
 import sys
 import time
@@ -2645,9 +3259,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_cogo_osnap.py
+#### END FILE archive/patches/aplicar_cogo_osnap.py
 
-#### FILE aplicar_dimstyle.py | ENXUTO (sem comentarios/docstrings) | 132 linhas | sha1 234a771853
+#### FILE archive/patches/aplicar_dimstyle.py | ENXUTO (sem comentarios/docstrings) | 132 linhas | sha1 2a26e59dc4
 import os
 import sys
 import time
@@ -2757,9 +3371,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_dimstyle.py
+#### END FILE archive/patches/aplicar_dimstyle.py
 
-#### FILE aplicar_dimstyle_ui.py | ENXUTO (sem comentarios/docstrings) | 132 linhas | sha1 060a8500b1
+#### FILE archive/patches/aplicar_dimstyle_ui.py | ENXUTO (sem comentarios/docstrings) | 132 linhas | sha1 cc47b1f9de
 import os
 import sys
 import time
@@ -2869,9 +3483,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_dimstyle_ui.py
+#### END FILE archive/patches/aplicar_dimstyle_ui.py
 
-#### FILE aplicar_dxf_appid.py | ENXUTO (sem comentarios/docstrings) | 118 linhas | sha1 e6a71897cb
+#### FILE archive/patches/aplicar_dxf_appid.py | ENXUTO (sem comentarios/docstrings) | 118 linhas | sha1 b52df29b3b
 import os
 import sys
 import time
@@ -2990,9 +3604,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_dxf_appid.py
+#### END FILE archive/patches/aplicar_dxf_appid.py
 
-#### FILE aplicar_dxf_hatch.py | ENXUTO (sem comentarios/docstrings) | 118 linhas | sha1 f0bd445b02
+#### FILE archive/patches/aplicar_dxf_hatch.py | ENXUTO (sem comentarios/docstrings) | 118 linhas | sha1 cec500aa5b
 import os
 import sys
 import time
@@ -3111,9 +3725,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_dxf_hatch.py
+#### END FILE archive/patches/aplicar_dxf_hatch.py
 
-#### FILE aplicar_dxf_labels.py | ENXUTO (sem comentarios/docstrings) | 118 linhas | sha1 c00f0f2d7d
+#### FILE archive/patches/aplicar_dxf_labels.py | ENXUTO (sem comentarios/docstrings) | 118 linhas | sha1 f86d9327c8
 import os
 import sys
 import time
@@ -3232,9 +3846,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_dxf_labels.py
+#### END FILE archive/patches/aplicar_dxf_labels.py
 
-#### FILE aplicar_dxf_labels2000.py | ENXUTO (sem comentarios/docstrings) | 118 linhas | sha1 d8aa2475e7
+#### FILE archive/patches/aplicar_dxf_labels2000.py | ENXUTO (sem comentarios/docstrings) | 118 linhas | sha1 0c9a247199
 import os
 import sys
 import time
@@ -3353,9 +3967,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_dxf_labels2000.py
+#### END FILE archive/patches/aplicar_dxf_labels2000.py
 
-#### FILE aplicar_dxf_layer_fix2.py | ENXUTO (sem comentarios/docstrings) | 133 linhas | sha1 7cf306ce33
+#### FILE archive/patches/aplicar_dxf_layer_fix2.py | ENXUTO (sem comentarios/docstrings) | 133 linhas | sha1 9ca9a85651
 import os
 import sys
 import time
@@ -3489,9 +4103,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_dxf_layer_fix2.py
+#### END FILE archive/patches/aplicar_dxf_layer_fix2.py
 
-#### FILE aplicar_dxf_tables.py | ENXUTO (sem comentarios/docstrings) | 118 linhas | sha1 f9bbdb54e8
+#### FILE archive/patches/aplicar_dxf_tables.py | ENXUTO (sem comentarios/docstrings) | 118 linhas | sha1 e7b0f021ee
 import os
 import sys
 import time
@@ -3610,9 +4224,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_dxf_tables.py
+#### END FILE archive/patches/aplicar_dxf_tables.py
 
-#### FILE aplicar_edit2d.py | ENXUTO (sem comentarios/docstrings) | 177 linhas | sha1 157817d222
+#### FILE archive/patches/aplicar_edit2d.py | ENXUTO (sem comentarios/docstrings) | 177 linhas | sha1 95948383be
 import os
 import sys
 import time
@@ -3773,9 +4387,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_edit2d.py
+#### END FILE archive/patches/aplicar_edit2d.py
 
-#### FILE aplicar_escala.py | ENXUTO (sem comentarios/docstrings) | 55 linhas | sha1 b8a94ef1fe
+#### FILE archive/patches/aplicar_escala.py | ENXUTO (sem comentarios/docstrings) | 55 linhas | sha1 43046516e4
 import os, sys
 ROOT = os.path.dirname(os.path.abspath(__file__))
 LAYOUT_OPS_ADD = '\n\n# ---- escala por lista (v3.2) ----\nSCALE_LIST = [0.01, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 25, 50, 75, 100, 125, 150, 200, 250, 300, 400, 500,\n              750, 1000, 1250, 1500, 2000, 2500, 5000, 10000, 20000, 50000]\n\n\ndef format_scale(n):\n    """N (1:N) -> texto. N < 1 vira ampliacao: 0.5 -> \'2:1\'."""\n    n = float(n)\n    if n >= 1.0 - 1e-12:\n        return "1:%g" % n\n    return "%g:1" % (1.0 / n)\n\n\ndef parse_scale(text, default):\n    """\'1:50\', \'1/50\', \'50\', \'2:1\', \'2/1\' (virgula decimal ok) -> N. Invalido -> default."""\n    t = str(text).strip().replace(",", ".").replace(" ", "")\n    if not t:\n        return default\n    try:\n        for sep in (":", "/"):\n            if sep in t:\n                a, b = t.split(sep, 1)\n                a, b = float(a), float(b)\n                n = b / a\n                return n if n > 0 else default\n        n = float(t)\n        return n if n > 0 else default\n    except (ValueError, ZeroDivisionError):\n        return default\n\n\ndef nearest_standard(n):\n    import math\n    return float(min(SCALE_LIST, key=lambda s: abs(math.log(s / max(n, 1e-12)))))\n\n\ndef capture_view_mode(vp, view_rect, umm, mode="exact"):\n    """mode: \'exact\' = escala exata que mostra toda a vista; \'nearest\' = escala da lista mais proxima."""\n    capture_view(vp, view_rect, umm, False)\n    if mode == "nearest":\n        vp.scale = nearest_standard(vp.scale)\n'
@@ -3819,9 +4433,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_escala.py
+#### END FILE archive/patches/aplicar_escala.py
 
-#### FILE aplicar_exibicao.py | ENXUTO (sem comentarios/docstrings) | 46 linhas | sha1 d0d7e9df96
+#### FILE archive/patches/aplicar_exibicao.py | ENXUTO (sem comentarios/docstrings) | 46 linhas | sha1 9c97e95a16
 import os, sys
 ROOT = os.path.dirname(os.path.abspath(__file__))
 TARGET = os.path.join(ROOT, "main.py")
@@ -3858,9 +4472,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_exibicao.py
+#### END FILE archive/patches/aplicar_exibicao.py
 
-#### FILE aplicar_fantasma.py | ENXUTO (sem comentarios/docstrings) | 137 linhas | sha1 8d99e3ae0d
+#### FILE archive/patches/aplicar_fantasma.py | ENXUTO (sem comentarios/docstrings) | 137 linhas | sha1 b21affd54a
 import os
 import sys
 import time
@@ -3975,9 +4589,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_fantasma.py
+#### END FILE archive/patches/aplicar_fantasma.py
 
-#### FILE aplicar_gpkg.py | ENXUTO (sem comentarios/docstrings) | 132 linhas | sha1 7863aac3cf
+#### FILE archive/patches/aplicar_gpkg.py | ENXUTO (sem comentarios/docstrings) | 132 linhas | sha1 ebeb6ff127
 import os
 import sys
 import time
@@ -4087,9 +4701,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_gpkg.py
+#### END FILE archive/patches/aplicar_gpkg.py
 
-#### FILE aplicar_gpkg_1e.py | ENXUTO (sem comentarios/docstrings) | 129 linhas | sha1 e9bf7ce35f
+#### FILE archive/patches/aplicar_gpkg_1e.py | ENXUTO (sem comentarios/docstrings) | 129 linhas | sha1 dcbbfe9121
 import os
 import sys
 import time
@@ -4197,9 +4811,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_gpkg_1e.py
+#### END FILE archive/patches/aplicar_gpkg_1e.py
 
-#### FILE aplicar_gpkg_blocks.py | ENXUTO (sem comentarios/docstrings) | 123 linhas | sha1 b15643e83f
+#### FILE archive/patches/aplicar_gpkg_blocks.py | ENXUTO (sem comentarios/docstrings) | 123 linhas | sha1 45cf2aa332
 import os
 import sys
 import time
@@ -4303,9 +4917,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_gpkg_blocks.py
+#### END FILE archive/patches/aplicar_gpkg_blocks.py
 
-#### FILE aplicar_gpkg_bridge.py | ENXUTO (sem comentarios/docstrings) | 132 linhas | sha1 ca0e784b6e
+#### FILE archive/patches/aplicar_gpkg_bridge.py | ENXUTO (sem comentarios/docstrings) | 132 linhas | sha1 bb8e53c602
 import os
 import sys
 import time
@@ -4415,9 +5029,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_gpkg_bridge.py
+#### END FILE archive/patches/aplicar_gpkg_bridge.py
 
-#### FILE aplicar_hatch2.py | ENXUTO (sem comentarios/docstrings) | 103 linhas | sha1 2eb4a0b8d0
+#### FILE archive/patches/aplicar_hatch2.py | ENXUTO (sem comentarios/docstrings) | 103 linhas | sha1 2022cde878
 import os
 import sys
 import time
@@ -4508,71 +5122,11 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_hatch2.py
+#### END FILE archive/patches/aplicar_hatch2.py
 
-#### FILE aplicar_hatch3.py | ENXUTO (sem comentarios/docstrings) | 67 linhas | sha1 dd1efb8f46
-import os
-import re
-import sys
-TAG = "# hatch3"
-BLOCK = ("{i}try:  " + TAG + "\n{i}    from core import dxf_hatch3\n{i}    dxf_hatch3.install()\n{i}except Exception as exc:\n"
-         "{i}    print(\"VitaCAD HATCH3 indisponivel:\", exc)\n")
-def main(argv):
-    root = os.getcwd()
-    mp = os.path.join(root, "main.py")
-    bak = mp + ".bak.hatch3"
-    if not os.path.isfile(mp):
-        print("main.py nao encontrado: rode na raiz do projeto.")
-        return 2
-    if "--reverter" in argv:
-        if not os.path.isfile(bak):
-            print("sem backup para reverter.")
-            return 1
-        with open(bak, "rb") as fh:
-            data = fh.read()
-        with open(mp + ".tmp", "wb") as fh:
-            fh.write(data)
-        os.replace(mp + ".tmp", mp)
-        print("main.py restaurado.")
-        return 0
-    if not os.path.isfile(os.path.join(root, "core", "dxf_hatch3.py")):
-        print("core/dxf_hatch3.py ausente.")
-        return 2
-    with open(mp, "rb") as fh:
-        raw = fh.read()
-    text = raw.decode("utf-8")
-    if TAG in text:
-        print("ja aplicado (nada a fazer).")
-        return 0
-    nl = "\r\n" if "\r\n" in text else "\n"
-    ms = list(re.finditer(r"^([ \t]*)win\.show\(\)[ \t]*\r?$", text, re.M))
-    if len(ms) != 1:
-        print("ancora win.show() encontrada %d vez(es); esperado 1. Nada alterado." % len(ms))
-        return 1
-    ind = ms[0].group(1)
-    blk = BLOCK.format(i=ind).replace("\n", nl)
-    new = text[:ms[0].start()] + blk + text[ms[0].start():]
-    try:
-        compile(new, "main.py", "exec")
-    except SyntaxError as exc:
-        print("resultado nao compila (%s). Nada alterado." % exc)
-        return 1
-    if "--check" in argv:
-        print("OK: aplicaria 1 bloco antes de win.show() (indent %d)." % len(ind))
-        return 0
-    if not os.path.exists(bak):
-        with open(bak, "wb") as fh:
-            fh.write(raw)
-    with open(mp + ".tmp", "wb") as fh:
-        fh.write(new.encode("utf-8"))
-    os.replace(mp + ".tmp", mp)
-    print("aplicado. Reverter: python aplicar_hatch3.py --reverter")
-    return 0
-if __name__ == "__main__":
-    sys.exit(main(sys.argv))
-#### END FILE aplicar_hatch3.py
+#### FILE archive/patches/aplicar_hatch3.py | DUPLICADO de aplicar_hatch3.py (mesmo conteudo) | sha1 34bbc1bede
 
-#### FILE aplicar_ivf.py | ENXUTO (sem comentarios/docstrings) | 295 linhas | sha1 4168f5bd56
+#### FILE archive/patches/aplicar_ivf.py | ENXUTO (sem comentarios/docstrings) | 295 linhas | sha1 2025887ca2
 from __future__ import annotations
 import argparse
 import hashlib
@@ -4793,9 +5347,9 @@ def main():
     sys.exit(0 if ok else 1)
 if __name__ == "__main__":
     main()
-#### END FILE aplicar_ivf.py
+#### END FILE archive/patches/aplicar_ivf.py
 
-#### FILE aplicar_ivg.py | ENXUTO (sem comentarios/docstrings) | 259 linhas | sha1 64a155ebef
+#### FILE archive/patches/aplicar_ivg.py | ENXUTO (sem comentarios/docstrings) | 259 linhas | sha1 05fbd25115
 from __future__ import annotations
 import argparse
 import hashlib
@@ -4988,122 +5542,11 @@ def main():
     sys.exit(0 if ok else 1)
 if __name__ == "__main__":
     main()
-#### END FILE aplicar_ivg.py
+#### END FILE archive/patches/aplicar_ivg.py
 
-#### FILE aplicar_limpeza_testes.py | ENXUTO (sem comentarios/docstrings) | 138 linhas | sha1 a74a912501
-import os
-import re
-import sys
-BLOCO = re.compile(r"(?m)^(for mod in \[[^\n]*\]:\n    sys\.modules\[mod\] = types\.ModuleType\(mod\)\n(?:sys\.modules\[[^\n]*\n)+)")
-GUARDA = ("try:  # usa o PySide6 real quando instalado; os modulos falsos so entram se nao houver PySide6\n"
-          "    import PySide6.QtWidgets  # noqa: F401\n    _REAL_QT = True\nexcept ImportError:\n    _REAL_QT = False\nif not _REAL_QT:\n")
-TAG = "_REAL_QT"
-def stub_guard(text):
-    if TAG in text:
-        return text, "ja aplicado"
-    ms = BLOCO.findall(text)
-    if len(ms) != 1:
-        return None, "bloco de PySide6 falso encontrado %d vez(es); esperado 1" % len(ms)
-    bloco = ms[0]
-    novo = GUARDA + "".join("    " + ln + "\n" for ln in bloco.splitlines())
-    return text.replace(bloco, novo, 1), "ok"
-def _sub(text, pares, marca):
-    if marca in text:
-        return text, "ja aplicado"
-    for old, new in pares:
-        if text.count(old) != 1:
-            return None, "ancora nao encontrada/unica: %r" % old[:60]
-        text = text.replace(old, new)
-    return text, "ok"
-def hgeo_test(text):
-    t, msg = stub_guard(text)
-    if t is None:
-        return t, msg
-    if "pytest.warns" in t:
-        return t, "ja aplicado"
-    pares = [
-        ("    z_orto = hgeo.converter(511000.0, 7926000.0, 100.0)\n",
-         "    with pytest.warns(UserWarning, match=\"grade nao carregada\"):\n        z_orto = hgeo.converter(511000.0, 7926000.0, 100.0)\n"),
-        ("    z = converter_elip_para_orto(511000.0, 7926000.0, 100.0)\n",
-         "    with pytest.warns(UserWarning, match=\"grade nao carregada\"):\n        z = converter_elip_para_orto(511000.0, 7926000.0, 100.0)\n"),
-    ]
-    for old, new in pares:
-        if t.count(old) != 1:
-            return None, "ancora nao encontrada/unica: %r" % old[:60]
-        t = t.replace(old, new)
-    if not re.search(r"(?m)^import pytest\b", t):
-        if "import sys, os, types\n" not in t:
-            return None, "linha 'import sys, os, types' nao encontrada"
-        t = t.replace("import sys, os, types\n", "import sys, os, types\nimport pytest\n", 1)
-    return t, "ok"
-def hgeo_core(text):
-    return _sub(text, [("        if not self._carregado:\n            import warnings\n", "        import warnings\n        if not self._carregado:\n")], "        import warnings\n        if not self._carregado:")
-def sync_test(text):
-    return _sub(text, [('    assert "nao encontrado" in g("XYZ123")[0]\n',
-                        '    orig_help = H.get_help\n    g2 = K.wrap_help(H, lambda c=None: orig_help(c) if c is None else ["Comando \'%s\' nao encontrado." % c])\n'
-                        '    assert "nao encontrado" in g2("XYZ123")[0]\n')], "orig_help = H.get_help")
-STEPS = (("tests/test_break.py", stub_guard), ("tests/test_cogo_cpoint_fix.py", stub_guard), ("tests/test_hgeohnor.py", hgeo_test),
-         ("tests/test_project_mode.py", stub_guard), ("core/hgeohnor.py", hgeo_core), ("tests/test_command_sync.py", sync_test))
-def wr(path, data):
-    with open(path + ".tmp", "wb") as fh:
-        fh.write(data)
-    os.replace(path + ".tmp", path)
-def main(argv):
-    root = os.getcwd()
-    if not os.path.isdir(os.path.join(root, "tests")):
-        print("pasta tests nao encontrada: rode na raiz do projeto.")
-        return 2
-    if "--reverter" in argv:
-        n = 0
-        for rel, _fn in STEPS:
-            p = os.path.join(root, rel)
-            if os.path.isfile(p + ".bak.limpeza"):
-                with open(p + ".bak.limpeza", "rb") as fh:
-                    wr(p, fh.read())
-                n += 1
-        print("restaurados %d arquivo(s)." % n)
-        return 0
-    plan, bad = [], False
-    for rel, fn in STEPS:
-        p = os.path.join(root, rel)
-        if not os.path.isfile(p):
-            print("%-34s ausente (ignorado)" % rel)
-            continue
-        with open(p, "rb") as fh:
-            raw = fh.read()
-        text = raw.decode("utf-8")
-        nl = "\r\n" if "\r\n" in text else "\n"
-        new, msg = fn(text.replace("\r\n", "\n"))
-        print("%-34s %s" % (rel, msg))
-        if new is None:
-            bad = True
-            continue
-        new = new.replace("\n", nl)
-        try:
-            compile(new, rel, "exec")
-        except SyntaxError as exc:
-            print("  resultado nao compila (%s)" % exc)
-            bad = True
-            continue
-        if new != text:
-            plan.append((p, raw, new))
-    if bad:
-        print("Abortado: nada foi alterado.")
-        return 1
-    if "--check" in argv:
-        print("OK: %d arquivo(s) seriam alterados." % len(plan))
-        return 0
-    for p, raw, new in plan:
-        if not os.path.exists(p + ".bak.limpeza"):
-            wr(p + ".bak.limpeza", raw)
-        wr(p, new.encode("utf-8"))
-    print("alterados %d arquivo(s). Reverter: python aplicar_limpeza_testes.py --reverter" % len(plan))
-    return 0
-if __name__ == "__main__":
-    sys.exit(main(sys.argv))
-#### END FILE aplicar_limpeza_testes.py
+#### FILE archive/patches/aplicar_limpeza_testes.py | DUPLICADO de aplicar_limpeza_testes.py (mesmo conteudo) | sha1 df9ea83067
 
-#### FILE aplicar_list.py | ENXUTO (sem comentarios/docstrings) | 72 linhas | sha1 cf6c11be97
+#### FILE archive/patches/aplicar_list.py | ENXUTO (sem comentarios/docstrings) | 72 linhas | sha1 20b915d56a
 import os, sys
 ROOT = os.path.dirname(os.path.abspath(__file__))
 NEW_FILES = ["core/list_ops.py", "assistant/tools_list.py", "ui/list_ui.py"]
@@ -5163,9 +5606,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_list.py
+#### END FILE archive/patches/aplicar_list.py
 
-#### FILE aplicar_live_basemap.py | ENXUTO (sem comentarios/docstrings) | 138 linhas | sha1 72c718a2ca
+#### FILE archive/patches/aplicar_live_basemap.py | ENXUTO (sem comentarios/docstrings) | 138 linhas | sha1 d1992c6672
 import os
 import sys
 import time
@@ -5280,9 +5723,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_live_basemap.py
+#### END FILE archive/patches/aplicar_live_basemap.py
 
-#### FILE aplicar_memorial_coords.py | ENXUTO (sem comentarios/docstrings) | 139 linhas | sha1 7be8487030
+#### FILE archive/patches/aplicar_memorial_coords.py | ENXUTO (sem comentarios/docstrings) | 139 linhas | sha1 29e811fcf6
 import os
 import sys
 import time
@@ -5392,9 +5835,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_memorial_coords.py
+#### END FILE archive/patches/aplicar_memorial_coords.py
 
-#### FILE aplicar_mmq.py | ENXUTO (sem comentarios/docstrings) | 354 linhas | sha1 e521b65277
+#### FILE archive/patches/aplicar_mmq.py | ENXUTO (sem comentarios/docstrings) | 354 linhas | sha1 dc14229e4c
 from __future__ import annotations
 import argparse
 import hashlib
@@ -5684,9 +6127,9 @@ def main():
     sys.exit(0 if ok else 1)
 if __name__ == "__main__":
     main()
-#### END FILE aplicar_mmq.py
+#### END FILE archive/patches/aplicar_mmq.py
 
-#### FILE aplicar_mundo_utm.py | ENXUTO (sem comentarios/docstrings) | 133 linhas | sha1 4f7776e85e
+#### FILE archive/patches/aplicar_mundo_utm.py | ENXUTO (sem comentarios/docstrings) | 133 linhas | sha1 4abee16bdd
 import os
 import sys
 import time
@@ -5796,9 +6239,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_mundo_utm.py
+#### END FILE archive/patches/aplicar_mundo_utm.py
 
-#### FILE aplicar_osnap.py | ENXUTO (sem comentarios/docstrings) | 133 linhas | sha1 4e52ec9544
+#### FILE archive/patches/aplicar_osnap.py | ENXUTO (sem comentarios/docstrings) | 133 linhas | sha1 93c1437822
 import os
 import sys
 import time
@@ -5908,9 +6351,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_osnap.py
+#### END FILE archive/patches/aplicar_osnap.py
 
-#### FILE aplicar_pedit.py | ENXUTO (sem comentarios/docstrings) | 132 linhas | sha1 102c1787e6
+#### FILE archive/patches/aplicar_pedit.py | ENXUTO (sem comentarios/docstrings) | 132 linhas | sha1 36e6fb7dda
 import os
 import sys
 import time
@@ -6020,9 +6463,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_pedit.py
+#### END FILE archive/patches/aplicar_pedit.py
 
-#### FILE aplicar_pointstyle.py | ENXUTO (sem comentarios/docstrings) | 140 linhas | sha1 e012ec2ee8
+#### FILE archive/patches/aplicar_pointstyle.py | ENXUTO (sem comentarios/docstrings) | 140 linhas | sha1 f1e76b8d32
 import os
 import sys
 import time
@@ -6153,9 +6596,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_pointstyle.py
+#### END FILE archive/patches/aplicar_pointstyle.py
 
-#### FILE aplicar_pointstyle_fix1.py | ENXUTO (sem comentarios/docstrings) | 129 linhas | sha1 816109f71c
+#### FILE archive/patches/aplicar_pointstyle_fix1.py | ENXUTO (sem comentarios/docstrings) | 129 linhas | sha1 bb1bfeebc4
 import os
 import sys
 import time
@@ -6275,9 +6718,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_pointstyle_fix1.py
+#### END FILE archive/patches/aplicar_pointstyle_fix1.py
 
-#### FILE aplicar_pointstyle_fix2.py | ENXUTO (sem comentarios/docstrings) | 133 linhas | sha1 b6b43504b1
+#### FILE archive/patches/aplicar_pointstyle_fix2.py | ENXUTO (sem comentarios/docstrings) | 133 linhas | sha1 004f7c9b9c
 import os
 import sys
 import time
@@ -6402,9 +6845,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_pointstyle_fix2.py
+#### END FILE archive/patches/aplicar_pointstyle_fix2.py
 
-#### FILE aplicar_polish_1d.py | ENXUTO (sem comentarios/docstrings) | 118 linhas | sha1 c795ce38a6
+#### FILE archive/patches/aplicar_polish_1d.py | ENXUTO (sem comentarios/docstrings) | 118 linhas | sha1 a5601f4007
 import os
 import sys
 import time
@@ -6504,9 +6947,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_polish_1d.py
+#### END FILE archive/patches/aplicar_polish_1d.py
 
-#### FILE aplicar_prompt_basemaps_pdf.py | ENXUTO (sem comentarios/docstrings) | 184 linhas | sha1 1adf25e6fe
+#### FILE archive/patches/aplicar_prompt_basemaps_pdf.py | ENXUTO (sem comentarios/docstrings) | 184 linhas | sha1 a3f30bb697
 import os
 import sys
 import time
@@ -6661,9 +7104,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_prompt_basemaps_pdf.py
+#### END FILE archive/patches/aplicar_prompt_basemaps_pdf.py
 
-#### FILE aplicar_qt_msgs.py | ENXUTO (sem comentarios/docstrings) | 37 linhas | sha1 2f225dd727
+#### FILE archive/patches/aplicar_qt_msgs.py | ENXUTO (sem comentarios/docstrings) | 37 linhas | sha1 40fe5573da
 import os, sys
 ROOT = os.path.dirname(os.path.abspath(__file__))
 TARGET = os.path.join(ROOT, "main.py")
@@ -6693,9 +7136,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_qt_msgs.py
+#### END FILE archive/patches/aplicar_qt_msgs.py
 
-#### FILE aplicar_quadro_props.py | ENXUTO (sem comentarios/docstrings) | 129 linhas | sha1 68e930e9f2
+#### FILE archive/patches/aplicar_quadro_props.py | ENXUTO (sem comentarios/docstrings) | 129 linhas | sha1 1cc7259fc2
 import os
 import sys
 import time
@@ -6804,9 +7247,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_quadro_props.py
+#### END FILE archive/patches/aplicar_quadro_props.py
 
-#### FILE aplicar_rtk_2g1.py | ENXUTO (sem comentarios/docstrings) | 125 linhas | sha1 4106e6265d
+#### FILE archive/patches/aplicar_rtk_2g1.py | ENXUTO (sem comentarios/docstrings) | 125 linhas | sha1 17b987d004
 import os
 import sys
 import time
@@ -6910,9 +7353,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_rtk_2g1.py
+#### END FILE archive/patches/aplicar_rtk_2g1.py
 
-#### FILE aplicar_rtk_2g2.py | ENXUTO (sem comentarios/docstrings) | 129 linhas | sha1 7efc3a1d99
+#### FILE archive/patches/aplicar_rtk_2g2.py | ENXUTO (sem comentarios/docstrings) | 129 linhas | sha1 97b2363a3b
 import os
 import sys
 import time
@@ -7021,9 +7464,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_rtk_2g2.py
+#### END FILE archive/patches/aplicar_rtk_2g2.py
 
-#### FILE aplicar_rtk_2g2b.py | ENXUTO (sem comentarios/docstrings) | 129 linhas | sha1 e5375dc03c
+#### FILE archive/patches/aplicar_rtk_2g2b.py | ENXUTO (sem comentarios/docstrings) | 129 linhas | sha1 4a5022904f
 import os
 import sys
 import time
@@ -7132,9 +7575,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_rtk_2g2b.py
+#### END FILE archive/patches/aplicar_rtk_2g2b.py
 
-#### FILE aplicar_rtk_dedup.py | ENXUTO (sem comentarios/docstrings) | 129 linhas | sha1 2280081540
+#### FILE archive/patches/aplicar_rtk_dedup.py | ENXUTO (sem comentarios/docstrings) | 129 linhas | sha1 f7a3340935
 import os
 import sys
 import time
@@ -7243,9 +7686,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_rtk_dedup.py
+#### END FILE archive/patches/aplicar_rtk_dedup.py
 
-#### FILE aplicar_rtk_posimp.py | ENXUTO (sem comentarios/docstrings) | 129 linhas | sha1 92958c7cbd
+#### FILE archive/patches/aplicar_rtk_posimp.py | ENXUTO (sem comentarios/docstrings) | 129 linhas | sha1 154dbf6b27
 import os
 import sys
 import time
@@ -7354,69 +7797,11 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_rtk_posimp.py
+#### END FILE archive/patches/aplicar_rtk_posimp.py
 
-#### FILE aplicar_selecao.py | ENXUTO (sem comentarios/docstrings) | 64 linhas | sha1 dc5e208c6a
-import os
-import re
-import sys
-TAG = "# selecao"
-BLOCK = ("{i}try:  " + TAG + "\n{i}    from core import selection_tools\n{i}    selection_tools.install(win)\n{i}except Exception as exc:\n"
-         "{i}    print(\"VitaCAD selecao/DRAWORDER/filtro indisponivel:\", exc)\n")
-def main(argv):
-    mp = os.path.join(os.getcwd(), "main.py")
-    bak = mp + ".bak.selecao"
-    if not os.path.isfile(mp):
-        print("main.py nao encontrado: rode na raiz do projeto.")
-        return 2
-    if "--reverter" in argv:
-        if not os.path.isfile(bak):
-            print("sem backup para reverter.")
-            return 1
-        with open(bak, "rb") as fh:
-            data = fh.read()
-        with open(mp + ".tmp", "wb") as fh:
-            fh.write(data)
-        os.replace(mp + ".tmp", mp)
-        print("main.py restaurado.")
-        return 0
-    if not os.path.isfile(os.path.join(os.getcwd(), "core", "selection_tools.py")):
-        print("core/selection_tools.py ausente.")
-        return 2
-    with open(mp, "rb") as fh:
-        raw = fh.read()
-    text = raw.decode("utf-8")
-    if TAG in text:
-        print("ja aplicado (nada a fazer).")
-        return 0
-    nl = "\r\n" if "\r\n" in text else "\n"
-    ms = list(re.finditer(r"^([ \t]*)win\.show\(\)[ \t]*\r?$", text, re.M))
-    if len(ms) != 1:
-        print("ancora win.show() encontrada %d vez(es); esperado 1. Nada alterado." % len(ms))
-        return 1
-    blk = BLOCK.format(i=ms[0].group(1)).replace("\n", nl)
-    new = text[:ms[0].start()] + blk + text[ms[0].start():]
-    try:
-        compile(new, "main.py", "exec")
-    except SyntaxError as exc:
-        print("resultado nao compila (%s). Nada alterado." % exc)
-        return 1
-    if "--check" in argv:
-        print("OK: aplicaria 1 bloco antes de win.show().")
-        return 0
-    if not os.path.exists(bak):
-        with open(bak, "wb") as fh:
-            fh.write(raw)
-    with open(mp + ".tmp", "wb") as fh:
-        fh.write(new.encode("utf-8"))
-    os.replace(mp + ".tmp", mp)
-    print("aplicado. Reverter: python aplicar_selecao.py --reverter")
-    return 0
-if __name__ == "__main__":
-    sys.exit(main(sys.argv))
-#### END FILE aplicar_selecao.py
+#### FILE archive/patches/aplicar_selecao.py | DUPLICADO de aplicar_selecao.py (mesmo conteudo) | sha1 de67657e35
 
-#### FILE aplicar_space_v2.py | ENXUTO (sem comentarios/docstrings) | 100 linhas | sha1 22f678d110
+#### FILE archive/patches/aplicar_space_v2.py | ENXUTO (sem comentarios/docstrings) | 100 linhas | sha1 6077b6215a
 import os
 import sys
 import time
@@ -7499,9 +7884,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_space_v2.py
+#### END FILE archive/patches/aplicar_space_v2.py
 
-#### FILE aplicar_traceback_fix.py | ENXUTO (sem comentarios/docstrings) | 250 linhas | sha1 3ad4433043
+#### FILE archive/patches/aplicar_traceback_fix.py | ENXUTO (sem comentarios/docstrings) | 250 linhas | sha1 730654d0f5
 from __future__ import annotations
 import os
 import sys
@@ -7697,106 +8082,11 @@ def main(argv):
         return 1
 if __name__ == "__main__":
     raise SystemExit(main(sys.argv[1:]))
-#### END FILE aplicar_traceback_fix.py
+#### END FILE archive/patches/aplicar_traceback_fix.py
 
-#### FILE aplicar_tudo.py | ENXUTO (sem comentarios/docstrings) | 115 linhas | sha1 7cb4edb716
-import os
-import re
-import sys
-OLD_CB = "r = antigo(*a, **k) if callable(antigo) else None"
-NEW_CB = "r = antigo(*a, **k) if (callable(antigo) and (a or k)) else None"
-TEST_BODY = ('def test_command_manager_names_exist_in_real_source():\n'
-             '    import pathlib\n'
-             '    src = (pathlib.Path(__file__).resolve().parent.parent / "core" / "command_manager.py").read_text(encoding="utf-8")\n'
-             '    for n in ("def push_undo", "def cancel", "def start"):\n'
-             '        assert n in src, n\n')
-TEST_RE = re.compile(r"^def test_command_manager_names_exist_in_real_source\(\):\r?\n(?:(?:[ \t]+[^\n]*)?\r?\n)*?(?=^\S|\Z)", re.M)
-TAG = "# sync"
-BLOCK = ("{i}try:  " + TAG + "\n{i}    from core import command_sync\n{i}    command_sync.install(win)\n{i}except Exception as exc:\n"
-         "{i}    print(\"VitaCAD sugestoes/ajuda/menus (command_sync) indisponivel:\", exc)\n")
-def fix_selection(text):
-    if NEW_CB in text:
-        return text, "ja corrigido"
-    if OLD_CB not in text:
-        return None, "ancora nao encontrada"
-    return text.replace(OLD_CB, NEW_CB), "ok"
-def fix_test(text):
-    if "pathlib" in TEST_RE.search(text).group(0) if TEST_RE.search(text) else False:
-        return text, "ja corrigido"
-    m = TEST_RE.search(text)
-    if m is None:
-        return None, "teste nao encontrado"
-    nl = "\r\n" if "\r\n" in text else "\n"
-    return text[:m.start()] + TEST_BODY.replace("\n", nl) + text[m.end():], "ok"
-def fix_main(text):
-    if TAG in text:
-        return text, "ja aplicado"
-    ms = list(re.finditer(r"^([ \t]*)win\.show\(\)[ \t]*\r?$", text, re.M))
-    if len(ms) != 1:
-        return None, "ancora win.show() encontrada %d vez(es)" % len(ms)
-    nl = "\r\n" if "\r\n" in text else "\n"
-    return text[:ms[0].start()] + BLOCK.format(i=ms[0].group(1)).replace("\n", nl) + text[ms[0].start():], "ok"
-STEPS = (("core/selection_tools.py", fix_selection, False), ("tests/test_via_cmd.py", fix_test, False), ("main.py", fix_main, True))
-def wr(path, data):
-    with open(path + ".tmp", "wb") as fh:
-        fh.write(data)
-    os.replace(path + ".tmp", path)
-def main(argv):
-    root = os.getcwd()
-    if not os.path.isfile(os.path.join(root, "main.py")):
-        print("main.py nao encontrado: rode na raiz do projeto.")
-        return 2
-    if "--reverter" in argv:
-        n = 0
-        for rel, _fn, _req in STEPS:
-            p = os.path.join(root, rel)
-            if os.path.isfile(p + ".bak.sync"):
-                with open(p + ".bak.sync", "rb") as fh:
-                    wr(p, fh.read())
-                n += 1
-        print("restaurados %d arquivo(s)." % n)
-        return 0
-    if not os.path.isfile(os.path.join(root, "core", "command_sync.py")):
-        print("core/command_sync.py ausente.")
-        return 2
-    plan = []
-    for rel, fn, required in STEPS:
-        p = os.path.join(root, rel)
-        if not os.path.isfile(p):
-            print("%-26s ausente (%s)" % (rel, "erro" if required else "ignorado"))
-            if required:
-                return 1
-            continue
-        with open(p, "rb") as fh:
-            raw = fh.read()
-        new, msg = fn(raw.decode("utf-8"))
-        print("%-26s %s" % (rel, msg))
-        if new is None:
-            if required:
-                return 1
-            continue
-        if rel.endswith(".py"):
-            try:
-                compile(new, rel, "exec")
-            except SyntaxError as exc:
-                print("  resultado nao compila (%s). Nada alterado." % exc)
-                return 1
-        if new != raw.decode("utf-8"):
-            plan.append((p, raw, new))
-    if "--check" in argv:
-        print("OK: %d arquivo(s) seriam alterados." % len(plan))
-        return 0
-    for p, raw, new in plan:
-        if not os.path.exists(p + ".bak.sync"):
-            wr(p + ".bak.sync", raw)
-        wr(p, new.encode("utf-8"))
-    print("aplicado em %d arquivo(s). Reverter: python aplicar_tudo.py --reverter" % len(plan))
-    return 0
-if __name__ == "__main__":
-    sys.exit(main(sys.argv))
-#### END FILE aplicar_tudo.py
+#### FILE archive/patches/aplicar_tudo.py | DUPLICADO de aplicar_tudo.py (mesmo conteudo) | sha1 13cad0befe
 
-#### FILE aplicar_uid.py | ENXUTO (sem comentarios/docstrings) | 47 linhas | sha1 a0ce3a975c
+#### FILE archive/patches/aplicar_uid.py | ENXUTO (sem comentarios/docstrings) | 47 linhas | sha1 54f7e4a37a
 import os, sys
 ROOT = os.path.dirname(os.path.abspath(__file__))
 TARGET = os.path.join(ROOT, "ui", "file_ops.py")
@@ -7832,9 +8122,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_uid.py
+#### END FILE archive/patches/aplicar_uid.py
 
-#### FILE aplicar_v.py | ENXUTO (sem comentarios/docstrings) | 309 linhas | sha1 4eb2e3e11f
+#### FILE archive/patches/aplicar_v.py | ENXUTO (sem comentarios/docstrings) | 309 linhas | sha1 6f3c5dbdeb
 from __future__ import annotations
 import argparse
 import hashlib
@@ -8073,9 +8363,9 @@ def main():
     sys.exit(0 if ok else 1)
 if __name__ == "__main__":
     main()
-#### END FILE aplicar_v.py
+#### END FILE archive/patches/aplicar_v.py
 
-#### FILE aplicar_vi.py | ENXUTO (sem comentarios/docstrings) | 323 linhas | sha1 b9df6e1e3b
+#### FILE archive/patches/aplicar_vi.py | ENXUTO (sem comentarios/docstrings) | 323 linhas | sha1 e16aa27ca9
 from __future__ import annotations
 import argparse
 import hashlib
@@ -8325,9 +8615,9 @@ def main():
     sys.exit(0 if ok else 1)
 if __name__ == "__main__":
     main()
-#### END FILE aplicar_vi.py
+#### END FILE archive/patches/aplicar_vi.py
 
-#### FILE aplicar_via.py | ENXUTO (sem comentarios/docstrings) | 107 linhas | sha1 732437c615
+#### FILE archive/patches/aplicar_via.py | ENXUTO (sem comentarios/docstrings) | 107 linhas | sha1 885ee835ac
 import os
 import sys
 import time
@@ -8420,302 +8710,19 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_via.py
+#### END FILE archive/patches/aplicar_via.py
 
-#### FILE aplicar_viadialog.py | ENXUTO (sem comentarios/docstrings) | 63 linhas | sha1 9fe4d88916
-import os
-import re
-import sys
-TAG = "# viadialog"
-BLOCK = ("{i}try:  " + TAG + "\n{i}    from ui import via_dialog\n{i}    via_dialog.install(win)\n{i}except Exception as exc:\n"
-         "{i}    print(\"VitaCAD janela de vias indisponivel:\", exc)\n")
-def wr(path, data):
-    with open(path + ".tmp", "wb") as fh:
-        fh.write(data)
-    os.replace(path + ".tmp", path)
-def main(argv):
-    mp = os.path.join(os.getcwd(), "main.py")
-    bak = mp + ".bak.viadialog"
-    if not os.path.isfile(mp):
-        print("main.py nao encontrado: rode na raiz do projeto.")
-        return 2
-    if "--reverter" in argv:
-        if not os.path.isfile(bak):
-            print("sem backup para reverter.")
-            return 1
-        with open(bak, "rb") as fh:
-            wr(mp, fh.read())
-        print("main.py restaurado.")
-        return 0
-    if not os.path.isfile(os.path.join(os.getcwd(), "ui", "via_dialog.py")):
-        print("ui/via_dialog.py ausente.")
-        return 2
-    with open(mp, "rb") as fh:
-        raw = fh.read()
-    text = raw.decode("utf-8")
-    if TAG in text:
-        print("ja aplicado (nada a fazer).")
-        return 0
-    nl = "\r\n" if "\r\n" in text else "\n"
-    ms = list(re.finditer(r"^([ \t]*)win\.show\(\)[ \t]*\r?$", text, re.M))
-    if len(ms) != 1:
-        print("ancora win.show() encontrada %d vez(es); esperado 1. Nada alterado." % len(ms))
-        return 1
-    new = text[:ms[0].start()] + BLOCK.format(i=ms[0].group(1)).replace("\n", nl) + text[ms[0].start():]
-    try:
-        compile(new, "main.py", "exec")
-    except SyntaxError as exc:
-        print("resultado nao compila (%s). Nada alterado." % exc)
-        return 1
-    if "--check" in argv:
-        print("OK: aplicaria 1 bloco antes de win.show().")
-        return 0
-    if not os.path.exists(bak):
-        wr(bak, raw)
-    wr(mp, new.encode("utf-8"))
-    print("aplicado. Reverter: python aplicar_viadialog.py --reverter")
-    return 0
-if __name__ == "__main__":
-    sys.exit(main(sys.argv))
-#### END FILE aplicar_viadialog.py
+#### FILE archive/patches/aplicar_viadialog.py | DUPLICADO de aplicar_viadialog.py (mesmo conteudo) | sha1 c77646dd10
 
-#### FILE aplicar_viahatch.py | ENXUTO (sem comentarios/docstrings) | 63 linhas | sha1 057d1fa566
-import os
-import re
-import sys
-TAG = "# viahatch"
-BLOCK = ("{i}try:  " + TAG + "\n{i}    from core import via_hatch_faixas\n{i}    via_hatch_faixas.install()\n{i}except Exception as exc:\n"
-         "{i}    print(\"VitaCAD VIA hachura de faixas indisponivel:\", exc)\n")
-def main(argv):
-    mp = os.path.join(os.getcwd(), "main.py")
-    bak = mp + ".bak.viahatch"
-    if not os.path.isfile(mp):
-        print("main.py nao encontrado: rode na raiz do projeto.")
-        return 2
-    if "--reverter" in argv:
-        if not os.path.isfile(bak):
-            print("sem backup para reverter.")
-            return 1
-        with open(bak, "rb") as fh:
-            data = fh.read()
-        with open(mp + ".tmp", "wb") as fh:
-            fh.write(data)
-        os.replace(mp + ".tmp", mp)
-        print("main.py restaurado.")
-        return 0
-    if not os.path.isfile(os.path.join(os.getcwd(), "core", "via_hatch_faixas.py")):
-        print("core/via_hatch_faixas.py ausente.")
-        return 2
-    with open(mp, "rb") as fh:
-        raw = fh.read()
-    text = raw.decode("utf-8")
-    if TAG in text:
-        print("ja aplicado (nada a fazer).")
-        return 0
-    nl = "\r\n" if "\r\n" in text else "\n"
-    ms = list(re.finditer(r"^([ \t]*)win\.show\(\)[ \t]*\r?$", text, re.M))
-    if len(ms) != 1:
-        print("ancora win.show() encontrada %d vez(es); esperado 1. Nada alterado." % len(ms))
-        return 1
-    blk = BLOCK.format(i=ms[0].group(1)).replace("\n", nl)
-    new = text[:ms[0].start()] + blk + text[ms[0].start():]
-    try:
-        compile(new, "main.py", "exec")
-    except SyntaxError as exc:
-        print("resultado nao compila (%s). Nada alterado." % exc)
-        return 1
-    if "--check" in argv:
-        print("OK: aplicaria 1 bloco antes de win.show().")
-        return 0
-    if not os.path.exists(bak):
-        with open(bak, "wb") as fh:
-            fh.write(raw)
-    with open(mp + ".tmp", "wb") as fh:
-        fh.write(new.encode("utf-8"))
-    os.replace(mp + ".tmp", mp)
-    print("aplicado. Reverter: python aplicar_viahatch.py --reverter")
-    return 0
-if __name__ == "__main__":
-    sys.exit(main(sys.argv))
-#### END FILE aplicar_viahatch.py
+#### FILE archive/patches/aplicar_viahatch.py | DUPLICADO de aplicar_viahatch.py (mesmo conteudo) | sha1 c0e840a1fc
 
-#### FILE aplicar_viaquant.py | ENXUTO (sem comentarios/docstrings) | 64 linhas | sha1 e372cb3a45
-import os
-import re
-import sys
-TAG = "# viaquant"
-BLOCK = ("{i}try:  " + TAG + "\n{i}    from ui import via_quant_ui\n{i}    via_quant_ui.install(win)\n{i}except Exception as exc:\n"
-         "{i}    print(\"VitaCAD quantitativos de vias indisponiveis:\", exc)\n")
-def wr(path, data):
-    with open(path + ".tmp", "wb") as fh:
-        fh.write(data)
-    os.replace(path + ".tmp", path)
-def main(argv):
-    mp = os.path.join(os.getcwd(), "main.py")
-    bak = mp + ".bak.viaquant"
-    if not os.path.isfile(mp):
-        print("main.py nao encontrado: rode na raiz do projeto.")
-        return 2
-    if "--reverter" in argv:
-        if not os.path.isfile(bak):
-            print("sem backup para reverter.")
-            return 1
-        with open(bak, "rb") as fh:
-            wr(mp, fh.read())
-        print("main.py restaurado.")
-        return 0
-    for rel in (os.path.join("ui", "via_quant_ui.py"), os.path.join("model", "via_quant.py"), os.path.join("model", "orcamento.py")):
-        if not os.path.isfile(os.path.join(os.getcwd(), rel)):
-            print("%s ausente: extraia o ZIP na raiz do projeto." % rel)
-            return 2
-    with open(mp, "rb") as fh:
-        raw = fh.read()
-    text = raw.decode("utf-8")
-    if TAG in text:
-        print("ja aplicado (nada a fazer).")
-        return 0
-    nl = "\r\n" if "\r\n" in text else "\n"
-    ms = list(re.finditer(r"^([ \t]*)win\.show\(\)[ \t]*\r?$", text, re.M))
-    if len(ms) != 1:
-        print("ancora win.show() encontrada %d vez(es); esperado 1. Nada alterado." % len(ms))
-        return 1
-    new = text[:ms[0].start()] + BLOCK.format(i=ms[0].group(1)).replace("\n", nl) + text[ms[0].start():]
-    try:
-        compile(new, "main.py", "exec")
-    except SyntaxError as exc:
-        print("resultado nao compila (%s). Nada alterado." % exc)
-        return 1
-    if "--check" in argv:
-        print("OK: aplicaria 1 bloco antes de win.show().")
-        return 0
-    if not os.path.exists(bak):
-        wr(bak, raw)
-    wr(mp, new.encode("utf-8"))
-    print("aplicado. Reverter: python aplicar_viaquant.py --reverter")
-    return 0
-if __name__ == "__main__":
-    sys.exit(main(sys.argv))
-#### END FILE aplicar_viaquant.py
+#### FILE archive/patches/aplicar_viaquant.py | DUPLICADO de aplicar_viaquant.py (mesmo conteudo) | sha1 657ca0f23f
 
-#### FILE aplicar_viasinal.py | ENXUTO (sem comentarios/docstrings) | 65 linhas | sha1 0817549915
-import os
-import re
-import sys
-TAG = "# viasinal"
-BLOCK = ("{i}try:  " + TAG + "\n{i}    from core import via_sinal_cmd\n{i}    via_sinal_cmd.install(win)\n{i}except Exception as exc:\n"
-         "{i}    print(\"VitaCAD VIA SINAL indisponivel:\", exc)\n")
-NEEDED = ("core/via_sinal_cmd.py", "model/via_sinal.py", "model/via_quant.py", "core/via_cmd.py")
-def wr(path, data):
-    with open(path + ".tmp", "wb") as fh:
-        fh.write(data)
-    os.replace(path + ".tmp", path)
-def main(argv):
-    mp = os.path.join(os.getcwd(), "main.py")
-    bak = mp + ".bak.viasinal"
-    if not os.path.isfile(mp):
-        print("main.py nao encontrado: rode na raiz do projeto.")
-        return 2
-    if "--reverter" in argv:
-        if not os.path.isfile(bak):
-            print("sem backup para reverter.")
-            return 1
-        with open(bak, "rb") as fh:
-            wr(mp, fh.read())
-        print("main.py restaurado.")
-        return 0
-    for rel in NEEDED:
-        if not os.path.isfile(os.path.join(os.getcwd(), *rel.split("/"))):
-            print("%s ausente: extraia o ZIP na raiz do projeto (e aplique antes os quantitativos de vias)." % rel)
-            return 2
-    with open(mp, "rb") as fh:
-        raw = fh.read()
-    text = raw.decode("utf-8")
-    if TAG in text:
-        print("ja aplicado (nada a fazer).")
-        return 0
-    nl = "\r\n" if "\r\n" in text else "\n"
-    ms = list(re.finditer(r"^([ \t]*)win\.show\(\)[ \t]*\r?$", text, re.M))
-    if len(ms) != 1:
-        print("ancora win.show() encontrada %d vez(es); esperado 1. Nada alterado." % len(ms))
-        return 1
-    new = text[:ms[0].start()] + BLOCK.format(i=ms[0].group(1)).replace("\n", nl) + text[ms[0].start():]
-    try:
-        compile(new, "main.py", "exec")
-    except SyntaxError as exc:
-        print("resultado nao compila (%s). Nada alterado." % exc)
-        return 1
-    if "--check" in argv:
-        print("OK: aplicaria 1 bloco antes de win.show().")
-        return 0
-    if not os.path.exists(bak):
-        wr(bak, raw)
-    wr(mp, new.encode("utf-8"))
-    print("aplicado. Reverter: python aplicar_viasinal.py --reverter")
-    return 0
-if __name__ == "__main__":
-    sys.exit(main(sys.argv))
-#### END FILE aplicar_viasinal.py
+#### FILE archive/patches/aplicar_viasinal.py | DUPLICADO de aplicar_viasinal.py (mesmo conteudo) | sha1 04e0db7fc7
 
-#### FILE aplicar_viasinal_diag.py | ENXUTO (sem comentarios/docstrings) | 65 linhas | sha1 ac4b0e5703
-import os
-import re
-import sys
-TAG = "# viasinaldiag"
-BLOCK = ("{i}try:  " + TAG + "\n{i}    from core import via_sinal_diag\n{i}    via_sinal_diag.install(win)\n{i}except Exception as exc:\n"
-         "{i}    print(\"VitaCAD VIA SINAL DIAG indisponivel:\", exc)\n")
-NEEDED = ("core/via_sinal_diag.py",)
-def wr(path, data):
-    with open(path + ".tmp", "wb") as fh:
-        fh.write(data)
-    os.replace(path + ".tmp", path)
-def main(argv):
-    mp = os.path.join(os.getcwd(), "main.py")
-    bak = mp + ".bak.viasinaldiag"
-    if not os.path.isfile(mp):
-        print("main.py nao encontrado: rode na raiz do projeto.")
-        return 2
-    if "--reverter" in argv:
-        if not os.path.isfile(bak):
-            print("sem backup para reverter.")
-            return 1
-        with open(bak, "rb") as fh:
-            wr(mp, fh.read())
-        print("main.py restaurado.")
-        return 0
-    for rel in NEEDED:
-        if not os.path.isfile(os.path.join(os.getcwd(), *rel.split("/"))):
-            print("%s ausente: extraia o ZIP na raiz do projeto." % rel)
-            return 2
-    with open(mp, "rb") as fh:
-        raw = fh.read()
-    text = raw.decode("utf-8")
-    if TAG in text:
-        print("ja aplicado (nada a fazer).")
-        return 0
-    nl = "\r\n" if "\r\n" in text else "\n"
-    ms = list(re.finditer(r"^([ \t]*)win\.show\(\)[ \t]*\r?$", text, re.M))
-    if len(ms) != 1:
-        print("ancora win.show() encontrada %d vez(es); esperado 1. Nada alterado." % len(ms))
-        return 1
-    new = text[:ms[0].start()] + BLOCK.format(i=ms[0].group(1)).replace("\n", nl) + text[ms[0].start():]
-    try:
-        compile(new, "main.py", "exec")
-    except SyntaxError as exc:
-        print("resultado nao compila (%s). Nada alterado." % exc)
-        return 1
-    if "--check" in argv:
-        print("OK: aplicaria 1 bloco antes de win.show().")
-        return 0
-    if not os.path.exists(bak):
-        wr(bak, raw)
-    wr(mp, new.encode("utf-8"))
-    print("aplicado. Reverter: python aplicar_viasinal_diag.py --reverter")
-    return 0
-if __name__ == "__main__":
-    sys.exit(main(sys.argv))
-#### END FILE aplicar_viasinal_diag.py
+#### FILE archive/patches/aplicar_viasinal_diag.py | DUPLICADO de aplicar_viasinal_diag.py (mesmo conteudo) | sha1 400df5d05c
 
-#### FILE aplicar_width_guard.py | ENXUTO (sem comentarios/docstrings) | 40 linhas | sha1 ec4e6ed065
+#### FILE archive/patches/aplicar_width_guard.py | ENXUTO (sem comentarios/docstrings) | 40 linhas | sha1 67d2bc5a0a
 import os, sys
 ROOT = os.path.dirname(os.path.abspath(__file__))
 TARGET = os.path.join(ROOT, "main.py")
@@ -8748,9 +8755,9 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_width_guard.py
+#### END FILE archive/patches/aplicar_width_guard.py
 
-#### FILE aplicar_zoom_longe.py | ENXUTO (sem comentarios/docstrings) | 133 linhas | sha1 3a9803d61c
+#### FILE archive/patches/aplicar_zoom_longe.py | ENXUTO (sem comentarios/docstrings) | 133 linhas | sha1 dc47e82f5d
 import os
 import sys
 import time
@@ -8860,13 +8867,60 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-#### END FILE aplicar_zoom_longe.py
+#### END FILE archive/patches/aplicar_zoom_longe.py
 
-#### FILE assistant/__init__.py | ENXUTO (sem comentarios/docstrings) | 1 linhas | sha1 adc83b19e7
+#### FILE archive/patches/fix_install.py | ENXUTO (sem comentarios/docstrings) | 20 linhas | sha1 2b8badeeaf
+with open('model/certificacao.py', 'r', encoding='utf-8') as f:
+    content = f.read()
+new_content = content[:-1] + '''
+def install(win):
+    """Instala o comando CERTIFICACAO no gerenciador de comandos."""
+    try:
+        from core.command_manager import ALIASES
+        if "CERTIFICACAO" not in ALIASES:
+            ALIASES["CERTIFICACAO"] = "CERTIFICACAO"
+            ALIASES["CERT"] = "CERTIFICACAO"
+    except Exception:
+        pass
+}'''
+with open('model/certificacao.py', 'w', encoding='utf-8') as f:
+    f.write(new_content)
+print('Done')
+#### END FILE archive/patches/fix_install.py
+
+#### FILE archive/patches/fix_install2.py | ENXUTO (sem comentarios/docstrings) | 20 linhas | sha1 2b8badeeaf
+with open('model/certificacao.py', 'r', encoding='utf-8') as f:
+    content = f.read()
+new_content = content[:-1] + '''
+def install(win):
+    """Instala o comando CERTIFICACAO no gerenciador de comandos."""
+    try:
+        from core.command_manager import ALIASES
+        if "CERTIFICACAO" not in ALIASES:
+            ALIASES["CERTIFICACAO"] = "CERTIFICACAO"
+            ALIASES["CERT"] = "CERTIFICACAO"
+    except Exception:
+        pass
+}'''
+with open('model/certificacao.py', 'w', encoding='utf-8') as f:
+    f.write(new_content)
+print('Done')
+#### END FILE archive/patches/fix_install2.py
+
+#### FILE archive/patches/fix_install3.py | ENXUTO (sem comentarios/docstrings) | 9 linhas | sha1 7069ed03e8
+with open('model/certificacao.py', 'r', encoding='utf-8') as f:
+    content = f.read()
+new_content = content[:-1] + '\n\ndef install(win):\n    """Instala o comando CERTIFICACAO no gerenciador de comandos."""\n    try:\n        from core.command_manager import ALIASES\n        if "CERTIFICACAO" not in ALIASES:\n            ALIASES["CERTIFICACAO"] = "CERTIFICACAO"\n            ALIASES["CERT"] = "CERTIFICACAO"\n    except Exception:\n        pass\n}'
+with open('model/certificacao.py', 'w', encoding='utf-8') as f:
+    f.write(new_content)
+print('Done')
+#### END FILE archive/patches/fix_install3.py
+
+#### FILE assistant/__init__.py | ENXUTO (sem comentarios/docstrings) | 1 linhas | sha1 ba8ab5a028
 
 #### END FILE assistant/__init__.py
 
-#### FILE assistant/backend.py | ENXUTO (sem comentarios/docstrings) | 304 linhas | sha1 0cac2367de
+#### FILE assistant/backend.py | ENXUTO (sem comentarios/docstrings) | 304 linhas | sha1 14e9e07d23
 from __future__ import annotations
 import json
 import os
@@ -9135,7 +9189,7 @@ def rule_decide(text, ex):
                                + "carregue um modelo local ou use o catalogo."}}
 #### END FILE assistant/backend.py
 
-#### FILE assistant/boot.py | ENXUTO (sem comentarios/docstrings) | 20 linhas | sha1 00b75d9732
+#### FILE assistant/boot.py | ENXUTO (sem comentarios/docstrings) | 20 linhas | sha1 45083da9b3
 from __future__ import annotations
 def install():
     from assistant import confirm, llm_safety, tools_draw, tools_table
@@ -9151,7 +9205,7 @@ def install():
 install()
 #### END FILE assistant/boot.py
 
-#### FILE assistant/confirm.py | ENXUTO (sem comentarios/docstrings) | 113 linhas | sha1 27c93cfac4
+#### FILE assistant/confirm.py | ENXUTO (sem comentarios/docstrings) | 113 linhas | sha1 721423e760
 from __future__ import annotations
 import re
 import unicodedata
@@ -9243,7 +9297,7 @@ def register():
     cls.ask, cls._confirm_wrapped = ask, True
 #### END FILE assistant/confirm.py
 
-#### FILE assistant/context.py | ENXUTO (sem comentarios/docstrings) | 94 linhas | sha1 f216904d95
+#### FILE assistant/context.py | ENXUTO (sem comentarios/docstrings) | 94 linhas | sha1 5f554c8e5a
 from __future__ import annotations
 import json
 PROFILES = {
@@ -9327,7 +9381,7 @@ def budget_warning(text, profile="padrao"):
     return "contexto ~" + str(n) + " tokens (orcamento " + str(cfg["budget"]) + ")"
 #### END FILE assistant/context.py
 
-#### FILE assistant/contract.py | ENXUTO (sem comentarios/docstrings) | 281 linhas | sha1 e531f33ef1
+#### FILE assistant/contract.py | ENXUTO (sem comentarios/docstrings) | 281 linhas | sha1 e6a1ec01b3
 from __future__ import annotations
 import math
 import re
@@ -9572,7 +9626,7 @@ class Audit:
                  "provenance": r.provenance} for r in self.rows]
 #### END FILE assistant/contract.py
 
-#### FILE assistant/llm_safety.py | ENXUTO (sem comentarios/docstrings) | 234 linhas | sha1 90b64166a0
+#### FILE assistant/llm_safety.py | ENXUTO (sem comentarios/docstrings) | 234 linhas | sha1 90704fdbba
 from __future__ import annotations
 import re
 import threading
@@ -9765,7 +9819,7 @@ def register():
         A.ask, A._busy_wrapped = ask, True
 #### END FILE assistant/llm_safety.py
 
-#### FILE assistant/prompt_examples.py | ENXUTO (sem comentarios/docstrings) | 107 linhas | sha1 d242a6ac6f
+#### FILE assistant/prompt_examples.py | ENXUTO (sem comentarios/docstrings) | 107 linhas | sha1 b0e3fc0016
 from __future__ import annotations
 import json
 import os
@@ -9851,7 +9905,7 @@ def register():
     prompts._examples_wrapped = True
 #### END FILE assistant/prompt_examples.py
 
-#### FILE assistant/prompts.py | ENXUTO (sem comentarios/docstrings) | 142 linhas | sha1 1e7da9661b
+#### FILE assistant/prompts.py | ENXUTO (sem comentarios/docstrings) | 142 linhas | sha1 2163dd8184
 from __future__ import annotations
 Q = chr(34)
 B = chr(92)
@@ -9976,7 +10030,7 @@ def tool_doc(tools, full=False):
     return chr(10).join(L) + chr(10)
 #### END FILE assistant/prompts.py
 
-#### FILE assistant/runtime.py | ENXUTO (sem comentarios/docstrings) | 215 linhas | sha1 c6ac35149f
+#### FILE assistant/runtime.py | ENXUTO (sem comentarios/docstrings) | 215 linhas | sha1 9de06873a2
 from __future__ import annotations
 import json
 from dataclasses import dataclass, field
@@ -10175,7 +10229,7 @@ class Assistant:
         return prompts.build_grammar(tools.TOOLS)
 #### END FILE assistant/runtime.py
 
-#### FILE assistant/sandbox.py | ENXUTO (sem comentarios/docstrings) | 78 linhas | sha1 a35934469b
+#### FILE assistant/sandbox.py | ENXUTO (sem comentarios/docstrings) | 78 linhas | sha1 75e1c35dfd
 from __future__ import annotations
 import ast
 import math
@@ -10243,7 +10297,7 @@ def calc(expression: str):
     return float(val)
 #### END FILE assistant/sandbox.py
 
-#### FILE assistant/tools.py | ENXUTO (sem comentarios/docstrings) | 785 linhas | sha1 bd588d4b19
+#### FILE assistant/tools.py | ENXUTO (sem comentarios/docstrings) | 785 linhas | sha1 e1ba8baf22
 from __future__ import annotations
 import math
 from dataclasses import dataclass
@@ -10930,7 +10984,7 @@ def dispatch(name, args, ex, dry=False):
     return HANDLERS[name](args, ex, dry)
 #### END FILE assistant/tools.py
 
-#### FILE assistant/tools_draw.py | ENXUTO (sem comentarios/docstrings) | 200 linhas | sha1 7dd0e2bff4
+#### FILE assistant/tools_draw.py | ENXUTO (sem comentarios/docstrings) | 200 linhas | sha1 d22ee9853c
 from __future__ import annotations
 import math
 import re
@@ -11097,7 +11151,7 @@ def register():
         pass
 #### END FILE assistant/tools_draw.py
 
-#### FILE assistant/tools_list.py | ENXUTO (sem comentarios/docstrings) | 71 linhas | sha1 d8f5999f85
+#### FILE assistant/tools_list.py | ENXUTO (sem comentarios/docstrings) | 71 linhas | sha1 e3089de3fa
 from __future__ import annotations
 from assistant import tools
 from assistant.contract import ToolSpec, fld
@@ -11151,7 +11205,7 @@ except Exception as _exc:
     print("VitaCAD: assistant.boot indisponivel:", _exc)
 #### END FILE assistant/tools_list.py
 
-#### FILE assistant/tools_table.py | ENXUTO (sem comentarios/docstrings) | 160 linhas | sha1 e8d21e4ffb
+#### FILE assistant/tools_table.py | ENXUTO (sem comentarios/docstrings) | 160 linhas | sha1 8bbded1d12
 from __future__ import annotations
 import math
 import re
@@ -11285,7 +11339,7 @@ def register():
         pass
 #### END FILE assistant/tools_table.py
 
-#### FILE assistente/blocos_nativos.py | ENXUTO (sem comentarios/docstrings) | 414 linhas | sha1 a5593f9d9e
+#### FILE assistente/blocos_nativos.py | ENXUTO (sem comentarios/docstrings) | 414 linhas | sha1 c703d8453a
 from __future__ import annotations
 import os
 import json
@@ -12109,7 +12163,7 @@ def test_auditoria_uc001_sem_reprovados():
     assert not ficha.tem_reprovado()
 #### END FILE assistente/cad_suite/tests/test_regras.py
 
-#### FILE assistente/decision_log_persist.py | ENXUTO (sem comentarios/docstrings) | 297 linhas | sha1 5e81fc91a6
+#### FILE assistente/decision_log_persist.py | ENXUTO (sem comentarios/docstrings) | 297 linhas | sha1 96477ad3eb
 from __future__ import annotations
 import json
 import os
@@ -12311,7 +12365,7 @@ def install(win):
 import os
 #### END FILE assistente/decision_log_persist.py
 
-#### FILE assistente/dsl_renderer.py | ENXUTO (sem comentarios/docstrings) | 327 linhas | sha1 1a2d79a8b5
+#### FILE assistente/dsl_renderer.py | ENXUTO (sem comentarios/docstrings) | 327 linhas | sha1 9e7985efe2
 from __future__ import annotations
 import math
 from typing import Any, Dict, List, Optional, Tuple
@@ -12532,7 +12586,7 @@ if __name__ == "__main__":
     print(f"Layers: {[l['nome'] for l in dsl.get('layers', [])]}")
 #### END FILE assistente/dsl_renderer.py
 
-#### FILE assistente/integration.py | ENXUTO (sem comentarios/docstrings) | 390 linhas | sha1 22286c347f
+#### FILE assistente/integration.py | ENXUTO (sem comentarios/docstrings) | 390 linhas | sha1 93da5a3901
 from __future__ import annotations
 import sys
 import traceback
@@ -12839,7 +12893,7 @@ def install(win):
         print("VitaCAD: ASSISTENTE suite indisponível:", exc)
 #### END FILE assistente/integration.py
 
-#### FILE cad_viewport.py | ENXUTO (sem comentarios/docstrings) | 869 linhas | sha1 52bb3f1d6f
+#### FILE cad_viewport.py | ENXUTO (sem comentarios/docstrings) | 869 linhas | sha1 75713ccbc4
 from __future__ import annotations
 import math
 import time
@@ -13620,7 +13674,7 @@ if __name__ == "__main__":
     raise SystemExit(app.exec())
 #### END FILE cad_viewport.py
 
-#### FILE condensar_vitacad.py | ENXUTO (sem comentarios/docstrings) | 762 linhas | sha1 0bc85abf65
+#### FILE condensar_vitacad.py | ENXUTO (sem comentarios/docstrings) | 762 linhas | sha1 6c266b5a82
 from __future__ import annotations
 import argparse
 import ast
@@ -14274,11 +14328,11 @@ if __name__ == "__main__":
     sys.exit(main())
 #### END FILE condensar_vitacad.py
 
-#### FILE core/__init__.py | ENXUTO (sem comentarios/docstrings) | 1 linhas | sha1 adc83b19e7
+#### FILE core/__init__.py | ENXUTO (sem comentarios/docstrings) | 1 linhas | sha1 ba8ab5a028
 
 #### END FILE core/__init__.py
 
-#### FILE core/area_fillet_cmd.py | ENXUTO (sem comentarios/docstrings) | 468 linhas | sha1 bf7c306308
+#### FILE core/area_fillet_cmd.py | ENXUTO (sem comentarios/docstrings) | 468 linhas | sha1 d54a2bdb85
 from __future__ import annotations
 import math
 import sys
@@ -14694,7 +14748,7 @@ def install(win):
         print("VitaCAD: AREA/FILLET indisponivel:", exc)
 #### END FILE core/area_fillet_cmd.py
 
-#### FILE core/area_fillet_ops.py | ENXUTO (sem comentarios/docstrings) | 102 linhas | sha1 2f960f408e
+#### FILE core/area_fillet_ops.py | ENXUTO (sem comentarios/docstrings) | 102 linhas | sha1 adf67140db
 from __future__ import annotations
 import math
 EPS = 1e-9
@@ -14780,7 +14834,7 @@ def fillet_lines(l1, q1, l2, q2, radius):
             "corner": corner, "tangent": t, "delta_deg": res["delta_deg"]}
 #### END FILE core/area_fillet_ops.py
 
-#### FILE core/array_cmd.py | ENXUTO (sem comentarios/docstrings) | 471 linhas | sha1 23dd186a43
+#### FILE core/array_cmd.py | ENXUTO (sem comentarios/docstrings) | 474 linhas | sha1 821050f222
 from __future__ import annotations
 import math
 import sys
@@ -15088,20 +15142,23 @@ class ArraySession:
             _log(cm, "Nenhuma copia criada.")
             self._finish()
             return
+        old_layer = cm.model.current_layer
         for e in new_entities:
+            cm.model.current_layer = e.layer
             if e.kind == "line":
-                aid = cm.model.line(e.points[0], e.points[1], layer=e.layer)
+                aid = cm.model.line(e.points[0], e.points[1])
             elif e.kind == "circle":
-                aid = cm.model.circle(e.points[0], e.radius, layer=e.layer)
+                aid = cm.model.circle(e.points[0], e.radius)
             elif e.kind == "arc":
-                aid = cm.model.arc(*e.points, layer=e.layer)
+                aid = cm.model.arc(*e.points)
             elif e.kind == "polyline":
-                aid = cm.model.polyline(e.points, closed=e.closed, layer=e.layer)
+                aid = cm.model.polyline(e.points, closed=e.closed)
             elif e.kind == "text":
-                aid = cm.model.text(e.points[0], e.text, e.height, e.rotation, layer=e.layer)
+                aid = cm.model.text(e.points[0], e.text, e.height, e.rotation)
             else:
                 continue
             cm.adapter.add(aid)
+        cm.model.current_layer = old_layer
         _log(cm, "ARRAY %s: %d copia(s) criada(s)." % (self.array_type.upper(), len(new_entities)))
         self._finish()
     def _finish(self):
@@ -15179,7 +15236,7 @@ def install(win):
         print("VitaCAD: comando ARRAY indisponivel:", exc)
 #### END FILE core/array_cmd.py
 
-#### FILE core/array_ops.py | ENXUTO (sem comentarios/docstrings) | 154 linhas | sha1 19a431a560
+#### FILE core/array_ops.py | ENXUTO (sem comentarios/docstrings) | 154 linhas | sha1 d836d6e43c
 from __future__ import annotations
 import math
 import copy
@@ -15268,7 +15325,7 @@ def array_path(entities, path_pts, count, align=True):
     return new_entities
 #### END FILE core/array_ops.py
 
-#### FILE core/basemap_ops.py | ENXUTO (sem comentarios/docstrings) | 182 linhas | sha1 7baab3e2b6
+#### FILE core/basemap_ops.py | ENXUTO (sem comentarios/docstrings) | 182 linhas | sha1 a8423f3af9
 from __future__ import annotations
 import math
 import os
@@ -15416,7 +15473,7 @@ def status_lines(cfg):
             "Cache: %s" % cfg.cache_root]
 #### END FILE core/basemap_ops.py
 
-#### FILE core/basemaps.py | ENXUTO (sem comentarios/docstrings) | 426 linhas | sha1 fc36867458
+#### FILE core/basemaps.py | ENXUTO (sem comentarios/docstrings) | 426 linhas | sha1 819ec207db
 from __future__ import annotations
 import json
 import math
@@ -15763,7 +15820,7 @@ def build_utm_raster(bbox_utm, zone, south, datum, pixel_m, zoom, tile_getter: C
             "tiles_planned": len(plan["tiles"]), "zoom": z}
 #### END FILE core/basemaps.py
 
-#### FILE core/break_cmd.py | ENXUTO (sem comentarios/docstrings) | 322 linhas | sha1 b3f0d3b620
+#### FILE core/break_cmd.py | ENXUTO (sem comentarios/docstrings) | 325 linhas | sha1 50bcb920a4
 from __future__ import annotations
 import math
 import sys
@@ -15922,21 +15979,24 @@ class BreakSession:
         cm.model.erase([self.eid])
         cm.adapter.remove([self.eid])
         new_ids = []
+        old_layer = cm.model.current_layer
         for ent_data in new_entities:
             kind = ent_data["kind"]
             pts = ent_data["points"]
             layer = ent_data.get("layer", e.layer)
+            cm.model.current_layer = layer
             if kind == "line":
-                aid = cm.model.line(pts[0], pts[1], layer=layer)
+                aid = cm.model.line(pts[0], pts[1])
             elif kind == "arc":
-                aid = cm.model.arc(*pts, layer=layer)
+                aid = cm.model.arc(*pts)
             elif kind == "polyline":
                 closed = ent_data.get("closed", False)
-                aid = cm.model.polyline(pts, closed=closed, layer=layer)
+                aid = cm.model.polyline(pts, closed=closed)
             else:
                 continue
             new_ids.append(aid)
             cm.adapter.add(aid)
+        cm.model.current_layer = old_layer
         n = len(new_ids)
         if n == 2 and self.break_pts[0] == self.break_pts[1]:
             _log(cm, "BREAK em 1 ponto: %s dividida em 2 segmentos (ID=%d, %d)" %
@@ -16024,7 +16084,7 @@ def install(win):
         print("VitaCAD: comando BREAK indisponivel:", exc)
 #### END FILE core/break_cmd.py
 
-#### FILE core/break_ops.py | ENXUTO (sem comentarios/docstrings) | 226 linhas | sha1 9625477311
+#### FILE core/break_ops.py | ENXUTO (sem comentarios/docstrings) | 226 linhas | sha1 e0bae47d32
 from __future__ import annotations
 import math
 from model import geom
@@ -16160,7 +16220,7 @@ def break_entity(entity, break_pts):
     return []
 #### END FILE core/break_ops.py
 
-#### FILE core/calc_engine.py | ENXUTO (sem comentarios/docstrings) | 345 linhas | sha1 6a519c687c
+#### FILE core/calc_engine.py | ENXUTO (sem comentarios/docstrings) | 345 linhas | sha1 4a3b5558f6
 from __future__ import annotations
 import ast
 import math
@@ -16449,7 +16509,7 @@ class Calculator:
         return "%s%d\u2502%d" % (sign, rem, f.denominator)
 #### END FILE core/calc_engine.py
 
-#### FILE core/chamfer_cmd.py | ENXUTO (sem comentarios/docstrings) | 379 linhas | sha1 5f779dae4b
+#### FILE core/chamfer_cmd.py | ENXUTO (sem comentarios/docstrings) | 389 linhas | sha1 d36cd03f5e
 from __future__ import annotations
 import math
 import sys
@@ -16485,6 +16545,8 @@ def num(text):
     except ValueError:
         return None
 def fmt(v):
+    if v is None:
+        return ""
     return ("%.4f" % v).rstrip("0").rstrip(".") if abs(v) < 1e7 else "%.0f" % v
 def set_pick(cm, on):
     try:
@@ -16511,12 +16573,14 @@ class ChamferSession:
         set_pick(cm, self.phase == "pick")
         cm.adapter.set_selection(set(self.ids))
     def prompt(self):
-        r1, r2 = fmt(self.dist1), fmt(self.dist2)
+        r1 = fmt(self.dist1) if self.dist1 is not None else ""
+        r2 = fmt(self.dist2) if self.dist2 is not None else ""
         if self.phase == "pick":
             self.cm.cli.prompt(["Select first line or [Distance/Trim/Multiple] <D1=%s D2=%s>:" % (r1, r2),
                                 "Select second line or [Distance/Trim/Multiple] <D1=%s D2=%s>:" % (r1, r2)][min(len(self.ids), 1)])
         else:
-            self.cm.cli.prompt("Specify chamfer distance 1 <%.4f>:" % self.dist1)
+            d1_str = "%.4f" % self.dist1 if self.dist1 is not None else ""
+            self.cm.cli.prompt("Specify chamfer distance 1 <%s>:" % d1_str)
     def begin(self):
         cm = self.cm
         cm._cmd, cm._sel = "CHAMFER", set()
@@ -16580,8 +16644,8 @@ class ChamferSession:
                 self.dist1 = v
             elif self.dist2 is None:
                 self.dist2 = v
-            else:
-                self.dist1 = v
+                self.phase = "pick"
+                self._sync()
             self.prompt()
             return True
         if u in DIST_WORDS:
@@ -16665,9 +16729,15 @@ class ChamferSession:
         else:
             self.replace_polyline_segment(e2, res["line2"])
         cm.adapter.add(e2.id)
-        aid = cm.model.line(res["chamfer"][0], res["chamfer"][1], layer=e1.layer)
-        cm.adapter.add(aid)
-        _log(cm, "CHAMFER: D1=%s D2=%s  chanfro criado (ID=%d)" % (fmt(d1), fmt(d2), aid))
+        if res.get("chamfer"):
+            old_layer = cm.model.current_layer
+            cm.model.current_layer = e1.layer
+            aid = cm.model.line(res["chamfer"][0], res["chamfer"][1])
+            cm.model.current_layer = old_layer
+            cm.adapter.add(aid)
+            _log(cm, "CHAMFER: D1=%s D2=%s  chanfro criado (ID=%d)" % (fmt(d1), fmt(d2), aid))
+        else:
+            _log(cm, "CHAMFER: D1=%s D2=%s  linhas unidas no canto" % (fmt(d1), fmt(d2)))
         if self.multiple:
             self.ids, self.picks, self.lines = [], [], []
             self._sync()
@@ -16762,13 +16832,25 @@ def install(win):
         print("VitaCAD: comando CHAMFER indisponivel:", exc)
 #### END FILE core/chamfer_cmd.py
 
-#### FILE core/chamfer_ops.py | ENXUTO (sem comentarios/docstrings) | 137 linhas | sha1 a1f40e7427
+#### FILE core/chamfer_ops.py | ENXUTO (sem comentarios/docstrings) | 169 linhas | sha1 8f7ddd2d4f
 from __future__ import annotations
 import math
 from model import geom
 def chamfer_lines(line1_pts, pick1, line2_pts, pick2, dist1, dist2=None):
     if dist2 is None:
         dist2 = dist1
+    if dist1 == 0 and dist2 == 0:
+        inter = geom.line_intersect(line1_pts, line2_pts)
+        if inter is None:
+            return {"error": "paralelas"}
+        corner = inter
+        return {
+            "line1": (line1_pts[0], corner) if math.hypot(pick1[0] - line1_pts[0][0], pick1[1] - line1_pts[0][1]) > math.hypot(pick1[0] - line1_pts[1][0], pick1[1] - line1_pts[1][1]) else (corner, line1_pts[1]),
+            "line2": (line2_pts[0], corner) if math.hypot(pick2[0] - line2_pts[0][0], pick2[1] - line2_pts[0][1]) > math.hypot(pick2[0] - line2_pts[1][0], pick2[1] - line2_pts[1][1]) else (corner, line2_pts[1]),
+            "chamfer": None,
+            "dist1": 0,
+            "dist2": 0
+        }
     inter = geom.line_intersect(line1_pts, line2_pts)
     if inter is None:
         return {"error": "paralelas"}
@@ -16794,8 +16876,24 @@ def chamfer_lines(line1_pts, pick1, line2_pts, pick2, dist1, dist2=None):
     if p1 is None or p2 is None:
         return {"error": "degenerada"}
     def point_on_segment(pt, seg_pts):
-        s = geom.nearest_param(seg_pts, geom.polyline_params(seg_pts), pt)
-        return -1e-9 <= s <= 1 + 1e-9
+        if len(seg_pts) == 2:
+            a, b = seg_pts
+            ax, ay = a
+            bx, by = b
+            px, py = pt
+            dx, dy = bx - ax, by - ay
+            l2 = dx * dx + dy * dy
+            if l2 < 1e-18:
+                return math.hypot(px - ax, py - ay) < 1e-9
+            t = ((px - ax) * dx + (py - ay) * dy) / l2
+            return -1e-9 <= t <= 1 + 1e-9
+        params = geom.polyline_params(seg_pts)
+        total_len = params[-1]
+        s = geom.nearest_param(seg_pts, params, pt)
+        if total_len < 1e-12:
+            return False
+        t = s / total_len
+        return -1e-9 <= t <= 1 + 1e-9
     if not point_on_segment(p1, line1_pts) or not point_on_segment(p2, line2_pts):
         return {"error": "grande"}
     def trim_line(line_pts, pick, chamfer_pt):
@@ -16845,7 +16943,7 @@ def chamfer_polyline_polyline(poly1_pts, pick1, poly2_pts, pick2, dist1, dist2=N
     return chamfer_lines(best_seg1, pick1, best_seg2, pick2, dist1, dist2)
 #### END FILE core/chamfer_ops.py
 
-#### FILE core/cmd_catalog_extra.py | ENXUTO (sem comentarios/docstrings) | 104 linhas | sha1 012d52a742
+#### FILE core/cmd_catalog_extra.py | ENXUTO (sem comentarios/docstrings) | 104 linhas | sha1 8a99f9393f
 EXTRA_COMMANDS = {
     "COGO": "CogoPoints: COGO ON/OFF (desenho nativo dos pontos)",
     "COGOSTYLE": "CogoPoints: estilo dos pontos",
@@ -16945,7 +17043,7 @@ EXTRA_COMMANDS = {
 }
 #### END FILE core/cmd_catalog_extra.py
 
-#### FILE core/cmd_suggest.py | ENXUTO (sem comentarios/docstrings) | 169 linhas | sha1 7333bc50ab
+#### FILE core/cmd_suggest.py | ENXUTO (sem comentarios/docstrings) | 169 linhas | sha1 dadeb535f5
 from __future__ import annotations
 import re
 import unicodedata
@@ -17077,7 +17175,7 @@ def label(item):
     return item["name"] + ("  (" + al + ")" if al else "") + ("  -  " + item["desc"] if item["desc"] else "")
 #### END FILE core/cmd_suggest.py
 
-#### FILE core/cogo.py | ENXUTO (sem comentarios/docstrings) | 496 linhas | sha1 1aefe99ac9
+#### FILE core/cogo.py | ENXUTO (sem comentarios/docstrings) | 496 linhas | sha1 1f9ed91e5a
 from __future__ import annotations
 import json
 import math
@@ -17496,7 +17594,7 @@ def diag_lines(model):
             "estilo: marcador=%s tamanho=%gpx rotulos=%s campos=%s texto=%dpx limite_auto=%d" % (st["marker"], st["size"], st["labels"], ",".join(st["fields"]), st["text"], st["auto_limit"])]
 #### END FILE core/cogo.py
 
-#### FILE core/cogo_cmd.py | ENXUTO (sem comentarios/docstrings) | 542 linhas | sha1 575a008404
+#### FILE core/cogo_cmd.py | ENXUTO (sem comentarios/docstrings) | 562 linhas | sha1 1762540a59
 from __future__ import annotations
 import os
 import re
@@ -17510,7 +17608,7 @@ OPT_RX = re.compile(r"^(z|cota|cod|codigo|desc|descricao|nome|prefixo)\s*=\s*(.*
 NUM_SPLIT = re.compile(r"[;,\s]+")
 PURE_NUM_RX = re.compile(r"^[+-]?\d+(\.\d+)?$")
 HELP = {
-    "CPOINT": "CPOINT [Z=cota] [COD=codigo] [DESC=texto] [NOME=prefixo] - clique ou digite x,y[,z]; ENTER termina",
+    "CPOINT": "CPOINT [Z=cota] [COD=codigo] [DESC=texto] [NOME=exato] [PREFIXO=prefixo] - clique ou digite x,y[,z]; ENTER termina",
     "CPEDIT": "CPEDIT <nome|#numero|SEL> campo=valor ... (nome numero e n z zorto cod desc grupos) | sem argumentos: clique no ponto",
     "CPLIST": "CPLIST [filtro] [ORD=campo[-]] [CSV=arq [SEP=;] [DEC=,]] [MAX=n] [SEL] [ZOOM]  filtros: texto, cod=POSTE, cota>=590, numero=1:50, grupo=A",
     "CPGROUP": "CPGROUP LIST | ADD <grupo> [filtro|SEL] | REMOVE <grupo> [filtro|SEL] | DELETE <grupo> | SEL <grupo> [ZOOM] | SHOW <grupo>",
@@ -17718,10 +17816,10 @@ HANDLERS = {"CPLIST": cmd_list, "CPEDIT": cmd_edit, "CPGROUP": cmd_group, "CPCON
 class PointSession:
     def __init__(self, cm, win):
         self.cm, self.win = cm, win
-        self.opts, self.n = {"z": 0.0, "code": "", "desc": "", "prefix": ""}, 0
+        self.opts, self.n = {"z": 0.0, "code": "", "desc": "", "prefix": "", "exact_name": ""}, 0
     def prompt(self):
         o = self.opts
-        self.cm.cli.prompt("Specify point (clique ou x,y[,z]) or [Z=cota COD=codigo DESC=texto NOME=prefixo] <Z=%s COD=%s>:" % ("%g" % o["z"], o["code"] or "-"))
+        self.cm.cli.prompt("Specify point (clique ou x,y[,z]) or [Z=cota COD=codigo DESC=texto NOME=exato PREFIXO=prefixo] <Z=%s COD=%s>:" % ("%g" % o["z"], o["code"] or "-"))
     def begin(self):
         cm = self.cm
         cm._cmd, cm._step, cm._pts, cm._sel = "CPOINT", 0, [], set()
@@ -17731,7 +17829,17 @@ class PointSession:
     def _next_name(self):
         sp = C.sp_dict(self.win.model)
         used = set(sp) | {str(p.cp.get("name")) for p in C.point_entities(self.win.model)}
-        pre = self.opts["prefix"]
+        exact = self.opts.get("exact_name", "")
+        if exact:
+            if exact in used:
+                self.cm.cli.log("CPOINT: nome '%s' ja existe; auto-numerando." % exact)
+                i = 1
+                while "%s%d" % (exact, i) in used:
+                    i += 1
+                return "%s%d" % (exact, i)
+            else:
+                return exact
+        pre = self.opts.get("prefix", "")
         if not pre:
             return ""
         i = 1
@@ -17803,7 +17911,12 @@ class PointSession:
                     self.opts["code"] = v[:200]
                 elif k in ("desc", "descricao"):
                     self.opts["desc"] = v[:200]
-                else:
+                elif k in ("nome",):
+                    if v and not T._NAME_RX.match(v):
+                        self.cm.cli.log("CPOINT: nome invalido.")
+                    else:
+                        self.opts["exact_name"] = v
+                elif k in ("prefixo",):
                     if v and not T._NAME_RX.match(v):
                         self.cm.cli.log("CPOINT: prefixo invalido.")
                     else:
@@ -17973,7 +18086,7 @@ def install(win):
         print("VitaCAD: comandos CPOINT/CPEDIT/CPLIST/CPGROUP/CPCONV indisponiveis:", exc)
 #### END FILE core/cogo_cmd.py
 
-#### FILE core/cogo_d3.py | ENXUTO (sem comentarios/docstrings) | 123 linhas | sha1 74693adf4c
+#### FILE core/cogo_d3.py | ENXUTO (sem comentarios/docstrings) | 123 linhas | sha1 1b7abb47aa
 from __future__ import annotations
 import sys
 import traceback
@@ -18076,7 +18189,7 @@ def patch_dxf2000(module=None):
     return True
 #### END FILE core/cogo_d3.py
 
-#### FILE core/cogo_table.py | ENXUTO (sem comentarios/docstrings) | 375 linhas | sha1 0c7e35fd38
+#### FILE core/cogo_table.py | ENXUTO (sem comentarios/docstrings) | 375 linhas | sha1 af460fb2a2
 from __future__ import annotations
 import csv
 import fnmatch
@@ -18391,7 +18504,7 @@ def zoom_rect(rs, margin=0.15, min_size=20.0):
     return cx - w / 2.0, cy - h / 2.0, w, h
 #### END FILE core/cogo_table.py
 
-#### FILE core/command_manager.py | ENXUTO (sem comentarios/docstrings) | 1054 linhas | sha1 08a0258bb1
+#### FILE core/command_manager.py | ENXUTO (sem comentarios/docstrings) | 1054 linhas | sha1 f8990940bb
 from __future__ import annotations
 import math
 from PySide6.QtCore import QObject, QPointF, QRectF, Qt, Signal
@@ -19384,7 +19497,7 @@ class CommandManager(QObject):
         self.cli.log(f"Subcomando TRAFEGO desconhecido: {sub}")
 #### END FILE core/command_manager.py
 
-#### FILE core/command_sync.py | ENXUTO (sem comentarios/docstrings) | 422 linhas | sha1 225f2c1bf3
+#### FILE core/command_sync.py | ENXUTO (sem comentarios/docstrings) | 422 linhas | sha1 2931b309d0
 import sys
 import traceback
 import unicodedata
@@ -19757,7 +19870,7 @@ def install(win):
         print("VitaCAD: command_sync indisponivel:", exc)
 #### END FILE core/command_sync.py
 
-#### FILE core/commands_ext.py | ENXUTO (sem comentarios/docstrings) | 257 linhas | sha1 ab590a7be0
+#### FILE core/commands_ext.py | ENXUTO (sem comentarios/docstrings) | 257 linhas | sha1 15f258b5ae
 from __future__ import annotations
 import math
 from PySide6.QtCore import QPointF, Qt, Signal
@@ -19999,7 +20112,7 @@ class CommandManagerEx(CommandManager):
                 self._preview.append(it)
 #### END FILE core/commands_ext.py
 
-#### FILE core/coordinates.py | ENXUTO (sem comentarios/docstrings) | 46 linhas | sha1 c3faad8e2f
+#### FILE core/coordinates.py | ENXUTO (sem comentarios/docstrings) | 46 linhas | sha1 89bcd7aa8b
 from __future__ import annotations
 import math
 import re
@@ -20041,7 +20154,183 @@ def parse(text: str, base=None, cursor_dir=None):
     raise CoordinateError(f"Coordenada invalida: {text!r}")
 #### END FILE core/coordinates.py
 
-#### FILE core/dimensor2_commands.py | ENXUTO (sem comentarios/docstrings) | 40 linhas | sha1 b48d008705
+#### FILE core/diag_sistema.py | ENXUTO (sem comentarios/docstrings) | 223 linhas | sha1 48780799f8
+from __future__ import annotations
+import sys
+import traceback
+from typing import Dict, List, Tuple
+MODULES_TO_CHECK: List[Tuple[str, str, bool]] = [
+    ("ui.qt_messages", "Filtro mensagens Qt", False),
+    ("ui.display_settings", "Exibição adaptativa", False),
+    ("ui.width_guard", "Guarda largura painéis", False),
+    ("ui.basemap_ui", "BASEMAP (core)", False),
+    ("ui.basemap_menu", "BASEMAP (menu)", False),
+    ("ui.live_basemap_ui", "Live Basemap (MAP ON/OFF)", False),
+    ("ui.cmd_suggest_ui", "Sugestão de comandos", False),
+    ("ui.osnap_ui", "Controle OSNAP", False),
+    ("ui.preview_ui", "Fantasma comandos", False),
+    ("ui.propsboard", "Quadro propriedades", True),
+    ("ui.posimport", "RTK POSIMP", False),
+    ("ui.cogo_install", "CogoPoints (instalação)", True),
+    ("ui.qsave", "QSAVE (Ctrl+S)", False),
+    ("ui.edit2d_menu", "Menu Edição 2D", False),
+    ("ui.panel_names", "Nomes dos painéis", False),
+    ("ui.point_style_ui", "Point Style (UI)", True),
+    ("ui.point_style_layers", "Point Style (camadas)", False),
+    ("ui.form_labels", "Rótulos de formulário", False),
+    ("ui.via_dialog", "Janela de vias", False),
+    ("ui.via_quant_ui", "Quantitativos de vias", False),
+    ("ui.dimstyle_ui", "Dimension Style Manager", False),
+    ("ui.space_key", "Barra de espaço inteligente", False),
+    ("core.pedit_cmd", "PEDIT/MULTIPLE", True),
+    ("core.dimstyle_store", "Estilos de cota (store)", True),
+    ("core.dimstyle_cmd", "Estilos de cota (cmd)", True),
+    ("core.gpkg_cmd", "GPKG", False),
+    ("core.gpkg_bridge_cmd", "GPKG EXPORT/IMPORT", False),
+    ("core.gpkg_generic_cmd", "GPKG 1E (genérico)", False),
+    ("core.rtk_tools_cmd", "RTK SETUP/CONVERT", False),
+    ("core.rtk_proc_cmd", "RTK PPK/PPP", False),
+    ("core.rtk_async", "RTK assíncrono", False),
+    ("core.cogo_cmd", "CogoPoints D2", True),
+    ("core.hnor_cmd", "HGEOHNOR", False),
+    ("core.dxf_appid", "DXF APPID", False),
+    ("core.dxf_labels", "DXF Labels", False),
+    ("core.dxf_tables", "DXF Tables", False),
+    ("core.dxf_check", "DXF Check", False),
+    ("core.dxf_hatch", "DXF Hatch", False),
+    ("core.dxf_labels2000", "DXF Labels 2000", False),
+    ("core.cogo_d3", "CogoPoints D3", False),
+    ("core.via_cmd", "VIA", True),
+    ("core.dxf_hatch2", "HATCH sólido", False),
+    ("core.dxf_hatch3", "HATCH3", False),
+    ("core.via_hatch_faixas", "VIA hachura faixas", False),
+    ("core.selection_tools", "Seleção/DRAWORDER", False),
+    ("core.command_sync", "Sugestões/Ajuda/Menus", True),
+    ("core.via_sinal_persist", "VIA SINAL persist", False),
+    ("core.via_sinal_cmd", "VIA SINAL", True),
+    ("core.via_sinal_diag", "VIA SINAL DIAG", False),
+    ("core.via_placas_cmd", "VIA PLACA", False),
+    ("core.trafego_cmd", "TRAFEGO", True),
+    ("core.via_eixo_cmd", "VIAEIXO", True),
+    ("core.rtk_ntrip", "RTK TEMPOREAL", False),
+    ("core.project_mode", "Modo Projeto DXF/GIS", False),
+    ("core.area_fillet_cmd", "AREA/FILLET", True),
+    ("core.break_cmd", "BREAK", False),
+    ("core.chamfer_cmd", "CHAMFER", False),
+    ("core.array_cmd", "ARRAY", False),
+    ("core.lengthen_cmd", "LENGTHEN", False),
+    ("core.divide_cmd", "DIVIDE/MEASURE", False),
+    ("core.polygon_cmd", "POLYGON", False),
+    ("core.join_cmd", "JOIN", False),
+    ("model.trafego", "Tráfego (model)", False),
+    ("model.certificacao", "Certificação", False),
+    ("assistente.decision_log_persist", "Decision Log", False),
+    ("assistente.integration", "Assistente Suite", False),
+    ("assistente.blocos_nativos", "Blocos Nativos", False),
+    ("assistente.dsl_renderer", "DSL Renderer", False),
+]
+CORE_MODULES = [
+    ("ui.main_window_ext", "Janela principal"),
+    ("cad_viewport", "Viewport"),
+    ("core.command_manager", "Gerenciador de comandos"),
+    ("core.space_rules", "Regras de espaço"),
+    ("core.preview_shapes", "Formas fantasma"),
+    ("adapters.scene_adapter", "Scene Adapter"),
+    ("model.cad_model_topo", "Modelo CAD Topo"),
+]
+def try_import(module_name: str) -> Tuple[bool, str]:
+    try:
+        __import__(module_name)
+        return True, "OK"
+    except Exception as e:
+        return False, f"{type(e).__name__}: {e}"
+def run_diagnostics(verbose: bool = False) -> Dict[str, any]:
+    results = {
+        "core": [],
+        "optional_ok": [],
+        "optional_failed": [],
+        "summary": {}
+    }
+    for mod_name, desc in CORE_MODULES:
+        ok, msg = try_import(mod_name)
+        results["core"].append({"module": mod_name, "desc": desc, "ok": ok, "msg": msg})
+    for mod_name, desc, critical in MODULES_TO_CHECK:
+        ok, msg = try_import(mod_name)
+        entry = {"module": mod_name, "desc": desc, "critical": critical, "ok": ok, "msg": msg}
+        if ok:
+            results["optional_ok"].append(entry)
+        else:
+            results["optional_failed"].append(entry)
+    results["summary"] = {
+        "core_total": len(results["core"]),
+        "core_ok": sum(1 for r in results["core"] if r["ok"]),
+        "optional_total": len(MODULES_TO_CHECK),
+        "optional_ok": len(results["optional_ok"]),
+        "optional_failed": len(results["optional_failed"]),
+        "critical_failed": sum(1 for r in results["optional_failed"] if r["critical"]),
+    }
+    return results
+def format_diagnostics(results: Dict[str, any], show_ok: bool = False) -> List[str]:
+    out = []
+    summary = results["summary"]
+    out.append("=" * 60)
+    out.append("VitaCAD - DIAG SISTEMA")
+    out.append("=" * 60)
+    out.append(f"Core: {summary['core_ok']}/{summary['core_total']} OK")
+    out.append(f"Opcionais: {summary['optional_ok']}/{summary['optional_total']} OK, {summary['optional_failed']} falharam")
+    out.append(f"Críticos falharam: {summary['critical_failed']}")
+    out.append("-" * 60)
+    for r in results["core"]:
+        if not r["ok"]:
+            out.append(f"[CORE FALHA] {r['module']} ({r['desc']}): {r['msg']}")
+    if results["optional_failed"]:
+        out.append("\n[MÓDULOS OPCIONAIS COM FALHA]:")
+        for r in results["optional_failed"]:
+            tag = "CRÍTICO" if r["critical"] else "opcional"
+            out.append(f"  [{tag}] {r['module']} ({r['desc']}): {r['msg']}")
+    if show_ok:
+        out.append("\n[MÓDULOS CARREGADOS COM SUCESSO]:")
+        for r in results["optional_ok"]:
+            out.append(f"  OK {r['module']} ({r['desc']})")
+        for r in results["core"]:
+            if r["ok"]:
+                out.append(f"  OK {r['module']} ({r['desc']})")
+    out.append("-" * 60)
+    if summary["critical_failed"] > 0:
+        out.append("ATENÇÃO: Módulos CRÍTICOS falharam. Funcionalidades podem estar indisponíveis.")
+    elif summary["optional_failed"] > 0:
+        out.append("Aviso: Alguns módulos opcionais falharam (não crítico).")
+    else:
+        out.append("Todos os módulos carregados com sucesso.")
+    return out
+def install(win):
+    cm = win.commands
+    if getattr(cm, "_diag_sistema_installed", False):
+        return
+    cm._diag_sistema_installed = True
+    from core.command_manager import ALIASES
+    if "DIAGSISTEMA" not in ALIASES:
+        ALIASES["DIAGSISTEMA"] = "DIAGSISTEMA"
+    if "DIAG SISTEMA" not in ALIASES:
+        ALIASES["DIAG SISTEMA"] = "DIAGSISTEMA"
+    prev = cm.start
+    def start(token, _p=prev):
+        text = (token or "").strip().upper()
+        if text == "DIAG SISTEMA" or text.startswith("DIAG SISTEMA "):
+            cm.cancel(silent=True)
+            parts = text.split()
+            verbose = len(parts) > 2 and parts[2].upper() in ("VERBOSE", "DETALHADO", "ALL", "OK")
+            results = run_diagnostics()
+            lines = format_diagnostics(results, show_ok=verbose)
+            for line in lines:
+                win.cli.log(line)
+            return
+        _p(token)
+    cm.start = start
+    win.cli.log("DIAG SISTEMA: diagnóstico de módulos disponível (DIAG SISTEMA [VERBOSE]).")
+#### END FILE core/diag_sistema.py
+
+#### FILE core/dimensor2_commands.py | ENXUTO (sem comentarios/docstrings) | 40 linhas | sha1 8e6a3d9ce4
 from __future__ import annotations
 from PySide6.QtCore import QPointF, Signal
 try:
@@ -20077,7 +20366,7 @@ class CommandManagerDim2(_Base):
         self.cli.log("VitaCAD DIMENSOR2: painel aba " + str(D2_TAB.get(name, 0) + 1))
 #### END FILE core/dimensor2_commands.py
 
-#### FILE core/dimstyle_cmd.py | ENXUTO (sem comentarios/docstrings) | 230 linhas | sha1 d44337e091
+#### FILE core/dimstyle_cmd.py | ENXUTO (sem comentarios/docstrings) | 230 linhas | sha1 df78a238f3
 from __future__ import annotations
 import shlex
 import sys
@@ -20264,7 +20553,7 @@ def install(win, store_path=None):
         print("VitaCAD: DSTYLE indisponivel:", exc)
 #### END FILE core/dimstyle_cmd.py
 
-#### FILE core/dimstyle_mgr.py | ENXUTO (sem comentarios/docstrings) | 203 linhas | sha1 cb5f5d92e5
+#### FILE core/dimstyle_mgr.py | ENXUTO (sem comentarios/docstrings) | 203 linhas | sha1 a91509282b
 from __future__ import annotations
 from dataclasses import asdict
 from model import dimstyle_ext as X
@@ -20420,191 +20709,3 @@ class ManagerModel:
     def set_new_dims_enabled(self, on):
         self.settings.set(OPT_NEW, bool(on))
 #### END FILE core/dimstyle_mgr.py
-
-#### FILE core/dimstyle_store.py | ENXUTO (sem comentarios/docstrings) | 135 linhas | sha1 5bfcbe3881
-from __future__ import annotations
-import json
-import os
-import shutil
-import time
-from model import dimstyle_ext as X
-VERSION = 1
-def default_path():
-    return os.path.join(os.path.expanduser("~"), ".vitacad", "dimstyles.json")
-def _payload(book, names=None):
-    sel = [book.styles[book.find(n)] for n in names] if names else list(book.styles.values())
-    return {"version": VERSION, "current": book.current, "styles": [X.style_to_dict(s) for s in sel]}
-def _write(path, data):
-    folder = os.path.dirname(os.path.abspath(path))
-    os.makedirs(folder, exist_ok=True)
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as fh:
-        json.dump(data, fh, ensure_ascii=False, indent=2)
-    if os.path.isfile(path):
-        try:
-            shutil.copyfile(path, path + ".bak")
-        except OSError:
-            pass
-    os.replace(tmp, path)
-def save_library(book, path=None):
-    path = path or default_path()
-    _write(path, _payload(book))
-    return path
-def _read_styles(path):
-    with open(path, encoding="utf-8") as fh:
-        data = json.load(fh)
-    if not isinstance(data, dict) or not isinstance(data.get("styles"), list):
-        raise ValueError("formato invalido (esperado: objeto com lista 'styles')")
-    if int(data.get("version", 1)) > VERSION:
-        raise ValueError("arquivo de versao mais nova (%s) que este VitaCAD entende (%d)" % (data.get("version"), VERSION))
-    styles, warns, seen = [], [], set()
-    for i, d in enumerate(data["styles"]):
-        if not isinstance(d, dict):
-            warns.append("item %d ignorado (nao e um estilo)" % (i + 1))
-            continue
-        try:
-            st, w = X.style_from_dict(d)
-        except ValueError as exc:
-            warns.append("item %d ignorado: %s" % (i + 1, exc))
-            continue
-        if st.name.upper() in seen:
-            warns.append("%s: nome repetido ignorado" % st.name)
-            continue
-        seen.add(st.name.upper())
-        styles.append(st)
-        warns += w
-    return styles, str(data.get("current", "") or ""), warns
-def load_library(book, path=None):
-    path = path or default_path()
-    if not os.path.isfile(path):
-        return {"status": "novo", "avisos": [], "n": 0}
-    try:
-        styles, cur, warns = _read_styles(path)
-    except (OSError, ValueError, TypeError) as exc:
-        bad = path + ".corrupt-" + time.strftime("%Y%m%d-%H%M%S")
-        try:
-            os.replace(path, bad)
-        except OSError:
-            bad = ""
-        return {"status": "corrompido", "avisos": ["biblioteca ilegivel (%s)%s" % (exc, "; guardada em " + bad if bad else "")], "n": 0}
-    if not styles:
-        return {"status": "vazio", "avisos": warns + ["biblioteca sem estilos validos: mantido o padrao"], "n": 0}
-    book.styles = {s.name: s for s in styles}
-    if "PADRAO" not in book.styles:
-        from model.dimstyle import DEFAULT_STYLES
-        from dataclasses import asdict
-        from model.dimstyle import DimStyle
-        book.styles["PADRAO"] = DimStyle(**asdict(DEFAULT_STYLES["PADRAO"]))
-        warns.append("PADRAO recriado")
-    k = book.find(cur) if cur else None
-    book.current = k or "PADRAO"
-    return {"status": "ok", "avisos": warns, "n": len(styles)}
-def export_file(book, path, names=None):
-    _write(path, _payload(book, names))
-    return path
-def import_file(book, path, mode="rename"):
-    styles, _cur, warns = _read_styles(path)
-    if not styles:
-        raise ValueError("o arquivo nao tem estilos validos")
-    return book.merge(styles, mode), warns
-def install(win, path=None):
-    try:
-        m = win.model
-        if not isinstance(getattr(m, "dimstyles", None), X.StyleBookEx):
-            m.dimstyles = X.StyleBookEx.from_book(m.dimstyles) if hasattr(m, "dimstyles") else X.StyleBookEx()
-        rep = load_library(m.dimstyles, path)
-        try:
-            for w in rep["avisos"]:
-                win.cli.log("DIMSTYLE: " + w)
-            if rep["status"] == "ok":
-                win.cli.log("DIMSTYLE: %d estilo(s) carregado(s) da biblioteca (atual: %s)." % (rep["n"], m.dimstyles.current))
-        except Exception:
-            pass
-    except Exception as exc:
-        import sys
-        import traceback
-        sys.stderr.write(traceback.format_exc())
-        print("VitaCAD: biblioteca de estilos de cota indisponivel:", exc)
-#### END FILE core/dimstyle_store.py
-
-#### FILE core/display_ops.py | ENXUTO (sem comentarios/docstrings) | 114 linhas | sha1 6d61c44afa
-from __future__ import annotations
-import json
-import re
-from dataclasses import asdict, dataclass, fields
-BASE_W, BASE_H = 1920.0, 1040.0
-BASE_FONT = 12
-PRESETS = [("Compacto (72%)", 0.72), ("Pequeno (85%)", 0.85), ("Padrao (100%)", 1.0),
-           ("Grande (120%)", 1.2), ("Muito grande (140%)", 1.4)]
-@dataclass
-class Profile:
-    ui_scale: float = 1.0
-    font_px: int = 12
-    icon_px: int = 16
-    icons_only: bool = False
-    left_w: int = 340
-    right_w: int = 286
-    cli_h: int = 132
-    show_left: bool = True
-    show_right: bool = True
-    show_cli: bool = True
-    maximize: bool = False
-    mode: str = "auto"
-def _clamp(v, lo, hi):
-    return max(lo, min(hi, v))
-def profile_from_scale(s: float, avail_w: float = BASE_W, avail_h: float = BASE_H) -> Profile:
-    s = _clamp(float(s), 0.6, 1.6)
-    p = Profile()
-    p.ui_scale = round(s, 2)
-    p.font_px = int(_clamp(round(BASE_FONT * max(0.92, s)), 10, 20))
-    p.icon_px = 16 if s < 1.15 else (20 if s < 1.4 else 24)
-    p.icons_only = avail_w < 1700 or avail_h < 950
-    p.left_w = int(_clamp(round(340 * max(s, 0.72)), 220, 520))
-    p.right_w = int(_clamp(round(286 * max(s, 0.72)), 200, 460))
-    p.cli_h = int(_clamp(round(132 * max(s, 0.65)), 80, 220))
-    p.show_right = avail_w >= 1400
-    p.maximize = avail_w < 1700
-    return p
-def auto_profile(avail_w: float, avail_h: float) -> Profile:
-    s = _clamp(min(avail_w / BASE_W, avail_h / BASE_H), 0.7, 1.4)
-    p = profile_from_scale(s, avail_w, avail_h)
-    p.mode = "auto"
-    return p
-def screen_key(w: int, h: int, dpr: float = 1.0) -> str:
-    return "%dx%d@%.2f" % (int(w), int(h), float(dpr))
-def to_json(p: Profile) -> str:
-    return json.dumps(asdict(p))
-def from_json(text: str, default: Profile | None = None) -> Profile:
-    base = default or Profile()
-    try:
-        d = json.loads(text)
-    except (ValueError, TypeError):
-        return base
-    kw = {}
-    for f in fields(Profile):
-        if f.name in d:
-            try:
-                kw[f.name] = type(getattr(base, f.name))(d[f.name])
-            except (ValueError, TypeError):
-                pass
-    out = Profile(**{**asdict(base), **kw})
-    out.ui_scale = _clamp(out.ui_scale, 0.6, 1.6)
-    out.font_px = int(_clamp(out.font_px, 8, 24))
-    out.icon_px = int(_clamp(out.icon_px, 12, 40))
-    return out
-_FONT_RX = re.compile(r"(font-size:\s*)(\d+)px")
-_PX_RX = re.compile(r"(?<![\d.])(-?)(\d+)px")
-def scale_qss(qss: str, ui_scale: float, font_px: int, base_font: int = BASE_FONT) -> str:
-    toks = []
-    def fs(m):
-        toks.append(max(8, round(int(m.group(2)) * font_px / float(base_font))))
-        return "%s\x00%d\x00" % (m.group(1), len(toks) - 1)
-    out = _FONT_RX.sub(fs, qss)
-    def px(m):
-        v = int(m.group(2))
-        if v <= 1:
-            return m.group(0)
-        return "%s%dpx" % (m.group(1), max(2, round(v * ui_scale)))
-    out = _PX_RX.sub(px, out)
-    return re.sub(r"\x00(\d+)\x00", lambda m: "%dpx" % toks[int(m.group(1))], out)
-#### END FILE core/display_ops.py

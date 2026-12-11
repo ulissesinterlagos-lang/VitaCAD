@@ -1,184 +1,5 @@
 
-#### FILE tests/test_dxf_tables.py | ENXUTO (sem comentarios/docstrings) | 165 linhas | sha1 a818299285
-import sys
-import types
-import pytest
-from core import dxf2000, dxf_native
-from core import dxf_tables as T
-from model.cad_model_fase3 import CADModelFase3
-from model.cad_model_fase4 import CADModelFase4
-MODELS = [(dxf2000, CADModelFase3), (dxf_native, CADModelFase4)]
-def pairs(text):
-    s = text.replace("\r\n", "\n").split("\n")
-    return [(s[i], s[i + 1]) for i in range(0, len(s) - 1, 2)]
-def build(mod, cls, appid_extra=False):
-    m = cls()
-    m.currentlayer = "PAREDES"
-    m.rect((511000.0, 7926000.0), (511050.0, 7926040.0))
-    m.circle((511020.0, 7926020.0), 5.0)
-    text = mod.dumps(m)
-    if appid_extra:
-        if "0\nTABLE\n2\nAPPID\n" not in text:
-            tb = ["0", "TABLE", "2", "APPID", "5", "EFA1", "100", "AcDbSymbolTable", "70", "1", "0", "APPID", "5", "EFA2",
-                  "100", "AcDbSymbolTableRecord", "100", "AcDbRegAppTableRecord", "2", "ACAD", "70", "0", "0", "ENDTAB"]
-            anchor = "0\nTABLE\n2\nDIMSTYLE\n" if "0\nTABLE\n2\nDIMSTYLE\n" in text else "0\nTABLE\n2\nBLOCK_RECORD\n"
-            text = text.replace(anchor, "\n".join(tb) + "\n" + anchor, 1)
-        pt = ["0", "POINT", "5", "EFA3", "100", "AcDbEntity", "8", "TOPO_PONTOS", "100", "AcDbPoint", "10", "1.0", "20", "2.0", "30", "3.0",
-              "1001", "VITACAD_COGO", "1000", "num=1", "1001", "OUTRO_APP", "1000", "x=1"]
-        k = text.rindex("0\nENDSEC")
-        text = text[:k] + "\n".join(pt) + "\n" + text[k:]
-    return text
-def table_names(text):
-    ps = pairs(text)
-    return [ps[i + 1][1] for i in range(len(ps) - 1) if ps[i] == ("0", "TABLE")]
-def count_records(text, table):
-    ps, n, inside = pairs(text), 0, False
-    for i, (c, v) in enumerate(ps):
-        if (c, v) == ("0", "TABLE"):
-            inside = ps[i + 1] == ("2", table)
-        elif (c, v) == ("0", "ENDTAB"):
-            inside = False
-        elif inside and c == "0":
-            n += 1
-    return n
-def handles(text):
-    ps = pairs(text)
-    return [v for i, (c, v) in enumerate(ps) if c in ("5", "105") and not (i and ps[i - 1] == ("9", "$HANDSEED"))]
-@pytest.mark.parametrize("mod,cls", MODELS)
-def test_all_nine_tables_in_autocad_order(mod, cls):
-    assert table_names(T.fix_r2000(build(mod, cls))) == T.CANON
-@pytest.mark.parametrize("mod,cls", MODELS)
-def test_counts_handles_and_handseed(mod, cls):
-    out = T.fix_r2000(build(mod, cls, appid_extra=True))
-    hs = handles(out)
-    assert len(hs) == len(set(hs))
-    ps = pairs(out)
-    seed = int(ps[ps.index(("9", "$HANDSEED")) + 1][1], 16)
-    assert seed > max(int(h, 16) for h in hs)
-    for name in ("VPORT", "VIEW", "UCS", "LTYPE", "DIMSTYLE", "APPID"):
-        i = ps.index(("2", name))
-        assert ps[i + 1][0] == "5"
-        if name != "DIMSTYLE":
-            assert ps[i + 3] == ("70", str(count_records(out, name)))
-    assert count_records(out, "VPORT") == 1 and count_records(out, "VIEW") == 0 and count_records(out, "UCS") == 0
-    assert count_records(out, "DIMSTYLE") >= 1
-    names = []
-    for j in range(len(ps)):
-        if ps[j] == ("0", "LTYPE"):
-            k = j + 1
-            while ps[k][0] != "2":
-                k += 1
-            names.append(ps[k][1].upper())
-    assert names[:2] == ["BYBLOCK", "BYLAYER"] and "CONTINUOUS" in names
-@pytest.mark.parametrize("mod,cls", MODELS)
-def test_appid_gets_every_1001_without_duplicate_table(mod, cls):
-    out = T.fix_r2000(build(mod, cls, appid_extra=True))
-    assert out.count("0\nTABLE\n2\nAPPID\n") == 1
-    ps = pairs(out)
-    names = []
-    for i in range(len(ps)):
-        if ps[i] == ("0", "APPID"):
-            j = i + 1
-            while ps[j][0] != "2":
-                j += 1
-            names.append(ps[j][1])
-    assert {"ACAD", "VITACAD_COGO", "OUTRO_APP"} <= set(names) and len(names) == len(set(names))
-    assert ps[ps.index(("2", "APPID")) + 3] == ("70", str(len(names)))
-@pytest.mark.parametrize("mod,cls", MODELS)
-def test_idempotent_and_other_sections_untouched(mod, cls):
-    raw = build(mod, cls, appid_extra=True)
-    out = T.fix_r2000(raw)
-    assert T.fix_r2000(out) == out
-    assert out[out.index("0\nSECTION\n2\nBLOCKS"):] == raw[raw.index("0\nSECTION\n2\nBLOCKS"):]
-@pytest.mark.parametrize("mod,cls", MODELS)
-def test_vport_centered_on_drawing(mod, cls):
-    ps = pairs(T.fix_r2000(build(mod, cls)))
-    i = ps.index(("2", "*ACTIVE"))
-    d = {}
-    for c, v in ps[i:i + 40]:
-        d.setdefault(c, v)
-    assert abs(float(d["12"]) - 511025.0) < 30 and abs(float(d["22"]) - 7926020.0) < 30 and float(d["40"]) > 40
-def test_duplicate_tables_are_left_alone():
-    raw = build(dxf2000, CADModelFase3)
-    dup = raw.replace("0\nTABLE\n2\nSTYLE\n", "0\nTABLE\n2\nSTYLE\n5\nEFB0\n100\nAcDbSymbolTable\n70\n0\n0\nENDTAB\n0\nTABLE\n2\nSTYLE\n", 1)
-    assert dup != raw and T.fix_r2000(dup) == dup
-def test_r12_and_foreign_text_untouched():
-    r12 = "0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n0\nENDSEC\n0\nEOF\n"
-    assert T.fix_r2000(r12) == r12
-    assert T.fix_r2000(None) is None and T.fix_r2000("") == ""
-    assert T.fix_r2000("0\nSECTION\n2") == "0\nSECTION\n2"
-def test_crlf_preserved():
-    out = T.fix_r2000(build(dxf2000, CADModelFase3).replace("\n", "\r\n"))
-    assert "\r\n" in out and "\n" not in out.replace("\r\n", "")
-def test_loader_still_reads_fixed_file():
-    m = CADModelFase3()
-    m.currentlayer = "PAREDES"
-    m.rect((0.0, 0.0), (10.0, 10.0))
-    m.circle((5.0, 5.0), 2.0)
-    assert dxf2000.loads(T.fix_r2000(dxf2000.dumps(m)), CADModelFase3())["imported"] == 2
-def test_failure_returns_original(monkeypatch):
-    monkeypatch.setattr(T, "fix_r2000", lambda t: 1 / 0)
-    assert T._safe("abc") == "abc"
-def test_install_wraps_both_writers_once(monkeypatch):
-    core = types.ModuleType("core")
-    core.__path__ = []
-    a, b = types.ModuleType("core.dxf2000"), types.ModuleType("core.dxf_native")
-    a.dumps = lambda m: build(dxf2000, CADModelFase3)
-    b.dumps = lambda m, stylename="VITACAD", stylekw=None: build(dxf_native, CADModelFase4)
-    for n, mod in (("core", core), ("core.dxf2000", a), ("core.dxf_native", b)):
-        monkeypatch.setitem(sys.modules, n, mod)
-    monkeypatch.setattr(core, "dxf2000", a, raising=False)
-    monkeypatch.setattr(core, "dxf_native", b, raising=False)
-    assert len(T.install([])) == 2 and T.install([]) == []
-    assert table_names(a.dumps(None)) == T.CANON and table_names(b.dumps(None, stylename="X")) == T.CANON
-#### END FILE tests/test_dxf_tables.py
-
-#### FILE tests/test_edit2d_diag_fix.py | ENXUTO (sem comentarios/docstrings) | 57 linhas | sha1 9cd0e70a5a
-import os
-import sys
-import types
-HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, HERE)
-from ui import edit2d_menu as EM
-def src(rel):
-    with open(os.path.join(HERE, rel.replace("/", os.sep)), encoding="utf-8") as fh:
-        return fh.read()
-def mkwin(sg):
-    logs, started = [], []
-    win = types.SimpleNamespace(
-        cmd_suggest=sg, _edit2d_where=["menu CAD Avancado"],
-        cli=types.SimpleNamespace(log=logs.append),
-        commands=types.SimpleNamespace(start=started.append))
-    return win, logs, started
-def test_suggester_catalog_is_a_plain_method():
-    s = src("ui/cmd_suggest_ui.py")
-    i = s.index("    def catalog(self")
-    assert "@property" not in s[max(0, i - 40):i]
-def test_diag_reads_catalog_when_it_is_a_method():
-    cat = {c: 1 for _l, c, _i in EM.COMMANDS}
-    win, _l, _s = mkwin(types.SimpleNamespace(catalog=lambda: cat))
-    txt = "\n".join(EM.diag_lines(win))
-    assert "8/8 comandos no catalogo" in txt
-def test_diag_lists_missing_commands_from_method_catalog():
-    win, _l, _s = mkwin(types.SimpleNamespace(catalog=lambda: {"BREAK": 1}))
-    txt = "\n".join(EM.diag_lines(win))
-    assert "1/8" in txt and "faltam" in txt
-def test_diag_still_accepts_a_plain_dict_catalog():
-    win, _l, _s = mkwin(types.SimpleNamespace(catalog={"BREAK": 1}))
-    assert "1/8" in "\n".join(EM.diag_lines(win))
-def test_diag_reports_catalog_error_without_crashing():
-    def boom():
-        raise RuntimeError("x")
-    win, logs, started = mkwin(types.SimpleNamespace(catalog=boom))
-    EM._hook_diag(win)
-    win.commands.start("EDIT2DDIAG")
-    assert any("erro ao ler o catalogo" in ln for ln in logs)
-    assert not any("erro, veja o console" in ln for ln in logs)
-    win.commands.start("JOIN")
-    assert started == ["JOIN"]
-#### END FILE tests/test_edit2d_diag_fix.py
-
-#### FILE tests/test_edit2d_names.py | ENXUTO (sem comentarios/docstrings) | 277 linhas | sha1 d6c8e515e5
+#### FILE tests/test_edit2d_names.py | ENXUTO (sem comentarios/docstrings) | 277 linhas | sha1 ead131f900
 import ast
 import os
 import sys
@@ -405,7 +226,7 @@ def test_edit2d_commands_dispatch_through_run(patched):
     assert w.ran == [c for _l, c, _i in EM.COMMANDS]
 #### END FILE tests/test_edit2d_names.py
 
-#### FILE tests/test_entity_table.py | ENXUTO (sem comentarios/docstrings) | 131 linhas | sha1 f4d306a269
+#### FILE tests/test_entity_table.py | ENXUTO (sem comentarios/docstrings) | 131 linhas | sha1 267006bc74
 import pytest
 from assistant import confirm, runtime, tools, tools_table
 from model.cad_model_ext import CADModelEx as Model
@@ -507,7 +328,7 @@ def test_classify(t, exp):
     assert confirm.classify(t) == exp
 #### END FILE tests/test_entity_table.py
 
-#### FILE tests/test_entrega123.py | ENXUTO (sem comentarios/docstrings) | 153 linhas | sha1 23a60f0d58
+#### FILE tests/test_entrega123.py | ENXUTO (sem comentarios/docstrings) | 153 linhas | sha1 7506aa6435
 import pytest
 from core import doc_ops, dxf_read, plot_setup as PS
 from core.seed import seed_project
@@ -633,7 +454,7 @@ def test_print_colors():
     assert g[1:3] == g[3:5] == g[5:7]
 #### END FILE tests/test_entrega123.py
 
-#### FILE tests/test_examples_ext.py | ENXUTO (sem comentarios/docstrings) | 39 linhas | sha1 ffa8b31421
+#### FILE tests/test_examples_ext.py | ENXUTO (sem comentarios/docstrings) | 39 linhas | sha1 7f0c1ea2b3
 import pathlib
 from test_extensions import make
 EX = pathlib.Path(__file__).resolve().parent.parent / "extensions"
@@ -669,7 +490,7 @@ def test_lm_and_somalin_and_rcentro(tmp_path):
     assert len(model.entities) == n0 + 3, (n0, cli.lines[-4:])
 #### END FILE tests/test_examples_ext.py
 
-#### FILE tests/test_extensions.py | ENXUTO (sem comentarios/docstrings) | 264 linhas | sha1 ccc1815c6f
+#### FILE tests/test_extensions.py | ENXUTO (sem comentarios/docstrings) | 264 linhas | sha1 6e7c271c30
 import math
 import os
 import textwrap
@@ -888,7 +709,7 @@ def test_deferred_native_command(tmp_path):
     assert mgr.started == ["ZOOM"]
 #### END FILE tests/test_extensions.py
 
-#### FILE tests/test_fase3.py | ENXUTO (sem comentarios/docstrings) | 194 linhas | sha1 bf48202c18
+#### FILE tests/test_fase3.py | ENXUTO (sem comentarios/docstrings) | 194 linhas | sha1 56314db141
 import math
 import pytest
 from core import dxf2000, fieldbook, serial_link, sigef_client, tiles
@@ -1054,7 +875,7 @@ def test_model_fase3_undo_compat():
     assert isinstance(m.entities, dict)
 #### END FILE tests/test_fase3.py
 
-#### FILE tests/test_fase4.py | ENXUTO (sem comentarios/docstrings) | 165 linhas | sha1 89759870b9
+#### FILE tests/test_fase4.py | ENXUTO (sem comentarios/docstrings) | 165 linhas | sha1 7f61c3bfae
 import math
 import pytest
 from core import dxf_native
@@ -1197,7 +1018,7 @@ def test_dxf_native_roundtrip(tmp_path):
     assert kinds == ["aligned", "horizontal", "radius", "vertical"]
 #### END FILE tests/test_fase4.py
 
-#### FILE tests/test_gpkg.py | ENXUTO (sem comentarios/docstrings) | 284 linhas | sha1 d733c139bc
+#### FILE tests/test_gpkg.py | ENXUTO (sem comentarios/docstrings) | 284 linhas | sha1 4ad0f4e2c7
 import os
 import sqlite3
 import struct
@@ -1441,7 +1262,7 @@ def test_we_read_and_edit_gdal_file_with_spatial_index(tmp_path):
     c.close()
 #### END FILE tests/test_gpkg.py
 
-#### FILE tests/test_gpkg_blocks.py | ENXUTO (sem comentarios/docstrings) | 158 linhas | sha1 ef363f78c6
+#### FILE tests/test_gpkg_blocks.py | ENXUTO (sem comentarios/docstrings) | 158 linhas | sha1 3d540bd729
 import json
 import pytest
 from core import gpkg, gpkg_bridge as B, gpkg_cmd, uid_ops
@@ -1576,7 +1397,7 @@ def test_replace_when_uid_kind_changes_and_bad_props(gp):
     assert sum(1 for e in m.entities.values() if getattr(e, "uid", None) == uid) == 1
 #### END FILE tests/test_gpkg_blocks.py
 
-#### FILE tests/test_gpkg_bridge.py | ENXUTO (sem comentarios/docstrings) | 328 linhas | sha1 129735b7a0
+#### FILE tests/test_gpkg_bridge.py | ENXUTO (sem comentarios/docstrings) | 328 linhas | sha1 37c1c42578
 import json
 import math
 import pytest
@@ -1860,7 +1681,7 @@ def test_gdal_reads_exported_file(gp):
     assert gpd.read_file(path, layer="vc_vertices")["ordem"].tolist() == [1, 2, 3, 4]
 #### END FILE tests/test_gpkg_bridge.py
 
-#### FILE tests/test_gpkg_bridge_cmd.py | ENXUTO (sem comentarios/docstrings) | 142 linhas | sha1 e4fe2d257e
+#### FILE tests/test_gpkg_bridge_cmd.py | ENXUTO (sem comentarios/docstrings) | 142 linhas | sha1 87de66f03e
 import os
 import types
 import pytest
@@ -1977,7 +1798,7 @@ def test_import_failure_pops_undo_and_missing_file(win, tmp_path, monkeypatch):
     assert "faltou" in win2.commands.cli.lines[-1]
 #### END FILE tests/test_gpkg_bridge_cmd.py
 
-#### FILE tests/test_gpkg_cmd.py | ENXUTO (sem comentarios/docstrings) | 111 linhas | sha1 c6b5f25647
+#### FILE tests/test_gpkg_cmd.py | ENXUTO (sem comentarios/docstrings) | 111 linhas | sha1 fae65ce010
 import os
 import types
 import pytest
@@ -2069,7 +1890,7 @@ def test_check_reports_problems_and_crs_command(win, tmp_path):
     assert "desconhecido" in win.commands.cli.lines[-1]
 #### END FILE tests/test_gpkg_cmd.py
 
-#### FILE tests/test_gpkg_crs.py | ENXUTO (sem comentarios/docstrings) | 45 linhas | sha1 8187ebad3d
+#### FILE tests/test_gpkg_crs.py | ENXUTO (sem comentarios/docstrings) | 45 linhas | sha1 0be3f43bd2
 import pytest
 from core import gpkg_crs as C
 def test_special_and_geographic():
@@ -2108,7 +1929,7 @@ def test_supported_list_has_brazil_sets():
     assert {4326, 4674, 4618} <= set(codes) and set(range(31978, 31986)) <= set(codes) and set(range(29188, 29196)) <= set(codes)
 #### END FILE tests/test_gpkg_crs.py
 
-#### FILE tests/test_gpkg_generic.py | ENXUTO (sem comentarios/docstrings) | 280 linhas | sha1 27f64a9fcc
+#### FILE tests/test_gpkg_generic.py | ENXUTO (sem comentarios/docstrings) | 280 linhas | sha1 e8a1a0c5de
 import pytest
 from core import gpkg, gpkg_cmd, gpkg_generic as G, gpkg_generic_cmd as C
 from model.cad_model_topo import CADModelTopo
@@ -2343,7 +2164,7 @@ def test_command_without_topo_model_is_clear(gp, tmp_path, monkeypatch):
     assert "nao tem pontos topograficos" in w.cli.out[0]
 #### END FILE tests/test_gpkg_generic.py
 
-#### FILE tests/test_hatch_variantes.py | ENXUTO (sem comentarios/docstrings) | 51 linhas | sha1 ca82465528
+#### FILE tests/test_hatch_variantes.py | ENXUTO (sem comentarios/docstrings) | 51 linhas | sha1 2f9946c496
 import hatch_variantes as V
 BLOCK = ["0","HATCH","5","15C","330","153","100","AcDbEntity","8","0","100","AcDbHatch","10","0.0","20","0.0","30","0.0","210","0.0","220","0.0","230","1.0",
 "2","SOLID","70","1","71","0","91","1","92","1","93","4",
@@ -2386,7 +2207,7 @@ def test_crlf_preserved_and_main(tmp_path, capsys):
     assert V.main(["x", str(q)]) == 1 and V.main(["x"]) == 2
 #### END FILE tests/test_hatch_variantes.py
 
-#### FILE tests/test_help_cobertura.py | ENXUTO (sem comentarios/docstrings) | 212 linhas | sha1 64bde66584
+#### FILE tests/test_help_cobertura.py | ENXUTO (sem comentarios/docstrings) | 212 linhas | sha1 ff2affefec
 import pytest
 from core import help as H
 class TestHelpEstrutura:
@@ -2520,7 +2341,7 @@ if __name__ == "__main__":
     pytest.main([__file__, "-v"])
 #### END FILE tests/test_help_cobertura.py
 
-#### FILE tests/test_hgeohnor.py | ENXUTO (sem comentarios/docstrings) | 112 linhas | sha1 8902d4c1ab
+#### FILE tests/test_hgeohnor.py | ENXUTO (sem comentarios/docstrings) | 112 linhas | sha1 ab6d8cb8bb
 import sys, os, types
 import pytest
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
@@ -2608,7 +2429,7 @@ if __name__ == "__main__":
     print("\n✅ Todos os testes passaram!")
 #### END FILE tests/test_hgeohnor.py
 
-#### FILE tests/test_legal.py | ENXUTO (sem comentarios/docstrings) | 232 linhas | sha1 7178fc8164
+#### FILE tests/test_legal.py | ENXUTO (sem comentarios/docstrings) | 232 linhas | sha1 ba88d4713a
 import math
 import pytest
 from core import legal_io, legal_reports
@@ -2803,7 +2624,7 @@ def test_reports():
     assert "LAUDO" in laudo and "Diferenca de area" in laudo
 #### END FILE tests/test_legal.py
 
-#### FILE tests/test_list.py | ENXUTO (sem comentarios/docstrings) | 125 linhas | sha1 5edde32989
+#### FILE tests/test_list.py | ENXUTO (sem comentarios/docstrings) | 125 linhas | sha1 007d56d73d
 import math
 import pytest
 from assistant import runtime, tools, tools_list
@@ -2901,7 +2722,7 @@ def test_assistant_selection_only():
     assert d.ok and d.result["count"] == 1 and d.result["entities"][0]["radius"] == 2.0
 #### END FILE tests/test_list.py
 
-#### FILE tests/test_live_basemap.py | ENXUTO (sem comentarios/docstrings) | 181 linhas | sha1 2057cec994
+#### FILE tests/test_live_basemap.py | ENXUTO (sem comentarios/docstrings) | 181 linhas | sha1 fa50750262
 import io
 import math
 import time
@@ -3050,7 +2871,7 @@ def test_fetcher_restricted_needs_license(cfg):
     f.stop()
 #### END FILE tests/test_live_basemap.py
 
-#### FILE tests/test_live_basemap_ui.py | ENXUTO (sem comentarios/docstrings) | 268 linhas | sha1 65afca96bf
+#### FILE tests/test_live_basemap_ui.py | ENXUTO (sem comentarios/docstrings) | 268 linhas | sha1 89b26a6234
 import ast
 import builtins
 import importlib
@@ -3263,7 +3084,7 @@ def test_install_wraps_commands_and_sets_hook(lm_mod):
     assert "provedor" in w.cli.lines[-1]
 #### END FILE tests/test_live_basemap_ui.py
 
-#### FILE tests/test_live_hook.py | ENXUTO (sem comentarios/docstrings) | 21 linhas | sha1 071dd5339d
+#### FILE tests/test_live_hook.py | ENXUTO (sem comentarios/docstrings) | 21 linhas | sha1 4bd9b278b2
 import ast
 import os
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -3281,7 +3102,7 @@ def test_main_installs_live_map():
     assert "live_basemap_ui" in src and src.index("basemap_menu.install") < src.index("live_basemap_ui.install")
 #### END FILE tests/test_live_hook.py
 
-#### FILE tests/test_memoparse_br.py | ENXUTO (sem comentarios/docstrings) | 105 linhas | sha1 ec3e0930d1
+#### FILE tests/test_memoparse_br.py | ENXUTO (sem comentarios/docstrings) | 105 linhas | sha1 3f0194df2e
 import math
 import pytest
 from model import memoparse
@@ -3364,7 +3185,7 @@ def test_coord_only_elements_still_work():
     assert [e.kind for e in els] == ["coord", "coord"] and els[1].coord == (100050.0, 7000040.0)
 #### END FILE tests/test_memoparse_br.py
 
-#### FILE tests/test_mmq.py | ENXUTO (sem comentarios/docstrings) | 137 linhas | sha1 a51f4ba28a
+#### FILE tests/test_mmq.py | ENXUTO (sem comentarios/docstrings) | 137 linhas | sha1 e6693de043
 import sys
 import os
 import math
@@ -3463,7 +3284,7 @@ if __name__ == "__main__":
     print("\n✅ Todos os testes MMQ passaram!")
 #### END FILE tests/test_mmq.py
 
-#### FILE tests/test_mundo_utm.py | ENXUTO (sem comentarios/docstrings) | 67 linhas | sha1 d001492aa5
+#### FILE tests/test_mundo_utm.py | ENXUTO (sem comentarios/docstrings) | 67 linhas | sha1 e4c17d43af
 import ast
 import os
 import re
@@ -3512,7 +3333,7 @@ def test_zoom_window_recenters_scene():
     assert body.index("scene_rect_covering") < body.index("fitInView")
 #### END FILE tests/test_mundo_utm.py
 
-#### FILE tests/test_no_pyside_stubs.py | ENXUTO (sem comentarios/docstrings) | 18 linhas | sha1 609a7dab48
+#### FILE tests/test_no_pyside_stubs.py | ENXUTO (sem comentarios/docstrings) | 18 linhas | sha1 c78387a1e1
 import pathlib
 import re
 TESTS = pathlib.Path(__file__).resolve().parent
@@ -3528,7 +3349,7 @@ def test_no_test_file_replaces_pyside6_unconditionally():
     assert not ruins, ruins
 #### END FILE tests/test_no_pyside_stubs.py
 
-#### FILE tests/test_orcamento.py | ENXUTO (sem comentarios/docstrings) | 75 linhas | sha1 a87129f3e0
+#### FILE tests/test_orcamento.py | ENXUTO (sem comentarios/docstrings) | 75 linhas | sha1 f9971b33c5
 import pytest
 from model import orcamento as O
 TAB = ("Codigo;Descricao;Unidade;Preco Unitario;Data-Base;UF\n"
@@ -3592,7 +3413,7 @@ def test_json_roundtrip_and_csv(tmp_path):
     assert O.obter_estado(m) is m.orcamento_vias and O.obter_estado(m)["bdi"] == 0.0
 #### END FILE tests/test_orcamento.py
 
-#### FILE tests/test_osnap_ext.py | ENXUTO (sem comentarios/docstrings) | 154 linhas | sha1 d45a08fa6d
+#### FILE tests/test_osnap_ext.py | ENXUTO (sem comentarios/docstrings) | 154 linhas | sha1 55874dd64a
 import math
 import types
 import pytest
@@ -3724,7 +3545,7 @@ def test_provider_wrapper():
     assert f(P(4.1, 0.2), 1.0)[0] == "perpendicular"
 #### END FILE tests/test_osnap_ext.py
 
-#### FILE tests/test_osnap_ops.py | ENXUTO (sem comentarios/docstrings) | 50 linhas | sha1 80a713e6a9
+#### FILE tests/test_osnap_ops.py | ENXUTO (sem comentarios/docstrings) | 50 linhas | sha1 409da38bc5
 import pytest
 from core import osnap_ops as O
 def test_bits_roundtrip_autocad_values():
@@ -3764,7 +3585,7 @@ def test_every_mode_has_label_and_base_flag():
     assert {m[0] for m in O.MODES if m[5]} == {"perpendicular", "tangent"}
 #### END FILE tests/test_osnap_ops.py
 
-#### FILE tests/test_osnap_ui.py | ENXUTO (sem comentarios/docstrings) | 251 linhas | sha1 7340c2ca17
+#### FILE tests/test_osnap_ui.py | ENXUTO (sem comentarios/docstrings) | 251 linhas | sha1 c5da14876c
 import ast
 import builtins
 import importlib
@@ -3963,7 +3784,7 @@ def test_install_wires_provider_button_menu_and_commands(ui, monkeypatch):
     assert "OSMODE=1" in w.cli.lines[-1]
 #### END FILE tests/test_osnap_ui.py
 
-#### FILE tests/test_paperspace.py | ENXUTO (sem comentarios/docstrings) | 89 linhas | sha1 923e0561e8
+#### FILE tests/test_paperspace.py | ENXUTO (sem comentarios/docstrings) | 89 linhas | sha1 cb9e5d2a61
 import pytest
 from core import layout_ops as L
 from core.seed import seed_project
@@ -4039,7 +3860,7 @@ def test_frame_without_viewports_and_report():
     assert L.add_viewport(lay).name != lay.viewports[0].name
 #### END FILE tests/test_paperspace.py
 
-#### FILE tests/test_patch_prompt_basemaps_pdf.py | ENXUTO (sem comentarios/docstrings) | 60 linhas | sha1 d5a3035b65
+#### FILE tests/test_patch_prompt_basemaps_pdf.py | ENXUTO (sem comentarios/docstrings) | 60 linhas | sha1 63267e8dbe
 import ast
 import os
 import pytest
@@ -4086,7 +3907,7 @@ def test_print_fallback_logic(attrs):
     assert calls == [attrs[0]]
 #### END FILE tests/test_patch_prompt_basemaps_pdf.py
 
-#### FILE tests/test_pedit_cmd.py | ENXUTO (sem comentarios/docstrings) | 455 linhas | sha1 d09688e815
+#### FILE tests/test_pedit_cmd.py | ENXUTO (sem comentarios/docstrings) | 455 linhas | sha1 60d80dab6a
 import math
 import sys
 import types
@@ -4464,7 +4285,7 @@ def test_space_on_empty_line_acts_as_enter_in_chain_and_pedit_only(w):
     assert cm.started[-1] == "REPEAT"
 #### END FILE tests/test_pedit_cmd.py
 
-#### FILE tests/test_pedit_ops.py | ENXUTO (sem comentarios/docstrings) | 78 linhas | sha1 9feb146d03
+#### FILE tests/test_pedit_ops.py | ENXUTO (sem comentarios/docstrings) | 78 linhas | sha1 76341ef52a
 import math
 import pytest
 from core import pedit_ops as P
@@ -4531,7 +4352,7 @@ def test_vertex_ops():
     assert P.move_vertex(pts, 2, (11, 12))[2] == (11.0, 12.0) and pts[2] == (10, 10)
 #### END FILE tests/test_pedit_ops.py
 
-#### FILE tests/test_point_style.py | ENXUTO (sem comentarios/docstrings) | 476 linhas | sha1 1e96ca55f8
+#### FILE tests/test_point_style.py | ENXUTO (sem comentarios/docstrings) | 476 linhas | sha1 ab3b68e25c
 import ast
 import builtins
 import json
@@ -4923,7 +4744,7 @@ def test_real_attribute_names_used_by_the_project_still_exist():
         assert "propsboard.find_panel(" not in d2 or True
 #### END FILE tests/test_point_style.py
 
-#### FILE tests/test_point_style_layers.py | ENXUTO (sem comentarios/docstrings) | 214 linhas | sha1 73b60875c1
+#### FILE tests/test_point_style_layers.py | ENXUTO (sem comentarios/docstrings) | 214 linhas | sha1 023d8284d7
 import os
 import types
 import pytest
@@ -5085,7 +4906,7 @@ def test_wired_in_main():
     assert m.index("point_style_ui.install(win)") < m.index("point_style_layers.install(win)")
 #### END FILE tests/test_point_style_layers.py
 
-#### FILE tests/test_pos_import.py | ENXUTO (sem comentarios/docstrings) | 217 linhas | sha1 d4a49c0bee
+#### FILE tests/test_pos_import.py | ENXUTO (sem comentarios/docstrings) | 217 linhas | sha1 49a285d891
 import math
 import os
 from types import SimpleNamespace as NS
@@ -5262,7 +5083,7 @@ def test_install_routes_command_and_passthrough(tmp_path):
     assert log[-1].startswith("Uso: RTK POSIMP")
 #### END FILE tests/test_pos_import.py
 
-#### FILE tests/test_pos_props.py | ENXUTO (sem comentarios/docstrings) | 34 linhas | sha1 4bd6a92f9b
+#### FILE tests/test_pos_props.py | ENXUTO (sem comentarios/docstrings) | 34 linhas | sha1 8d990ab8b0
 from types import SimpleNamespace as NS
 import pytest
 PI = pytest.importorskip("core.propsinfo")
@@ -5291,7 +5112,7 @@ def test_attrs_on_point_win_over_registry_and_missing_registry_ok():
     assert dict(dict(PI.build_sections(m3, {10}))["Geral"])["Tipo de linha"] == "DASHED"
 #### END FILE tests/test_pos_props.py
 
-#### FILE tests/test_preview_hook.py | ENXUTO (sem comentarios/docstrings) | 19 linhas | sha1 5a65568de8
+#### FILE tests/test_preview_hook.py | ENXUTO (sem comentarios/docstrings) | 19 linhas | sha1 ce1f61d1e7
 import ast
 import os
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -5308,7 +5129,7 @@ def test_main_installs_ghost():
     assert "preview_ui.install" in src
 #### END FILE tests/test_preview_hook.py
 
-#### FILE tests/test_preview_shapes.py | ENXUTO (sem comentarios/docstrings) | 73 linhas | sha1 6ec97b4086
+#### FILE tests/test_preview_shapes.py | ENXUTO (sem comentarios/docstrings) | 73 linhas | sha1 af8ea7d218
 import math
 import pytest
 from core import preview_shapes as PS
@@ -5364,7 +5185,7 @@ def test_all_handled_commands_have_a_branch():
         assert PS.shapes(c, 2, [(0, 0), (1, 1)], (2, 2), base=(0, 0)) is not None
 #### END FILE tests/test_preview_shapes.py
 
-#### FILE tests/test_preview_ui.py | ENXUTO (sem comentarios/docstrings) | 223 linhas | sha1 7ee38f3159
+#### FILE tests/test_preview_ui.py | ENXUTO (sem comentarios/docstrings) | 223 linhas | sha1 bfd085947a
 import ast
 import builtins
 import importlib
@@ -5538,7 +5359,7 @@ def test_signature_cheap_for_long_polyline(ui):
     assert sig[0] == ("poly", 50000, (0, 0), (49999, 49999), "fixed")
 #### END FILE tests/test_preview_ui.py
 
-#### FILE tests/test_project_mode.py | ENXUTO (sem comentarios/docstrings) | 100 linhas | sha1 35f90d05c6
+#### FILE tests/test_project_mode.py | ENXUTO (sem comentarios/docstrings) | 100 linhas | sha1 b00cb52531
 import sys
 import os
 import tempfile
@@ -5617,7 +5438,7 @@ if __name__ == "__main__":
     print("\n✅ Todos os testes de project_mode passaram!")
 #### END FILE tests/test_project_mode.py
 
-#### FILE tests/test_prompt_examples.py | ENXUTO (sem comentarios/docstrings) | 61 linhas | sha1 066b16c84c
+#### FILE tests/test_prompt_examples.py | ENXUTO (sem comentarios/docstrings) | 61 linhas | sha1 bc185d9852
 import json
 import re
 import pytest
@@ -5665,7 +5486,7 @@ def test_prompt_size_reasonable():
     assert len(PE.build_block(tools.TOOLS)) < 3500
 #### END FILE tests/test_prompt_examples.py
 
-#### FILE tests/test_propsboard_static.py | ENXUTO (sem comentarios/docstrings) | 43 linhas | sha1 828cc63d1d
+#### FILE tests/test_propsboard_static.py | ENXUTO (sem comentarios/docstrings) | 43 linhas | sha1 53dd3300ee
 import ast
 import builtins
 import os
@@ -5702,7 +5523,7 @@ def test_install_does_not_depend_on_one_attribute_name():
     assert "nao encontrado" in src and "falha ao instalar" in src
 #### END FILE tests/test_propsboard_static.py
 
-#### FILE tests/test_propsinfo.py | ENXUTO (sem comentarios/docstrings) | 128 linhas | sha1 c0934757d3
+#### FILE tests/test_propsinfo.py | ENXUTO (sem comentarios/docstrings) | 128 linhas | sha1 d73b6a4df0
 import math
 from types import SimpleNamespace as NS
 import pytest
@@ -5809,7 +5630,7 @@ def test_helpers():
     assert "Geral" in P.sections_text([("Geral", [("a", "1")])])
 #### END FILE tests/test_propsinfo.py
 
-#### FILE tests/test_qsave.py | ENXUTO (sem comentarios/docstrings) | 200 linhas | sha1 c13b0ac44a
+#### FILE tests/test_qsave.py | ENXUTO (sem comentarios/docstrings) | 200 linhas | sha1 648d59701a
 import sys
 import types
 from core import qsave_ops as Q
@@ -5960,7 +5781,7 @@ def test_install_never_raises_without_qt(monkeypatch, capsys):
     assert "QSAVE indisponivel" in capsys.readouterr().out
 #### END FILE tests/test_qsave.py
 
-#### FILE tests/test_qt_messages.py | ENXUTO (sem comentarios/docstrings) | 8 linhas | sha1 2e79419a46
+#### FILE tests/test_qt_messages.py | ENXUTO (sem comentarios/docstrings) | 8 linhas | sha1 b8ebb98094
 from ui import qt_messages as Q
 def test_filters_only_known_harmless_messages():
     assert Q.should_suppress("QEventDispatcherWin32Private::registerTimer: Failed to create a precise timer with interval 20 ms, downgrading to a coarse one...")
@@ -5969,7 +5790,7 @@ def test_filters_only_known_harmless_messages():
     assert not Q.should_suppress("")
 #### END FILE tests/test_qt_messages.py
 
-#### FILE tests/test_rtk_async.py | ENXUTO (sem comentarios/docstrings) | 246 linhas | sha1 2cb687b2a5
+#### FILE tests/test_rtk_async.py | ENXUTO (sem comentarios/docstrings) | 246 linhas | sha1 aea87d8846
 import queue
 import sys
 import threading
@@ -6165,7 +5986,7 @@ def test_default_handlers_wiring_with_real_modules():
     assert out == ["Uso: RTK PPK <rover.obs> <base.obs> [opcoes]", "Uso: RTK CONVERT <arquivo> [opcoes]", "Uso: RTK LACUNAS <arquivo RINEX obs>"]
 #### END FILE tests/test_rtk_async.py
 
-#### FILE tests/test_rtk_dedup.py | ENXUTO (sem comentarios/docstrings) | 222 linhas | sha1 c8243392ea
+#### FILE tests/test_rtk_dedup.py | ENXUTO (sem comentarios/docstrings) | 222 linhas | sha1 5f51ad58d4
 import os
 import time
 import pytest
@@ -6348,7 +6169,7 @@ def test_wiring_in_rtk_async_after_patch(tmp_path, monkeypatch):
     assert out[-1].startswith("Gravado:") and os.path.isfile(tmp_path / "saida.obs")
 #### END FILE tests/test_rtk_dedup.py
 
-#### FILE tests/test_rtk_ntrip.py | ENXUTO (sem comentarios/docstrings) | 141 linhas | sha1 22a7b6eedc
+#### FILE tests/test_rtk_ntrip.py | ENXUTO (sem comentarios/docstrings) | 141 linhas | sha1 7cbe74cdc2
 import pytest
 from unittest.mock import MagicMock, patch
 from core import rtk_ntrip as NT
@@ -6442,7 +6263,7 @@ if __name__ == "__main__":
     pytest.main([__file__, "-v"])
 #### END FILE tests/test_rtk_ntrip.py
 
-#### FILE tests/test_rtk_proc.py | ENXUTO (sem comentarios/docstrings) | 292 linhas | sha1 c046264c8b
+#### FILE tests/test_rtk_proc.py | ENXUTO (sem comentarios/docstrings) | 292 linhas | sha1 7e4ef657d0
 import gzip
 import math
 import os
@@ -6698,7 +6519,7 @@ def test_commands_end_to_end(env):
         assert frag in w.cli.out[-1], bad
 #### END FILE tests/test_rtk_proc.py
 
-#### FILE tests/test_rtk_tools.py | ENXUTO (sem comentarios/docstrings) | 253 linhas | sha1 15601e0c1b
+#### FILE tests/test_rtk_tools.py | ENXUTO (sem comentarios/docstrings) | 253 linhas | sha1 b2410d92c4
 import gzip
 import os
 import zipfile
@@ -6912,7 +6733,7 @@ def test_setup_warns_when_unicore_missing(tools):
     assert any("nao lista 'unicore'" in s for s in w.cli.out)
 #### END FILE tests/test_rtk_tools.py
 
-#### FILE tests/test_selection_tools.py | ENXUTO (sem comentarios/docstrings) | 316 linhas | sha1 aeb5d13c91
+#### FILE tests/test_selection_tools.py | ENXUTO (sem comentarios/docstrings) | 316 linhas | sha1 37ce157a5e
 import sys
 import types
 import pytest
@@ -7167,7 +6988,7 @@ def test_qt_parts_compile_and_modifiers_fallback_without_qt():
     assert S._modifiers() == (False, False) or isinstance(S._modifiers(), tuple)
 #### END FILE tests/test_selection_tools.py
 
-#### FILE tests/test_selection_tools_names.py | ENXUTO (sem comentarios/docstrings) | 25 linhas | sha1 59ecace801
+#### FILE tests/test_selection_tools_names.py | ENXUTO (sem comentarios/docstrings) | 25 linhas | sha1 e740f71633
 import pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 def read(rel):
@@ -7190,7 +7011,7 @@ def test_names_used_by_selection_tools_exist_in_real_sources():
     assert any("command_submitted" in f.read_text(encoding="utf-8", errors="ignore") for f in (ROOT / "ui").glob("*.py"))
 #### END FILE tests/test_selection_tools_names.py
 
-#### FILE tests/test_space_key.py | ENXUTO (sem comentarios/docstrings) | 213 linhas | sha1 61e6dab659
+#### FILE tests/test_space_key.py | ENXUTO (sem comentarios/docstrings) | 213 linhas | sha1 b62b2e4ce6
 import ast
 import builtins
 import importlib
@@ -7365,7 +7186,7 @@ def test_menu_hook_controls_mode_and_replaces_old_handler(ui):
     assert make(ui, menu=False).space_key.hook_menu() is False
 #### END FILE tests/test_space_key.py
 
-#### FILE tests/test_space_rules.py | ENXUTO (sem comentarios/docstrings) | 30 linhas | sha1 57f846e824
+#### FILE tests/test_space_rules.py | ENXUTO (sem comentarios/docstrings) | 30 linhas | sha1 d3019f5d2a
 import pytest
 from core import space_rules as R
 @pytest.mark.parametrize("text,mode,kw,exp", [
@@ -7393,7 +7214,7 @@ def test_normalize_mode():
     assert R.normalize_mode("x", "enter") == "enter"
 #### END FILE tests/test_space_rules.py
 
-#### FILE tests/test_topo.py | ENXUTO (sem comentarios/docstrings) | 206 linhas | sha1 1a13f87ddb
+#### FILE tests/test_topo.py | ENXUTO (sem comentarios/docstrings) | 206 linhas | sha1 065537eda1
 import math
 import pytest
 from core import importers, reports
@@ -7557,7 +7378,7 @@ def test_reports_and_memorial():
     assert "<pre>" in reports.to_html(rep)
 #### END FILE tests/test_topo.py
 
-#### FILE tests/test_topo2.py | ENXUTO (sem comentarios/docstrings) | 132 linhas | sha1 6be78ec0de
+#### FILE tests/test_topo2.py | ENXUTO (sem comentarios/docstrings) | 132 linhas | sha1 d1c93fb72d
 import math
 import pytest
 from core import raster
@@ -7661,7 +7482,7 @@ def test_model_topo2_layers_and_undo():
     assert isinstance(m.entities, dict)
 #### END FILE tests/test_topo2.py
 
-#### FILE tests/test_trafego.py | ENXUTO (sem comentarios/docstrings) | 385 linhas | sha1 fe3abc2fc2
+#### FILE tests/test_trafego.py | ENXUTO (sem comentarios/docstrings) | 385 linhas | sha1 3d58f1b19c
 import pytest
 import math
 from model import trafego as T
@@ -7929,7 +7750,7 @@ if __name__ == "__main__":
     pytest.main([__file__, "-v"])
 #### END FILE tests/test_trafego.py
 
-#### FILE tests/test_trafego_cmd.py | ENXUTO (sem comentarios/docstrings) | 309 linhas | sha1 24c0125e9d
+#### FILE tests/test_trafego_cmd.py | ENXUTO (sem comentarios/docstrings) | 309 linhas | sha1 bfe1f00efe
 import pytest
 import json
 from unittest.mock import MagicMock, patch
@@ -8151,7 +7972,7 @@ if __name__ == "__main__":
     pytest.main([__file__, "-v"])
 #### END FILE tests/test_trafego_cmd.py
 
-#### FILE tests/test_trafego_diag.py | ENXUTO (sem comentarios/docstrings) | 193 linhas | sha1 52cac58951
+#### FILE tests/test_trafego_diag.py | ENXUTO (sem comentarios/docstrings) | 193 linhas | sha1 49ac069b47
 import pytest
 from unittest.mock import MagicMock
 class TestTrafegoDiag:
@@ -8288,7 +8109,7 @@ if __name__ == "__main__":
     pytest.main([__file__, "-v"])
 #### END FILE tests/test_trafego_diag.py
 
-#### FILE tests/test_ui_groups.py | ENXUTO (sem comentarios/docstrings) | 88 linhas | sha1 fe104aeb9d
+#### FILE tests/test_ui_groups.py | ENXUTO (sem comentarios/docstrings) | 88 linhas | sha1 8ba9221952
 import ast
 import pathlib
 import re
@@ -8363,7 +8184,7 @@ def test_calculator_key_tables_are_consistent():
         assert "_fn_" + f in methods, f
 #### END FILE tests/test_ui_groups.py
 
-#### FILE tests/test_uid.py | ENXUTO (sem comentarios/docstrings) | 131 linhas | sha1 2fc97c7e27
+#### FILE tests/test_uid.py | ENXUTO (sem comentarios/docstrings) | 131 linhas | sha1 35edcb6397
 import json
 import pytest
 from core import dxf, provenance as prov, uid_ops as U
@@ -8474,7 +8295,7 @@ def test_geometry_helpers():
     assert U.geom_area(e) == pytest.approx(50.0) and U.geom_length(e) == pytest.approx(30.0)
 #### END FILE tests/test_uid.py
 
-#### FILE tests/test_via_cmd.py | ENXUTO (sem comentarios/docstrings) | 196 linhas | sha1 be6299ed30
+#### FILE tests/test_via_cmd.py | ENXUTO (sem comentarios/docstrings) | 196 linhas | sha1 e920a1a366
 import csv
 import types
 import pytest
@@ -8633,7 +8454,7 @@ def test_exporta_dxf_r12_e_r2000_sem_erro():
     assert "VIA_ALCAS" in t12 and "VIA_PISTA" in t20 and "HATCH" in t20 and t20.rstrip().endswith("EOF")
 #### END FILE tests/test_via_cmd.py
 
-#### FILE tests/test_via_dialog.py | ENXUTO (sem comentarios/docstrings) | 195 linhas | sha1 5227094a48
+#### FILE tests/test_via_dialog.py | ENXUTO (sem comentarios/docstrings) | 195 linhas | sha1 1c66b4b030
 import csv
 import json
 import os
@@ -8802,7 +8623,7 @@ def test_names_used_exist_in_real_sources():
         assert n in par, n
 #### END FILE tests/test_via_dialog.py
 
-#### FILE tests/test_via_eixo_cmd.py | ENXUTO (sem comentarios/docstrings) | 256 linhas | sha1 f1bc91ccbf
+#### FILE tests/test_via_eixo_cmd.py | ENXUTO (sem comentarios/docstrings) | 256 linhas | sha1 d90ec9b49a
 import sys
 import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
@@ -9008,7 +8829,7 @@ def test_nomes_reais_conferidos():
     assert hasattr(M, "_EixoSession")
 #### END FILE tests/test_via_eixo_cmd.py
 
-#### FILE tests/test_via_hatch_faixas.py | ENXUTO (sem comentarios/docstrings) | 96 linhas | sha1 cf95030515
+#### FILE tests/test_via_hatch_faixas.py | ENXUTO (sem comentarios/docstrings) | 96 linhas | sha1 5d8cebf1ff
 import sys
 import types
 from core import via_hatch_faixas as V
@@ -9084,7 +8905,7 @@ def test_off_failure_and_sincronizar(monkeypatch):
     assert calls == [1, 2, "upd"]
 #### END FILE tests/test_via_hatch_faixas.py
 
-#### FILE tests/test_via_param.py | ENXUTO (sem comentarios/docstrings) | 139 linhas | sha1 6338143045
+#### FILE tests/test_via_param.py | ENXUTO (sem comentarios/docstrings) | 139 linhas | sha1 0c76eb87e2
 import math
 import pytest
 from model import via_param as V
@@ -9197,7 +9018,7 @@ def test_presets_sudecap_e_valores_livres():
     assert p["PE_MEIO_FIO"][0] - p["BORDA_PAV"][0] == pytest.approx(0.37)
 #### END FILE tests/test_via_param.py
 
-#### FILE tests/test_via_persist.py | ENXUTO (sem comentarios/docstrings) | 358 linhas | sha1 25d54f75e7
+#### FILE tests/test_via_persist.py | ENXUTO (sem comentarios/docstrings) | 358 linhas | sha1 c99e7c8cc2
 import pytest
 import json
 from datetime import datetime
@@ -9473,7 +9294,7 @@ if __name__ == "__main__":
     pytest.main([__file__, "-v"])
 #### END FILE tests/test_via_persist.py
 
-#### FILE tests/test_via_placas.py | ENXUTO (sem comentarios/docstrings) | 156 linhas | sha1 2c50019fc1
+#### FILE tests/test_via_placas.py | ENXUTO (sem comentarios/docstrings) | 156 linhas | sha1 2e5d52b27e
 import sys
 import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
@@ -9569,7 +9390,7 @@ def test_nomes_reais_conferidos():
     assert hasattr(M, "resumo_biblioteca")
 #### END FILE tests/test_via_placas.py
 
-#### FILE tests/test_via_placas_cmd.py | ENXUTO (sem comentarios/docstrings) | 165 linhas | sha1 5bf3aab48a
+#### FILE tests/test_via_placas_cmd.py | ENXUTO (sem comentarios/docstrings) | 165 linhas | sha1 dded3f7c04
 import sys
 import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
@@ -9686,7 +9507,7 @@ def test_nomes_reais_conferidos():
     assert hasattr(M, "HELP")
 #### END FILE tests/test_via_placas_cmd.py
 
-#### FILE tests/test_via_quant.py | ENXUTO (sem comentarios/docstrings) | 99 linhas | sha1 b17c0d77d8
+#### FILE tests/test_via_quant.py | ENXUTO (sem comentarios/docstrings) | 99 linhas | sha1 8594992cea
 import csv
 import types
 import pytest
@@ -9767,7 +9588,7 @@ def test_names_used_exist_in_real_sources():
         assert n in par, n
 #### END FILE tests/test_via_quant.py
 
-#### FILE tests/test_via_quant_ui.py | ENXUTO (sem comentarios/docstrings) | 96 linhas | sha1 5d32889d51
+#### FILE tests/test_via_quant_ui.py | ENXUTO (sem comentarios/docstrings) | 96 linhas | sha1 de75544221
 import os
 import types
 import pytest
@@ -9849,7 +9670,7 @@ def test_dialog_flow_with_real_qt():
     d.close()
 #### END FILE tests/test_via_quant_ui.py
 
-#### FILE tests/test_via_sinal.py | ENXUTO (sem comentarios/docstrings) | 160 linhas | sha1 6ff6a2cfe1
+#### FILE tests/test_via_sinal.py | ENXUTO (sem comentarios/docstrings) | 160 linhas | sha1 4b11e05968
 import math
 import types
 import pytest
@@ -9983,7 +9804,7 @@ def test_names_used_exist_in_real_sources():
     assert "def gerar_res(" in qnt and "ORDEM" in qnt and "def quantificar_modelo(" in qnt
 #### END FILE tests/test_via_sinal.py
 
-#### FILE tests/test_via_sinal_diag.py | ENXUTO (sem comentarios/docstrings) | 79 linhas | sha1 c7b862e6e0
+#### FILE tests/test_via_sinal_diag.py | ENXUTO (sem comentarios/docstrings) | 79 linhas | sha1 6b2870fd99
 import types
 from core import via_sinal_diag as D
 class It:
@@ -10049,7 +9870,7 @@ def test_install_routes_only_its_commands_and_is_idempotent():
     assert "erro" in lines[-1] and len(lines) == n + 1
 #### END FILE tests/test_via_sinal_diag.py
 
-#### FILE tests/test_via_sinal_persist.py | ENXUTO (sem comentarios/docstrings) | 175 linhas | sha1 a2cccde92a
+#### FILE tests/test_via_sinal_persist.py | ENXUTO (sem comentarios/docstrings) | 175 linhas | sha1 61c00dcead
 import pytest
 from unittest.mock import MagicMock, patch
 from core import via_sinal_persist as VSP
@@ -10167,7 +9988,7 @@ if __name__ == "__main__":
     pytest.main([__file__, "-v"])
 #### END FILE tests/test_via_sinal_persist.py
 
-#### FILE tests/test_vitacad.py | ENXUTO (sem comentarios/docstrings) | 198 linhas | sha1 9b679cac8e
+#### FILE tests/test_vitacad.py | ENXUTO (sem comentarios/docstrings) | 198 linhas | sha1 cd87317595
 import math
 import pytest
 from core import dxf
@@ -10333,7 +10154,7 @@ def test_dimension_refresh():
     assert m.entities[r].text == "R10.00"
 #### END FILE tests/test_vitacad.py
 
-#### FILE tests/test_width_guard.py | ENXUTO (sem comentarios/docstrings) | 100 linhas | sha1 2191b4a63a
+#### FILE tests/test_width_guard.py | ENXUTO (sem comentarios/docstrings) | 100 linhas | sha1 ef225976ac
 import os
 import pytest
 def _wg():
@@ -10413,7 +10234,7 @@ def test_label_beside_stretching_spin_is_visible_in_narrow_dock():
     root.close()
 #### END FILE tests/test_width_guard.py
 
-#### FILE tests/test_zoom_longe.py | ENXUTO (sem comentarios/docstrings) | 41 linhas | sha1 adc6e2b9e5
+#### FILE tests/test_zoom_longe.py | ENXUTO (sem comentarios/docstrings) | 41 linhas | sha1 931b778f21
 import ast
 import os
 import pytest
@@ -10443,11 +10264,1751 @@ def test_viewport_zoom_window_uses_helper():
     assert "scene_rect_covering" in body and body.index("scene_rect_covering") < body.index("fitInView")
 #### END FILE tests/test_zoom_longe.py
 
-#### FILE ui/__init__.py | ENXUTO (sem comentarios/docstrings) | 1 linhas | sha1 adc83b19e7
+#### FILE tools/add_install.py | ENXUTO (sem comentarios/docstrings) | 13 linhas | sha1 931c1a1e32
+with open('model/certificacao.py', 'r', encoding='utf-8') as f:
+    content = f.read()
+new_content = content.replace(
+    '}',
+    '}\n\ndef install(win):\n    """Instala o comando CERTIFICACAO no gerenciador de comandos."""\n    try:\n        from core.command_manager import ALIASES\n        if "CERTIFICACAO" not in ALIASES:\n            ALIASES["CERTIFICACAO"] = "CERTIFICACAO"\n            ALIASES["CERT"] = "CERTIFICACAO"\n    except Exception:\n        pass\n',
+    1
+)
+with open('model/certificacao.py', 'w', encoding='utf-8') as f:
+    f.write(new_content)
+print('Done')
+#### END FILE tools/add_install.py
+
+#### FILE tools/condensar_vitacad.py | DUPLICADO de condensar_vitacad.py (mesmo conteudo) | sha1 6c266b5a82
+
+#### FILE tools/diag_qtfont.py | ENXUTO (sem comentarios/docstrings) | 29 linhas | sha1 847735caee
+import os
+import runpy
+import sys
+import traceback
+os.environ.setdefault("VITACAD_QT_VERBOSE", "1")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from PySide6.QtCore import qInstallMessageHandler
+def handler(mode, ctx, msg):
+    print("[Qt]", msg, flush=True)
+    if "setPointSize" in msg or "Point size" in msg:
+        print("---- pilha Python (mais recente por ultimo) ----", flush=True)
+        traceback.print_stack(limit=14)
+        print("------------------------------------------------", flush=True)
+qInstallMessageHandler(handler)
+sys.argv = ["main.py"]
+runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), "main.py"), run_name="__main__")
+#### END FILE tools/diag_qtfont.py
+
+#### FILE tools/dxf_hatch_diag.py | DUPLICADO de dxf_hatch_diag.py (mesmo conteudo) | sha1 a93f329b2f
+
+#### FILE tools/estabilizacao_a.py | ENXUTO (sem comentarios/docstrings) | 1689 linhas | sha1 3323ad0b82
+from __future__ import annotations
+import argparse
+import datetime as dt
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import textwrap
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Iterable, Sequence
+BRANCH_NAME = "estabilizacao-a"
+TAG_NAME = "pre-estabilizacao-a"
+REPORT_NAME = "relatorio_estabilizacao_a.md"
+EXPECTED_FILES = (
+    "main.py",
+    "core/rtk_ntrip.py",
+    "requirements.txt",
+)
+ARTIFACT_PATTERNS = (
+    re.compile(r"(^|/)aplicar_.*\.py$", re.IGNORECASE),
+    re.compile(r"(^|/)fix_install\d*\.py$", re.IGNORECASE),
+    re.compile(r"\.bak(?:\..*)?$", re.IGNORECASE),
+    re.compile(r"\.orig$", re.IGNORECASE),
+    re.compile(r"\.rej$", re.IGNORECASE),
+    re.compile(r"\.log$", re.IGNORECASE),
+    re.compile(r"\.zip$", re.IGNORECASE),
+    re.compile(r"(^|/)pytest_.*\.txt$", re.IGNORECASE),
+    re.compile(r"^(obra|teste|teste2)\.gpkg$", re.IGNORECASE),
+)
+PROTECTED_PREFIXES = (
+    "tests/fixtures/",
+    "ui/resources/",
+    "docs/assets/",
+)
+GITIGNORE_CONTENT = r"""
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.pytype/
+.hypothesis/
+# Ambientes virtuais
+.venv/
+venv/
+env/
+ENV/
+# Empacotamento
+build/
+dist/
+site/
+*.egg-info/
+.eggs/
+*.egg
+pip-wheel-metadata/
+# IDE e sistema operacional
+.vscode/
+.idea/
+*.code-workspace
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+# Segredos e configurações locais
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+# Logs e resultados locais
+*.log
+pytest_*.txt
+test-results/
+reports/generated/
+logs/
+.stabilization_backups/
+relatorio_estabilizacao_a.md
+inventario_antes_estabilizacao_a.txt
+candidatos_remocao_estabilizacao_a.txt
+# Backups e conflitos
+*.bak
+*.bak.*
+*.orig
+*.rej
+*.tmp
+*.temp
+# Pacotes e entregas
+*.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
+# Modelos locais de IA
+*.gguf
+*.ggml
+models/local/
+# Saídas CAD/GIS geradas
+*.dxf
+*.dwg
+*.gpkg
+*.shp
+*.shx
+*.dbf
+*.prj
+*.qmd
+*.qgz
+*.qgs
+*.tif
+*.tiff
+*.geotiff
+*.las
+*.laz
+# Imagens e relatórios gerados
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.pdf
+# GNSS/RTK gerado ou baixado
+*.obs
+*.nav
+*.rnx
+*.rtcm
+*.pos
+*.ubx
+# Binários externos e temporários
+bin/local/
+vendor/local/
+tmp/
+temp/
+# Dados locais conhecidos
+obra.gpkg
+teste.gpkg
+teste2.gpkg
+rel.csv
+# Preservar fixtures versionadas
+!tests/fixtures/**/*.dxf
+!tests/fixtures/**/*.gpkg
+!tests/fixtures/**/*.shp
+!tests/fixtures/**/*.shx
+!tests/fixtures/**/*.dbf
+!tests/fixtures/**/*.prj
+!tests/fixtures/**/*.png
+!tests/fixtures/**/*.jpg
+!tests/fixtures/**/*.pdf
+!tests/fixtures/**/*.pos
+!tests/fixtures/**/*.rtcm
+# Preservar recursos oficiais
+!ui/resources/**/*.png
+!ui/resources/**/*.jpg
+!ui/resources/**/*.jpeg
+!ui/resources/**/*.webp
+!docs/assets/**/*.png
+!docs/assets/**/*.jpg
+!docs/assets/**/*.jpeg
+""".lstrip()
+REQUIREMENTS_MINIMAL = """\
+PySide6>=6.6
+"""
+REQUIREMENTS_OPTIONAL = """\
+# Porta serial/USB para estação total e receptores GNSS.
+pyserial>=3.5
+# Imagens de fundo, raster e processamento matricial.
+Pillow>=10.0
+numpy>=1.24
+"""
+REQUIREMENTS_ASSISTANT = """\
+# Inferência local com modelos GGUF.
+# Sem esta dependência, o assistente deve continuar usando o motor de regras.
+llama-cpp-python>=0.2.70
+"""
+REQUIREMENTS_DEV = """\
+-r requirements.txt
+-r requirements-optional.txt
+pytest>=8.0
+pytest-cov>=5.0
+pytest-timeout>=2.3
+ruff>=0.8
+"""
+REQUIREMENTS_ALL = """\
+-r requirements.txt
+-r requirements-optional.txt
+-r requirements-assistant.txt
+"""
+NTRIP_TESTS = r'''
+import base64
+import re
+from unittest.mock import patch
+from core.rtk_ntrip import NtripClient, parse_gga, parse_rtcm3
+def make_client(**overrides):
+    params = {
+        "host": "caster.example.org",
+        "port": 2101,
+        "mountpoint": "BASE01",
+        "user": "usuario",
+        "password": "segredo",
+    }
+    params.update(overrides)
+    return NtripClient(**params)
+def make_rtcm_frame(msg_type: int, body: bytes = b"") -> bytes:
+    payload = bytes([
+        (msg_type >> 4) & 0xFF,
+        (msg_type & 0x0F) << 4,
+    ]) + body
+    length = len(payload)
+    header = bytes([
+        0xD3,
+        (length >> 8) & 0x03,
+        length & 0xFF,
+    ])
+    # O parser desta etapa enquadra a mensagem. A validação CRC-24Q
+    # deverá ser acrescentada em um bloco posterior.
+    return header + payload + b"\x00\x00\x00"
+def nmea_checksum(sentence: str) -> int:
+    body = sentence[1:sentence.index("*")]
+    checksum = 0
+    for char in body:
+        checksum ^= ord(char)
+    return checksum
+def test_request_uses_basic_authentication():
+    client = make_client()
+    request = client._make_request().decode("ascii")
+    expected = base64.b64encode(b"usuario:segredo").decode("ascii")
+    assert "GET /BASE01 HTTP/1.1\r\n" in request
+    assert f"Authorization: Basic {expected}\r\n" in request
+    assert "Connection: keep-alive\r\n" in request
+def test_parse_gga_has_valid_checksum():
+    sentence = parse_gga(-23.55052, -46.633308, 760.2)
+    match = re.fullmatch(r"\$(.+)\*([0-9A-F]{2})", sentence)
+    assert match is not None
+    assert int(match.group(2), 16) == nmea_checksum(sentence)
+    assert ",S," in sentence
+    assert ",W," in sentence
+def test_parse_rtcm3_reads_message_type_above_255():
+    frame = make_rtcm_frame(1077, b"\x01\x02")
+    messages = parse_rtcm3(frame)
+    assert len(messages) == 1
+    assert messages[0][0] == 1077
+    assert messages[0][1][:2] == bytes([0x43, 0x50])
+def test_buffer_parser_preserves_incomplete_frame():
+    client = make_client()
+    frame = make_rtcm_frame(1077, b"\x01\x02\x03")
+    client._buffer.extend(frame[:5])
+    assert client._parse_rtcm_buffer() == []
+    assert bytes(client._buffer) == frame[:5]
+    client._buffer.extend(frame[5:])
+    messages = client._parse_rtcm_buffer()
+    assert len(messages) == 1
+    assert messages[0][0] == 1077
+    assert client._buffer == bytearray()
+def test_buffer_parser_discards_noise_before_preamble():
+    client = make_client()
+    frame = make_rtcm_frame(1005, b"\xAA")
+    client._buffer.extend(b"noise" + frame)
+    messages = client._parse_rtcm_buffer()
+    assert [item[0] for item in messages] == [1005]
+    assert client._buffer == bytearray()
+def test_send_gga_uses_connected_socket():
+    class FakeSocket:
+        def __init__(self):
+            self.data = []
+        def sendall(self, data):
+            self.data.append(data)
+    client = make_client()
+    fake_socket = FakeSocket()
+    client._sock = fake_socket
+    client.set_position(-23.55052, -46.633308, 760.2)
+    client._send_gga()
+    assert len(fake_socket.data) == 1
+    assert fake_socket.data[0].startswith(b"$GPGGA,")
+    assert fake_socket.data[0].endswith(b"\r\n")
+    assert client._last_gga > 0
+def test_connect_reads_header_and_preserves_initial_rtcm():
+    frame = make_rtcm_frame(1005, b"\xAA")
+    class FakeSocket:
+        def __init__(self):
+            self.responses = [
+                b"ICY 200 OK\r\nServer: test\r\n\r\n" + frame,
+            ]
+            self.sent = []
+            self.closed = False
+        def settimeout(self, value):
+            self.timeout = value
+        def sendall(self, data):
+            self.sent.append(data)
+        def recv(self, size):
+            return self.responses.pop(0) if self.responses else b""
+        def shutdown(self, how):
+            pass
+        def close(self):
+            self.closed = True
+    fake_socket = FakeSocket()
+    client = make_client()
+    with patch("core.rtk_ntrip.socket.create_connection", return_value=fake_socket):
+        assert client.connect() is True
+    assert client._sock is fake_socket
+    assert bytes(client._buffer) == frame
+    assert fake_socket.sent
+'''.lstrip()
+@dataclass
+class StepResult:
+    name: str
+    status: str
+    details: str = ""
+@dataclass
+class Context:
+    root: Path
+    apply: bool
+    clean_index: bool
+    full_tests: bool
+    run_ruff: bool
+    create_commits: bool
+    allow_dirty: bool
+    backup_dir: Path | None = None
+    results: list[StepResult] = field(default_factory=list)
+    candidates: list[str] = field(default_factory=list)
+    def record(self, name: str, status: str, details: str = "") -> None:
+        self.results.append(StepResult(name, status, details))
+        marker = {
+            "OK": "[OK]",
+            "SIMULAÇÃO": "[SIMULAÇÃO]",
+            "IGNORADO": "[IGNORADO]",
+            "AVISO": "[AVISO]",
+            "ERRO": "[ERRO]",
+        }.get(status, f"[{status}]")
+        print(f"{marker} {name}")
+        if details:
+            print(textwrap.indent(details.strip(), "    "))
+def run(
+    args: Sequence[str],
+    *,
+    cwd: Path,
+    check: bool = True,
+    capture: bool = True,
+) -> subprocess.CompletedProcess[str]:
+    command = [str(arg) for arg in args]
+    result = subprocess.run(
+        command,
+        cwd=cwd,
+        text=True,
+        capture_output=capture,
+        check=False,
+    )
+    if check and result.returncode != 0:
+        output = "\n".join(
+            value.strip()
+            for value in (result.stdout, result.stderr)
+            if value and value.strip()
+        )
+        raise RuntimeError(
+            f"Comando falhou ({result.returncode}): {' '.join(command)}"
+            + (f"\n{output}" if output else "")
+        )
+    return result
+def git(ctx: Context, *args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
+    return run(("git", *args), cwd=ctx.root, check=check)
+def has_expected_files(path: Path) -> bool:
+    return all((path / relative).is_file() for relative in EXPECTED_FILES)
+def detect_repo_root(start: Path) -> Path:
+    start = start.resolve()
+    candidates = [start]
+    candidates.extend(start.parents)
+    for candidate in candidates:
+        if has_expected_files(candidate):
+            return candidate
+    result = subprocess.run(
+        ("git", "rev-parse", "--show-toplevel"),
+        cwd=start,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        check=False,
+    )
+    if result.returncode != 0:
+        stderr = result.stderr.decode("utf-8", errors="replace").strip()
+        raise RuntimeError(stderr or "git rev-parse falhou")
+    raw = result.stdout.strip()
+    decoded = raw.decode("utf-8", errors="replace")
+    root = Path(decoded).resolve()
+    if not root.exists():
+        fallback = raw.decode("mbcs", errors="replace")
+        fallback_root = Path(fallback).resolve()
+        if fallback_root.exists():
+            root = fallback_root
+    return root
+def ensure_expected_repository(ctx: Context) -> None:
+    missing = [
+        relative
+        for relative in EXPECTED_FILES
+        if not (ctx.root / relative).is_file()
+    ]
+    if missing:
+        raise RuntimeError(
+            "A pasta não parece ser a raiz do VitaCAD. "
+            f"Arquivos ausentes: {', '.join(missing)}"
+        )
+    ctx.record("Validar raiz do VitaCAD", "OK", str(ctx.root))
+def ensure_git_available(ctx: Context) -> None:
+    result = run(("git", "--version"), cwd=ctx.root)
+    ctx.record("Validar instalação do Git", "OK", result.stdout.strip())
+def current_branch(ctx: Context) -> str:
+    result = git(ctx, "branch", "--show-current")
+    return result.stdout.strip()
+def working_tree_changes(ctx: Context) -> list[str]:
+    result = git(ctx, "status", "--porcelain")
+    return [line for line in result.stdout.splitlines() if line.strip()]
+def ensure_working_tree_policy(ctx: Context) -> None:
+    changes = working_tree_changes(ctx)
+    if not changes:
+        ctx.record("Validar árvore de trabalho", "OK", "Nenhuma alteração pendente.")
+        return
+    preview = "\n".join(changes[:20])
+    if len(changes) > 20:
+        preview += f"\n... e mais {len(changes) - 20} alteração(ões)."
+    if not ctx.allow_dirty:
+        raise RuntimeError(
+            "A árvore de trabalho contém alterações. Faça commit ou stash antes "
+            "de executar, ou use --allow-dirty assumindo o risco.\n" + preview
+        )
+    ctx.record(
+        "Validar árvore de trabalho",
+        "AVISO",
+        "Execução autorizada com alterações preexistentes:\n" + preview,
+    )
+def ensure_branch_and_tag(ctx: Context) -> None:
+    branch = current_branch(ctx)
+    if not ctx.apply:
+        ctx.record(
+            "Preparar branch e tag",
+            "SIMULAÇÃO",
+            f"Branch atual: {branch or '(detached)'}\n"
+            f"Seriam preparados: {BRANCH_NAME} e {TAG_NAME}.",
+        )
+        return
+    branches = git(ctx, "branch", "--format=%(refname:short)").stdout.splitlines()
+    if branch != BRANCH_NAME:
+        if BRANCH_NAME in branches:
+            git(ctx, "switch", BRANCH_NAME)
+        else:
+            git(ctx, "switch", "-c", BRANCH_NAME)
+    tag_exists = (
+        git(ctx, "rev-parse", "-q", "--verify", f"refs/tags/{TAG_NAME}", check=False)
+        .returncode
+        == 0
+    )
+    if not tag_exists:
+        git(ctx, "tag", TAG_NAME)
+    ctx.record(
+        "Preparar branch e tag",
+        "OK",
+        f"Branch: {BRANCH_NAME}\nTag local: {TAG_NAME}",
+    )
+def create_backup(ctx: Context) -> None:
+    timestamp = dt.datetime.now().strftime("%Y%m%d_%H%M%S")
+    backup_dir = ctx.root / ".stabilization_backups" / timestamp
+    ctx.backup_dir = backup_dir
+    files = (
+        ".gitignore",
+        "requirements.txt",
+        "requirements-optional.txt",
+        "requirements-assistant.txt",
+        "requirements-dev.txt",
+        "requirements-all.txt",
+        "core/rtk_ntrip.py",
+        "tests/test_rtk_ntrip_stabilization.py",
+    )
+    if not ctx.apply:
+        ctx.record(
+            "Criar backup",
+            "SIMULAÇÃO",
+            f"O backup seria criado em {backup_dir.relative_to(ctx.root)}.",
+        )
+        return
+    backup_dir.mkdir(parents=True, exist_ok=True)
+    manifest: dict[str, str] = {}
+    for relative in files:
+        source = ctx.root / relative
+        if not source.exists():
+            manifest[relative] = "ausente antes da estabilização"
+            continue
+        destination = backup_dir / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, destination)
+        manifest[relative] = str(destination.relative_to(ctx.root))
+    (backup_dir / "manifest.json").write_text(
+        json.dumps(manifest, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    ctx.record(
+        "Criar backup",
+        "OK",
+        str(backup_dir.relative_to(ctx.root)),
+    )
+def write_if_changed(ctx: Context, relative: str, content: str) -> bool:
+    path = ctx.root / relative
+    existing = path.read_text(encoding="utf-8") if path.exists() else None
+    normalized = content.replace("\r\n", "\n")
+    if existing is not None and existing.replace("\r\n", "\n") == normalized:
+        return False
+    if ctx.apply:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(normalized, encoding="utf-8", newline="\n")
+    return True
+def update_configuration_files(ctx: Context) -> None:
+    files = {
+        ".gitignore": GITIGNORE_CONTENT,
+        "requirements.txt": REQUIREMENTS_MINIMAL,
+        "requirements-optional.txt": REQUIREMENTS_OPTIONAL,
+        "requirements-assistant.txt": REQUIREMENTS_ASSISTANT,
+        "requirements-dev.txt": REQUIREMENTS_DEV,
+        "requirements-all.txt": REQUIREMENTS_ALL,
+    }
+    changed = [
+        relative
+        for relative, content in files.items()
+        if write_if_changed(ctx, relative, content)
+    ]
+    status = "OK" if ctx.apply else "SIMULAÇÃO"
+    details = (
+        "Arquivos alterados/criados:\n" + "\n".join(f"- {item}" for item in changed)
+        if changed
+        else "Os arquivos já possuem o conteúdo esperado."
+    )
+    ctx.record("Atualizar configuração e dependências", status, details)
+def tracked_files(ctx: Context) -> list[str]:
+    result = git(ctx, "ls-files", "-z")
+    return [item for item in result.stdout.split("\0") if item]
+def is_cleanup_candidate(relative: str) -> bool:
+    normalized = relative.replace("\\", "/")
+    if normalized.startswith(PROTECTED_PREFIXES):
+        return False
+    return any(pattern.search(normalized) for pattern in ARTIFACT_PATTERNS)
+def inventory_artifacts(ctx: Context) -> None:
+    inventory = tracked_files(ctx)
+    candidates = sorted(
+        relative for relative in inventory if is_cleanup_candidate(relative)
+    )
+    ctx.candidates = candidates
+    inventory_file = ctx.root / "inventario_antes_estabilizacao_a.txt"
+    candidates_file = ctx.root / "candidatos_remocao_estabilizacao_a.txt"
+    if ctx.apply:
+        inventory_file.write_text(
+            "\n".join(inventory) + ("\n" if inventory else ""),
+            encoding="utf-8",
+        )
+        candidates_file.write_text(
+            "\n".join(candidates) + ("\n" if candidates else ""),
+            encoding="utf-8",
+        )
+    details = f"{len(inventory)} arquivo(s) rastreado(s).\n"
+    details += f"{len(candidates)} candidato(s) à remoção do índice."
+    if candidates:
+        details += "\n\nCandidatos:\n"
+        details += "\n".join(f"- {item}" for item in candidates[:100])
+        if len(candidates) > 100:
+            details += f"\n- ... e mais {len(candidates) - 100}"
+    ctx.record(
+        "Inventariar artefatos operacionais",
+        "OK" if ctx.apply else "SIMULAÇÃO",
+        details,
+    )
+def clean_git_index(ctx: Context) -> None:
+    if not ctx.clean_index:
+        ctx.record(
+            "Remover artefatos do índice",
+            "IGNORADO",
+            "Use --clean-index para autorizar git rm --cached.",
+        )
+        return
+    if not ctx.candidates:
+        ctx.record(
+            "Remover artefatos do índice",
+            "OK",
+            "Nenhum candidato encontrado.",
+        )
+        return
+    if not ctx.apply:
+        ctx.record(
+            "Remover artefatos do índice",
+            "SIMULAÇÃO",
+            f"{len(ctx.candidates)} arquivo(s) seriam removidos somente do índice.",
+        )
+        return
+    failures: list[str] = []
+    for relative in ctx.candidates:
+        result = git(
+            ctx,
+            "rm",
+            "--cached",
+            "--ignore-unmatch",
+            "--",
+            relative,
+            check=False,
+        )
+        if result.returncode != 0:
+            failures.append(
+                f"{relative}: {(result.stderr or result.stdout).strip()}"
+            )
+    if failures:
+        raise RuntimeError(
+            "Falha ao remover alguns artefatos do índice:\n"
+            + "\n".join(failures)
+        )
+    ctx.record(
+        "Remover artefatos do índice",
+        "OK",
+        f"{len(ctx.candidates)} arquivo(s) retirados do índice. "
+        "As cópias locais foram preservadas.",
+    )
+def replace_exact(text: str, old: str, new: str, label: str) -> str:
+    count = text.count(old)
+    if count != 1:
+        raise RuntimeError(
+            f"Correção RTK interrompida em '{label}': "
+            f"esperada 1 ocorrência, encontradas {count}."
+        )
+    return text.replace(old, new, 1)
+def replace_regex(
+    text: str,
+    pattern: str,
+    replacement: str,
+    label: str,
+    *,
+    flags: int = 0,
+) -> str:
+    updated, count = re.subn(pattern, replacement, text, count=1, flags=flags)
+    if count != 1:
+        raise RuntimeError(
+            f"Correção RTK interrompida em '{label}': "
+            f"esperada 1 correspondência, encontradas {count}."
+        )
+    return updated
+def stabilize_ntrip_source(source: str) -> str:
+    if (
+        "Authorization: Basic {auth}" in source
+        and "def _close_socket(self):" in source
+        and "self.buffer_size = buffer_size" in source
+    ):
+        return source
+    source = replace_regex(
+        source,
+        r'''def parse_gga\(lat: float, lon: float, alt: float = 0\.0\) -> str:\n.*?(?=\ndef parse_rtcm3)''',
+        '''def parse_gga(lat: float, lon: float, alt: float = 0.0) -> str:
+    """Gera sentença GPGGA aproximada para envio ao caster."""
+    lat_deg = int(abs(lat))
+    lat_min = (abs(lat) - lat_deg) * 60
+    ns = "N" if lat >= 0 else "S"
+    lon_deg = int(abs(lon))
+    lon_min = (abs(lon) - lon_deg) * 60
+    ew = "E" if lon >= 0 else "W"
+    now = datetime.utcnow()
+    body = (
+        f"GPGGA,{now.hour:02d}{now.minute:02d}{now.second:02d}.00,"
+        f"{lat_deg:02d}{lat_min:07.4f},{ns},"
+        f"{lon_deg:03d}{lon_min:07.4f},{ew},"
+        f"1,12,1.0,{alt:.1f},M,,M,,"
+    )
+    checksum = 0
+    for char in body:
+        checksum ^= ord(char)
+    return f"${body}*{checksum:02X}"
+''',
+        "parse_gga",
+        flags=re.DOTALL,
+    )
+    source = replace_exact(
+        source,
+        'msg_type = ((stream[i+3] << 4) & 0xF0) | (stream[i+4] >> 4)',
+        'msg_type = (stream[i+3] << 4) | (stream[i+4] >> 4)',
+        "tipo RTCM em parse_rtcm3",
+    )
+    source = replace_exact(
+        source,
+        'reconnect: int = 5, max_reconnect: int = 5, user_agent: str = "NTRIP VitaCAD/1.0",\n'
+        '                 on_rtcm: Optional[Callable[[bytes], None]] = None,',
+        'reconnect: int = 5, max_reconnect: int = 5, user_agent: str = "NTRIP VitaCAD/1.0",\n'
+        '                 buffer_size: int = 4096,\n'
+        '                 on_rtcm: Optional[Callable[[bytes], None]] = None,',
+        "parâmetro buffer_size",
+    )
+    source = replace_exact(
+        source,
+        "        self.gga_interval = gga_interval\n"
+        "        self.timeout = timeout",
+        "        self.gga_interval = gga_interval\n"
+        "        self.buffer_size = buffer_size\n"
+        "        self.timeout = timeout",
+        "atributo buffer_size",
+    )
+    source = replace_exact(
+        source,
+        'f"Authorization: Basic {self.auth}\\r\\n"',
+        'f"Authorization: Basic {auth}\\r\\n"',
+        "autenticação Basic",
+    )
+    source = replace_exact(
+        source,
+        'f"Connection: close\\r\\n"',
+        'f"Connection: keep-alive\\r\\n"',
+        "cabeçalho keep-alive",
+    )
+    source = replace_regex(
+        source,
+        r'''    def _send_gga\(self, sock: socket\.socket\):.*?(?=    def start\()''',
+        '''    def _send_gga(self):
+        if not self._position or self._sock is None:
+            return
+        gga = self._make_gga()
+        try:
+            self._sock.sendall(gga.encode("ascii") + b"\\r\\n")
+            self._last_gga = time.monotonic()
+        except OSError as exc:
+            raise NtripError(f"Falha ao enviar GGA: {exc}") from exc
+    def _make_gga(self) -> str:
+        if not self._position:
+            return ""
+        lat, lon, alt = self._position
+        return parse_gga(lat, lon, alt)
+    def connect(self) -> bool:
+        sock: Optional[socket.socket] = None
+        try:
+            sock = socket.create_connection(
+                (self.host, self.port),
+                timeout=self.timeout,
+            )
+            sock.settimeout(1.0)
+            sock.sendall(self._make_request())
+            response = b""
+            while b"\\r\\n\\r\\n" not in response:
+                chunk = sock.recv(self.buffer_size)
+                if not chunk:
+                    raise NtripError(
+                        "Caster encerrou a conexão durante o handshake"
+                    )
+                response += chunk
+                if len(response) > 65536:
+                    raise NtripError("Cabeçalho NTRIP excedeu 64 KiB")
+            header, _, body = response.partition(b"\\r\\n\\r\\n")
+            header_text = header.decode(errors="replace")
+            lines = header_text.splitlines()
+            status_line = lines[0] if lines else ""
+            parts = status_line.split()
+            accepted = (
+                status_line.startswith("ICY 200")
+                or (
+                    status_line.startswith("HTTP/1.")
+                    and len(parts) >= 2
+                    and parts[1] == "200"
+                )
+            )
+            if not accepted:
+                raise NtripError(
+                    f"Conexão NTRIP recusada: {status_line or 'resposta vazia'}"
+                )
+            self._close_socket()
+            self._sock = sock
+            sock = None
+            self._buffer = bytearray(body)
+            self._last_gga = 0.0
+            return True
+        except Exception as exc:
+            if sock is not None:
+                try:
+                    sock.close()
+                except OSError:
+                    pass
+            if isinstance(exc, NtripError):
+                raise
+            raise NtripError(f"Falha ao conectar: {exc}") from exc
+    def _read_loop(self):
+        if self._sock is None:
+            raise NtripError("Socket NTRIP não conectado")
+        while not self._stop_event.is_set():
+            try:
+                ready, _, _ = select.select([self._sock], [], [], 1.0)
+            except (OSError, ValueError) as exc:
+                raise NtripError(
+                    f"Falha ao aguardar dados NTRIP: {exc}"
+                ) from exc
+            now = time.monotonic()
+            if (
+                self.gga_interval
+                and self._position
+                and now - self._last_gga >= self.gga_interval
+            ):
+                self._send_gga()
+            if not ready:
+                continue
+            try:
+                data = self._sock.recv(self.buffer_size)
+            except socket.timeout:
+                continue
+            except OSError as exc:
+                raise NtripError(
+                    f"Falha ao receber RTCM: {exc}"
+                ) from exc
+            if not data:
+                raise NtripError("Conexão fechada pelo servidor")
+            self._buffer.extend(data)
+            self._stats["bytes_rx"] += len(data)
+            for msg_type, payload in self._parse_rtcm_buffer():
+                self._stats["msgs_rx"] += 1
+                self._stats["last_rtcm"] = datetime.utcnow()
+                if self.on_rtcm:
+                    self.on_rtcm(payload)
+    def _parse_rtcm_buffer(self) -> list:
+        messages = []
+        while len(self._buffer) >= 3:
+            preamble = self._buffer.find(bytes([RTCM3_PREAMBLE]))
+            if preamble < 0:
+                self._buffer.clear()
+                break
+            if preamble:
+                del self._buffer[:preamble]
+            if len(self._buffer) < 3:
+                break
+            length = ((self._buffer[1] & 0x03) << 8) | self._buffer[2]
+            message_size = 3 + length + 3
+            if len(self._buffer) < message_size:
+                break
+            message = bytes(self._buffer[:message_size])
+            del self._buffer[:message_size]
+            payload = message[3:3 + length]
+            if len(payload) < 2:
+                continue
+            msg_type = (payload[0] << 4) | (payload[1] >> 4)
+            messages.append((msg_type, payload))
+        return messages
+    def _close_socket(self):
+        sock, self._sock = self._sock, None
+        if sock is None:
+            return
+        try:
+            sock.shutdown(socket.SHUT_RDWR)
+        except OSError:
+            pass
+        try:
+            sock.close()
+        except OSError:
+            pass
+''',
+        "métodos NTRIP de conexão e parsing",
+        flags=re.DOTALL,
+    )
+    source = replace_regex(
+        source,
+        r'''    def _run\(self\):.*?(?=    def get_stats\()''',
+        '''    def _run(self):
+        while not self._stop_event.is_set():
+            try:
+                self.connect()
+                self._stats["connect_time"] = datetime.utcnow()
+                if self.on_status:
+                    self.on_status(
+                        f"Conectado a "
+                        f"{self.host}:{self.port}/{self.mountpoint}"
+                    )
+                self._read_loop()
+            except NtripError as exc:
+                if self.on_status:
+                    self.on_status(f"Erro NTRIP: {exc}")
+            except Exception as exc:
+                if self.on_status:
+                    self.on_status(f"Erro inesperado: {exc}")
+            finally:
+                self._close_socket()
+            if self._stop_event.is_set():
+                break
+            if self._reconnect_count < self.max_reconnect:
+                self._reconnect_count += 1
+                self._stats["reconnects"] += 1
+                if self.on_status:
+                    self.on_status(
+                        f"Reconectando em {self.reconnect_delay}s... "
+                        f"(tentativa {self._reconnect_count}/"
+                        f"{self.max_reconnect})"
+                    )
+                if self._stop_event.wait(self.reconnect_delay):
+                    break
+            else:
+                if self.on_status:
+                    self.on_status(
+                        "Máximo de reconexões atingido. Parando."
+                    )
+                break
+    def stop(self):
+        self._stop_event.set()
+        self._close_socket()
+        if self._thread and self._thread.is_alive():
+            self._thread.join(timeout=5.0)
+        self._thread = None
+''',
+        "reconexão e encerramento NTRIP",
+        flags=re.DOTALL,
+    )
+    old_mapping = '''        1007: "Antenna Descriptor",
+        1008: "Antenna Descriptor & Serial Number",
+        1009: "L1-only GLONASS",
+        1007: "Extended L1-only GLONASS",
+        1009: "L1&L2 GLONASS",
+        1010: "Extended L1&L2 GLONASS",
+        1011: "L1-only SBAS",
+        1012: "Extended L1-only SBAS",
+        1013: "System Parameters",
+        1033: "Receiver and Antenna Descriptor",
+        4076_0: "Reference Station Parameters (Trimble)",'''
+    new_mapping = '''        1007: "Antenna Descriptor",
+        1008: "Antenna Descriptor & Serial Number",
+        1009: "L1-only GLONASS",
+        1010: "Extended L1-only GLONASS",
+        1011: "L1&L2 GLONASS",
+        1012: "Extended L1&L2 GLONASS",
+        1013: "System Parameters",
+        1033: "Receiver and Antenna Descriptor",
+        4076: "Proprietary/SSR message family",'''
+    source = replace_exact(
+        source,
+        old_mapping,
+        new_mapping,
+        "mapeamento de tipos RTCM",
+    )
+    forbidden = (
+        "self.auth",
+        "self._gga_interval",
+        "self._reconnect()",
+        "def _send_gga(self, sock:",
+    )
+    remaining = [item for item in forbidden if item in source]
+    if remaining:
+        raise RuntimeError(
+            "A correção RTK terminou com referências antigas: "
+            + ", ".join(remaining)
+        )
+    if source.count("    def _send_gga(") != 1:
+        raise RuntimeError(
+            "A correção RTK não resultou em exatamente um método _send_gga."
+        )
+    return source
+def update_ntrip(ctx: Context) -> None:
+    path = ctx.root / "core" / "rtk_ntrip.py"
+    original = path.read_text(encoding="utf-8")
+    updated = stabilize_ntrip_source(original)
+    if updated == original:
+        ctx.record(
+            "Corrigir cliente NTRIP",
+            "OK",
+            "O arquivo já contém a estabilização esperada.",
+        )
+        return
+    if ctx.apply:
+        path.write_text(updated, encoding="utf-8", newline="\n")
+    ctx.record(
+        "Corrigir cliente NTRIP",
+        "OK" if ctx.apply else "SIMULAÇÃO",
+        "Correções de autenticação, socket, GGA, RTCM e reconexão.",
+    )
+def create_tests(ctx: Context) -> None:
+    changed = write_if_changed(
+        ctx,
+        "tests/test_rtk_ntrip_stabilization.py",
+        NTRIP_TESTS,
+    )
+    ctx.record(
+        "Criar testes de estabilização NTRIP",
+        "OK" if ctx.apply else "SIMULAÇÃO",
+        (
+            "Arquivo criado/atualizado."
+            if changed
+            else "O arquivo já possui o conteúdo esperado."
+        ),
+    )
+def validate_python_syntax(ctx: Context) -> None:
+    if not ctx.apply:
+        ctx.record(
+            "Validar sintaxe Python",
+            "IGNORADO",
+            "A validação ocorre depois da aplicação.",
+        )
+        return
+    targets = [
+        target
+        for target in ("core", "model", "adapters", "ui", "tests")
+        if (ctx.root / target).exists()
+    ]
+    result = run(
+        (sys.executable, "-m", "compileall", "-q", *targets),
+        cwd=ctx.root,
+        check=False,
+    )
+    if result.returncode != 0:
+        raise RuntimeError(
+            "Falha na validação de sintaxe:\n"
+            + (result.stdout or "")
+            + (result.stderr or "")
+        )
+    ctx.record("Validar sintaxe Python", "OK")
+def module_available(module_name: str) -> bool:
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            (
+                "import importlib.util, sys; "
+                f"sys.exit(0 if importlib.util.find_spec({module_name!r}) else 1)"
+            ),
+        ],
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    return result.returncode == 0
+def run_specific_tests(ctx: Context) -> None:
+    if not ctx.apply:
+        ctx.record(
+            "Executar testes NTRIP",
+            "IGNORADO",
+            "Os testes ocorrem depois da aplicação.",
+        )
+        return
+    if not module_available("pytest"):
+        ctx.record(
+            "Executar testes NTRIP",
+            "AVISO",
+            "pytest não está instalado. Execute: "
+            "python -m pip install -r requirements-dev.txt",
+        )
+        return
+    result = run(
+        (
+            sys.executable,
+            "-m",
+            "pytest",
+            "tests/test_rtk_ntrip_stabilization.py",
+            "-q",
+        ),
+        cwd=ctx.root,
+        check=False,
+    )
+    output = ((result.stdout or "") + (result.stderr or "")).strip()
+    if result.returncode != 0:
+        raise RuntimeError("Os testes NTRIP falharam:\n" + output)
+    ctx.record("Executar testes NTRIP", "OK", output)
+def run_full_test_suite(ctx: Context) -> None:
+    if not ctx.full_tests:
+        ctx.record(
+            "Executar suíte completa",
+            "IGNORADO",
+            "Use --full-tests para executar toda a suíte.",
+        )
+        return
+    if not ctx.apply:
+        ctx.record(
+            "Executar suíte completa",
+            "IGNORADO",
+            "A suíte ocorre depois da aplicação.",
+        )
+        return
+    if not module_available("pytest"):
+        ctx.record(
+            "Executar suíte completa",
+            "AVISO",
+            "pytest não está instalado.",
+        )
+        return
+    result = run(
+        (sys.executable, "-m", "pytest", "-q"),
+        cwd=ctx.root,
+        check=False,
+    )
+    output = ((result.stdout or "") + (result.stderr or "")).strip()
+    if result.returncode != 0:
+        raise RuntimeError("A suíte completa apresentou falha:\n" + output)
+    ctx.record("Executar suíte completa", "OK", output)
+def run_ruff_check(ctx: Context) -> None:
+    if not ctx.run_ruff:
+        ctx.record(
+            "Executar Ruff",
+            "IGNORADO",
+            "Use --ruff para executar a análise estática.",
+        )
+        return
+    if not ctx.apply:
+        ctx.record(
+            "Executar Ruff",
+            "IGNORADO",
+            "A análise ocorre depois da aplicação.",
+        )
+        return
+    if not module_available("ruff"):
+        ctx.record(
+            "Executar Ruff",
+            "AVISO",
+            "ruff não está instalado.",
+        )
+        return
+    result = run(
+        (
+            sys.executable,
+            "-m",
+            "ruff",
+            "check",
+            "core/rtk_ntrip.py",
+            "tests/test_rtk_ntrip_stabilization.py",
+        ),
+        cwd=ctx.root,
+        check=False,
+    )
+    output = ((result.stdout or "") + (result.stderr or "")).strip()
+    if result.returncode != 0:
+        ctx.record(
+            "Executar Ruff",
+            "AVISO",
+            output or "Ruff encontrou ocorrências.",
+        )
+        return
+    ctx.record("Executar Ruff", "OK", output)
+def create_commits(ctx: Context) -> None:
+    if not ctx.create_commits:
+        ctx.record(
+            "Criar commits",
+            "IGNORADO",
+            "Use --commit para criar commits locais automaticamente.",
+        )
+        return
+    if not ctx.apply:
+        ctx.record(
+            "Criar commits",
+            "IGNORADO",
+            "Commits não são criados em modo de simulação.",
+        )
+        return
+    groups = [
+        (
+            "chore: amplia regras para artefatos locais",
+            [".gitignore"],
+        ),
+        (
+            "build: organiza dependencias por ambiente",
+            [
+                "requirements.txt",
+                "requirements-optional.txt",
+                "requirements-assistant.txt",
+                "requirements-dev.txt",
+                "requirements-all.txt",
+            ],
+        ),
+        (
+            "fix: estabiliza cliente NTRIP e parser RTCM",
+            [
+                "core/rtk_ntrip.py",
+                "tests/test_rtk_ntrip_stabilization.py",
+            ],
+        ),
+    ]
+    created: list[str] = []
+    for message, paths in groups:
+        existing = [path for path in paths if (ctx.root / path).exists()]
+        if not existing:
+            continue
+        git(ctx, "add", "--", *existing)
+        staged = git(ctx, "diff", "--cached", "--quiet", check=False)
+        if staged.returncode == 0:
+            continue
+        git(ctx, "commit", "-m", message)
+        created.append(message)
+    if ctx.clean_index:
+        remaining = git(ctx, "status", "--porcelain").stdout.splitlines()
+        deleted = [
+            line[3:]
+            for line in remaining
+            if len(line) > 3 and line[:2].strip() == "D"
+        ]
+        if deleted:
+            git(ctx, "add", "-u")
+            staged = git(ctx, "diff", "--cached", "--quiet", check=False)
+            if staged.returncode != 0:
+                message = "chore: remove artefatos operacionais do indice"
+                git(ctx, "commit", "-m", message)
+                created.append(message)
+    ctx.record(
+        "Criar commits",
+        "OK",
+        (
+            "\n".join(f"- {message}" for message in created)
+            if created
+            else "Nenhum commit novo foi necessário."
+        ),
+    )
+def build_report(ctx: Context, error: str | None = None) -> str:
+    now = dt.datetime.now().astimezone()
+    lines = [
+        "# Relatório do Bloco de Estabilização A",
+        "",
+        f"- Data: {now.isoformat(timespec='seconds')}",
+        f"- Repositório: `{ctx.root}`",
+        f"- Modo: `{'aplicação' if ctx.apply else 'simulação'}`",
+        f"- Branch planejada: `{BRANCH_NAME}`",
+        f"- Limpeza do índice: `{'sim' if ctx.clean_index else 'não'}`",
+        f"- Suíte completa: `{'sim' if ctx.full_tests else 'não'}`",
+        "",
+        "## Etapas",
+        "",
+        "| Etapa | Estado | Detalhes |",
+        "|---|---|---|",
+    ]
+    for result in ctx.results:
+        details = result.details.replace("\n", "<br>").replace("|", "\\|")
+        lines.append(
+            f"| {result.name} | {result.status} | {details or '-'} |"
+        )
+    lines.extend(
+        [
+            "",
+            "## Artefatos encontrados",
+            "",
+            f"Total: **{len(ctx.candidates)}**",
+            "",
+        ]
+    )
+    if ctx.candidates:
+        lines.extend(f"- `{item}`" for item in ctx.candidates)
+    else:
+        lines.append("- Nenhum.")
+    if ctx.backup_dir:
+        lines.extend(
+            [
+                "",
+                "## Backup",
+                "",
+                f"`{ctx.backup_dir}`",
+            ]
+        )
+    if error:
+        lines.extend(
+            [
+                "",
+                "## Falha",
+                "",
+                "```text",
+                error,
+                "```",
+            ]
+        )
+    lines.extend(
+        [
+            "",
+            "## Próximas ações manuais",
+            "",
+            "1. Revisar `git status` e `git diff`.",
+            "2. Executar `python main.py` para o smoke test gráfico.",
+            "3. Validar o NTRIP com um caster real e credenciais temporárias.",
+            "4. Fazer push da branch somente depois da revisão.",
+        ]
+    )
+    return "\n".join(lines) + "\n"
+def write_report(ctx: Context, error: str | None = None) -> None:
+    report = build_report(ctx, error)
+    if ctx.apply:
+        path = ctx.root / REPORT_NAME
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(report, encoding="utf-8", newline="\n")
+        print(f"\nRelatório: {path}")
+    else:
+        print("\n" + report)
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Automatiza o Bloco de Estabilização A do VitaCAD."
+    )
+    parser.add_argument(
+        "--apply",
+        action="store_true",
+        help="Aplica as mudanças. Sem esta opção, executa apenas simulação.",
+    )
+    parser.add_argument(
+        "--clean-index",
+        action="store_true",
+        help=(
+            "Retira artefatos selecionados do índice com git rm --cached. "
+            "Os arquivos locais são preservados."
+        ),
+    )
+    parser.add_argument(
+        "--full-tests",
+        action="store_true",
+        help="Executa toda a suíte pytest após os testes NTRIP.",
+    )
+    parser.add_argument(
+        "--ruff",
+        action="store_true",
+        help="Executa Ruff nos arquivos RTK modificados.",
+    )
+    parser.add_argument(
+        "--commit",
+        action="store_true",
+        help="Cria commits locais. Não executa push.",
+    )
+    parser.add_argument(
+        "--allow-dirty",
+        action="store_true",
+        help="Permite execução com alterações preexistentes no Git.",
+    )
+    parser.add_argument(
+        "--root",
+        type=Path,
+        default=Path.cwd(),
+        help="Caminho do repositório. O padrão é o diretório atual.",
+    )
+    return parser.parse_args()
+def main() -> int:
+    args = parse_args()
+    try:
+        root = detect_repo_root(args.root.resolve())
+    except Exception as exc:
+        print(f"[ERRO] Não foi possível localizar o repositório: {exc}")
+        return 2
+    ctx = Context(
+        root=root,
+        apply=args.apply,
+        clean_index=args.clean_index,
+        full_tests=args.full_tests,
+        run_ruff=args.ruff,
+        create_commits=args.commit,
+        allow_dirty=args.allow_dirty,
+    )
+    try:
+        ensure_expected_repository(ctx)
+        ensure_git_available(ctx)
+        ensure_working_tree_policy(ctx)
+        ensure_branch_and_tag(ctx)
+        create_backup(ctx)
+        update_configuration_files(ctx)
+        inventory_artifacts(ctx)
+        clean_git_index(ctx)
+        update_ntrip(ctx)
+        create_tests(ctx)
+        validate_python_syntax(ctx)
+        run_specific_tests(ctx)
+        run_full_test_suite(ctx)
+        run_ruff_check(ctx)
+        create_commits(ctx)
+        write_report(ctx)
+        if args.apply:
+            print("\nBloco de Estabilização A concluído.")
+            print("Revise agora:")
+            print("  git status")
+            print("  git diff")
+            print("  python main.py")
+        else:
+            print("\nSimulação concluída. Nenhum arquivo foi alterado.")
+            print("Para aplicar:")
+            print(
+                "  python tools/estabilizacao_a.py "
+                "--apply --clean-index --full-tests --ruff"
+            )
+        return 0
+    except KeyboardInterrupt:
+        message = "Execução interrompida pelo usuário."
+        ctx.record("Execução", "ERRO", message)
+        write_report(ctx, message)
+        return 130
+    except Exception as exc:
+        message = str(exc)
+        ctx.record("Execução", "ERRO", message)
+        write_report(ctx, message)
+        if ctx.apply:
+            print("\nA estabilização foi interrompida.")
+            print("Revise o backup e o estado do Git antes de continuar:")
+            print("  git status")
+            print(f"  git diff {TAG_NAME}")
+        return 1
+if __name__ == "__main__":
+    raise SystemExit(main())
+#### END FILE tools/estabilizacao_a.py
+
+#### FILE tools/hatch_variantes.py | DUPLICADO de hatch_variantes.py (mesmo conteudo) | sha1 6870d3b1d5
+
+#### FILE tools/healthcheck.py | ENXUTO (sem comentarios/docstrings) | 210 linhas | sha1 1c68970b2c
+from __future__ import annotations
+import sys
+import subprocess
+import traceback
+from pathlib import Path
+from typing import List, Tuple
+REPO_ROOT = Path(__file__).parent.parent
+sys.path.insert(0, str(REPO_ROOT))
+def run_cmd(cmd: List[str], cwd: Path = None) -> Tuple[int, str, str]:
+    if cwd is None:
+        cwd = REPO_ROOT
+    try:
+        result = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=120)
+        return result.returncode, result.stdout, result.stderr
+    except subprocess.TimeoutExpired:
+        return -1, "", "TIMEOUT"
+    except Exception as e:
+        return -1, "", str(e)
+def check_python_version() -> Tuple[bool, str]:
+    version = sys.version_info
+    ok = version.major == 3 and version.minor >= 10
+    msg = f"Python {version.major}.{version.minor}.{version.micro}"
+    if not ok:
+        msg += " (REQUERIDO: Python 3.10+)"
+    return ok, msg
+def check_imports(modules: List[str]) -> List[Tuple[str, bool, str]]:
+    results = []
+    for mod in modules:
+        try:
+            __import__(mod)
+            results.append((mod, True, "OK"))
+        except Exception as e:
+            results.append((mod, False, f"{type(e).__name__}: {e}"))
+    return results
+def check_pytest() -> Tuple[bool, str]:
+    code, stdout, stderr = run_cmd([sys.executable, "-m", "pytest", "-q", "--tb=no", "-x"])
+    if code == 0:
+        for line in stdout.splitlines():
+            if "passed" in line and ("failed" in line or "error" in line or "skipped" in line):
+                return True, line.strip()
+        return True, "Testes passaram"
+    else:
+        return False, f"pytest falhou (code={code}): {stdout[-500:]}"
+def check_ruff() -> Tuple[bool, str]:
+    code, stdout, stderr = run_cmd([sys.executable, "-m", "ruff", "check", "core", "model", "ui", "adapters", "tests"])
+    if code == 0:
+        return True, "Ruff OK"
+    else:
+        return False, f"Ruff encontrou problemas: {stdout[-500:]}"
+def check_git_status() -> Tuple[bool, str]:
+    code, stdout, stderr = run_cmd(["git", "status", "--porcelain"])
+    if code == 0:
+        if stdout.strip():
+            return False, f"Git sujo: {len(stdout.strip().splitlines())} arquivos não commitados"
+        return True, "Git limpo"
+    return False, "Git não disponível ou erro"
+def main():
+    repo_root = Path(__file__).parent.parent
+    quick_mode = "--quick" in sys.argv
+    ci_mode = "--ci" in sys.argv
+    print("=" * 60)
+    print("VitaCAD - Healthcheck")
+    print("=" * 60)
+    all_ok = True
+    results = []
+    ok, msg = check_python_version()
+    results.append(("Python", ok, msg))
+    all_ok = all_ok and ok
+    print(f"  {'OK' if ok else 'FALHA'}: {msg}")
+    if quick_mode:
+        essential_modules = [
+            "PySide6",
+            "core.command_manager",
+            "core.space_rules",
+            "core.preview_shapes",
+            "adapters.scene_adapter",
+            "model.cad_model_topo",
+            "cad_viewport",
+            "ui.main_window_ext",
+        ]
+    else:
+        essential_modules = [
+            "core.command_manager",
+            "core.space_rules",
+            "core.preview_shapes",
+            "core.cogo_cmd",
+            "core.dimstyle_cmd",
+            "core.gpkg_cmd",
+            "core.rtk_tools_cmd",
+            "core.via_cmd",
+            "core.trafego_cmd",
+            "core.project_mode",
+            "core.rtk_ntrip",
+            "core.diag_sistema",
+            "core.area_fillet_cmd",
+            "core.break_cmd",
+            "core.chamfer_cmd",
+            "core.array_cmd",
+            "core.lengthen_cmd",
+            "core.divide_cmd",
+            "core.polygon_cmd",
+            "core.join_cmd",
+            "ui.main_window_ext",
+            "ui.propsboard",
+            "ui.cogo_install",
+            "ui.point_style_ui",
+            "ui.point_style_layers",
+            "ui.via_dialog",
+            "ui.via_quant_ui",
+            "ui.cmd_suggest_ui",
+            "ui.preview_ui",
+            "ui.osnap_ui",
+            "ui.basemap_ui",
+            "adapters.scene_adapter",
+            "model.cad_model_topo",
+            "model.trafego",
+            "assistente.integration",
+            "assistente.blocos_nativos",
+            "assistente.dsl_renderer",
+            "assistente.decision_log_persist",
+            "cad_viewport",
+        ]
+    print("\n--- Verificando imports ---")
+    for mod, ok, msg in check_imports(essential_modules):
+        results.append((f"Import {mod}", ok, msg))
+        all_ok = all_ok and ok
+        print(f"  {'OK' if ok else 'FALHA'}: {mod} - {msg}")
+    if not quick_mode:
+        print("\n--- Testes (pytest) ---")
+        ok, msg = check_pytest()
+        results.append(("Pytest", ok, msg))
+        all_ok = all_ok and ok
+        print(f"  {'OK' if ok else 'FALHA'}: {msg}")
+        print("\n--- Lint (ruff) ---")
+        ok, msg = check_ruff()
+        results.append(("Ruff", ok, msg))
+        all_ok = all_ok and ok
+        print(f"  {'OK' if ok else 'FALHA'}: {msg}")
+        print("\n--- Git status ---")
+        ok, msg = check_git_status()
+        results.append(("Git", ok, msg))
+        all_ok = all_ok and ok
+        print(f"  {'OK' if ok else 'FALHA'}: {msg}")
+    print("\n" + "=" * 60)
+    if all_ok:
+        print("RESULTADO: TUDO OK")
+    else:
+        print("RESULTADO: FALHAS ENCONTRADAS")
+        for name, ok, msg in results:
+            if not ok:
+                print(f"  - {name}: {msg}")
+    print("=" * 60)
+    if ci_mode:
+        sys.exit(0 if all_ok else 1)
+if __name__ == "__main__":
+    main()
+#### END FILE tools/healthcheck.py
+
+#### FILE tools/mapear_vitacad.py | ENXUTO (sem comentarios/docstrings) | 182 linhas | sha1 78903a10b9
+import argparse, ast, hashlib, os, pathlib, platform, re, sys
+SKIP_DIRS = {"__pycache__", ".git", ".venv", "venv", "node_modules", ".pytest_cache", "build", "dist",
+             ".idea", ".vscode", ".mypy_cache"}
+TEXT_EXT = {".py", ".md", ".txt", ".json", ".toml", ".ini", ".cfg", ".qss", ".bat", ".ps1", ".csv", ".yml", ".yaml"}
+BIN_NOTE = {".dxf", ".png", ".jpg", ".pdf", ".zip", ".gguf", ".pyc", ".exe", ".dll", ".ods", ".docx"}
+MAX_FILE_KB = 600
+def sha(b):
+    return hashlib.sha1(b).hexdigest()[:10]
+def outline(text):
+    try:
+        tree = ast.parse(text)
+    except SyntaxError as e:
+        return ["  !! SyntaxError linha %s: %s" % (e.lineno, e.msg)], set()
+    out, imports = [], set()
+    for n in tree.body:
+        if isinstance(n, ast.ClassDef):
+            bases = ", ".join(ast.unparse(b) for b in n.bases)
+            out.append("  class %s(%s)  L%d-%d" % (n.name, bases, n.lineno, n.end_lineno))
+            for m in n.body:
+                if isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    out.append("    def %s  L%d-%d" % (m.name, m.lineno, m.end_lineno))
+        elif isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            out.append("  def %s  L%d-%d" % (n.name, n.lineno, n.end_lineno))
+        elif isinstance(n, ast.Assign):
+            for t in n.targets:
+                if isinstance(t, ast.Name) and t.id.isupper():
+                    out.append("  const %s  L%d" % (t.id, n.lineno))
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Import):
+            imports.update(a.name for a in n.names)
+        elif isinstance(n, ast.ImportFrom) and n.module:
+            imports.add(n.module + ("" if not n.names else ""))
+            for a in n.names:
+                imports.add(n.module + "." + a.name)
+    return out, imports
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--root", default=".")
+    ap.add_argument("--max-kb", type=int, default=1200)
+    ap.add_argument("--so-indice", action="store_true")
+    a = ap.parse_args()
+    root = pathlib.Path(a.root).resolve()
+    if not (root / "ui").is_dir():
+        sys.exit("Rode dentro da pasta raiz do projeto (a que contem ui\\) ou use --root. Atual: %s" % root)
+    files = []
+    for dp, dns, fns in os.walk(root):
+        dns[:] = sorted(d for d in dns if d not in SKIP_DIRS)
+        for fn in sorted(fns):
+            p = pathlib.Path(dp) / fn
+            files.append(p)
+    idx = []
+    idx.append("VITACAD - INDICE DA VERSAO ATUAL")
+    idx.append("raiz: %s" % root)
+    idx.append("python: %s | so: %s" % (sys.version.split()[0], platform.platform()))
+    try:
+        import PySide6
+        idx.append("PySide6: %s" % PySide6.__version__)
+    except Exception as e:
+        idx.append("PySide6: nao importa (%s)" % e)
+    for mod in ("llama_cpp", "serial", "pytest"):
+        try:
+            m = __import__(mod)
+            idx.append("%s: %s" % (mod, getattr(m, "__version__", "ok")))
+        except Exception:
+            idx.append("%s: ausente" % mod)
+    idx.append("")
+    idx.append("== ARVORE (tamanho em bytes | linhas | sha1) ==")
+    local_mods = {}
+    entries = []
+    for p in files:
+        rel = p.relative_to(root).as_posix()
+        raw = p.read_bytes()
+        ext = p.suffix.lower()
+        lines = raw.count(b"\n") + (1 if raw and not raw.endswith(b"\n") else 0) if ext in TEXT_EXT else 0
+        idx.append("%-58s %9d %6d  %s" % (rel, len(raw), lines, sha(raw)))
+        entries.append((rel, p, raw, ext))
+        if ext == ".py":
+            local_mods[rel[:-3].replace("/", ".")] = rel
+    idx.append("")
+    idx.append("== DUPLICATAS DE NOME (mesmo arquivo em pastas diferentes) ==")
+    seen = {}
+    for rel, *_ in entries:
+        seen.setdefault(os.path.basename(rel), []).append(rel)
+    dup = {k: v for k, v in seen.items() if len(v) > 1 and k != "__init__.py"}
+    idx.extend("  %s: %s" % (k, ", ".join(v)) for k, v in sorted(dup.items())) if dup else idx.append("  nenhuma")
+    idx.append("")
+    idx.append("== ESQUELETO DOS .py (classes, funcoes, constantes, linhas) + imports locais ==")
+    texts = {}
+    for rel, p, raw, ext in entries:
+        if ext != ".py":
+            continue
+        text = raw.decode("utf-8", errors="replace").replace("\r\n", "\n")
+        texts[rel] = text
+        out, imps = outline(text)
+        loc = sorted(i for i in imps if i in local_mods or i.rsplit(".", 1)[0] in local_mods)
+        idx.append("")
+        idx.append("# %s  (%d linhas)" % (rel, text.count("\n") + 1))
+        if loc:
+            idx.append("  usa: " + ", ".join(loc))
+        idx.extend(out)
+    idx.append("")
+    idx.append("== PONTOS CRITICOS (grep) ==")
+    pats = [r"def _on_(new|open|save|print|import)", r"def import_dxf|def export_dxf", r"room_rect", r"file_ops|doc_ops|docfile_ops|dxf_read|plot_setup|print_dialog",
+            r"setSceneRect|_ensure_scene_bounds|def zoom_extents|def zoom_window", r"Ctrl\+[NOPS]\b", r"class VitaCAD\w*Window", r"QGraphicsScene\(", r"CommandManager\w*\(",
+            r"def (start|submit)\(self"]
+    for pt in pats:
+        rx = re.compile(pt)
+        idx.append("")
+        idx.append("[%s]" % pt)
+        n = 0
+        for rel, text in texts.items():
+            for i, ln in enumerate(text.split("\n"), 1):
+                if rx.search(ln):
+                    idx.append("  %s:%d: %s" % (rel, i, ln.strip()[:150]))
+                    n += 1
+                    if n > 80:
+                        break
+            if n > 80:
+                idx.append("  ... (truncado)")
+                break
+    (root / "VitaCAD_mapa_indice.txt").write_text("\n".join(idx) + "\n", encoding="utf-8")
+    print("Indice: VitaCAD_mapa_indice.txt (%d arquivos)" % len(entries))
+    if a.so_indice:
+        return
+    limit = a.max_kb * 1024
+    part, buf, size = 1, [], 0
+    def flush():
+        nonlocal part, buf, size
+        if not buf:
+            return
+        name = "VitaCAD_mapa_parte%02d.txt" % part
+        (root / name).write_text("".join(buf), encoding="utf-8")
+        print("Gerado:", name, "%d KB" % (size // 1024))
+        part += 1
+        buf, size = [], 0
+    order = sorted(entries, key=lambda e: (0 if e[3] == ".py" and "/" not in e[0] else 1, e[0]))
+    for rel, p, raw, ext in order:
+        if rel.startswith("VitaCAD_mapa_"):
+            continue
+        if ext in BIN_NOTE or ext not in TEXT_EXT:
+            blk = "\n===== FILE: %s | BINARIO/IGNORADO | %d bytes | %s =====\n" % (rel, len(raw), sha(raw))
+        elif len(raw) > MAX_FILE_KB * 1024:
+            blk = "\n===== FILE: %s | MUITO GRANDE (%d bytes) | %s | omitido =====\n" % (rel, len(raw), sha(raw))
+        else:
+            text = raw.decode("utf-8", errors="replace").replace("\r\n", "\n")
+            blk = "\n===== FILE: %s | %d bytes | %s =====\n%s\n===== END FILE: %s =====\n" % (rel, len(raw), sha(raw), text, rel)
+        if size and size + len(blk.encode("utf-8")) > limit:
+            flush()
+        buf.append(blk)
+        size += len(blk.encode("utf-8"))
+    flush()
+    print("Pronto. Anexe VitaCAD_mapa_indice.txt e todas as VitaCAD_mapa_parteNN.txt ao chat.")
+main()
+#### END FILE tools/mapear_vitacad.py
+
+#### FILE ui/__init__.py | ENXUTO (sem comentarios/docstrings) | 1 linhas | sha1 ba8ab5a028
 
 #### END FILE ui/__init__.py
 
-#### FILE ui/assistant_panels.py | ENXUTO (sem comentarios/docstrings) | 457 linhas | sha1 91cceab81c
+#### FILE ui/assistant_panels.py | ENXUTO (sem comentarios/docstrings) | 457 linhas | sha1 8cb66cae7e
 from __future__ import annotations
 import json
 from PySide6.QtCore import QSignalBlocker, Qt, Signal
@@ -10852,7 +12413,7 @@ class AssistantPanel(QWidget):
                 fh.write(self.ai.audit.report().encode("utf-8"))
 #### END FILE ui/assistant_panels.py
 
-#### FILE ui/basemap_menu.py | ENXUTO (sem comentarios/docstrings) | 420 linhas | sha1 a9fc0b86a7
+#### FILE ui/basemap_menu.py | ENXUTO (sem comentarios/docstrings) | 420 linhas | sha1 b949076342
 from __future__ import annotations
 import sys
 import traceback
@@ -11213,7 +12774,7 @@ class BasemapDialog(QDialog):
         self.lbl_cache.setText("Pasta: %s\n%d%s arquivo(s), %.1f MB" % (root, n, "+" if trunc else "", size / 1e6))
 #### END FILE ui/basemap_menu.py
 
-#### FILE ui/basemap_ui.py | ENXUTO (sem comentarios/docstrings) | 223 linhas | sha1 d023d71a14
+#### FILE ui/basemap_ui.py | ENXUTO (sem comentarios/docstrings) | 223 linhas | sha1 d7ac312d7c
 from __future__ import annotations
 import os
 import sys
@@ -11707,7 +13268,7 @@ class CalculatorDialog(QDialog):
         super().keyPressEvent(e)
 #### END FILE ui/calculator.py
 
-#### FILE ui/cmd_suggest_ui.py | ENXUTO (sem comentarios/docstrings) | 232 linhas | sha1 d6eda64d53
+#### FILE ui/cmd_suggest_ui.py | ENXUTO (sem comentarios/docstrings) | 232 linhas | sha1 0d4c31556c
 from __future__ import annotations
 import sys
 import time
@@ -11905,7 +13466,7 @@ def install(win):
         print("VitaCAD: sugestao de comandos indisponivel:", exc)
 #### END FILE ui/cmd_suggest_ui.py
 
-#### FILE ui/cogo_extra.py | ENXUTO (sem comentarios/docstrings) | 206 linhas | sha1 4f02fc3676
+#### FILE ui/cogo_extra.py | ENXUTO (sem comentarios/docstrings) | 206 linhas | sha1 abcb7f7661
 from __future__ import annotations
 import importlib
 import sys
@@ -12086,7 +13647,7 @@ def perf_lines(win, qt=None, clock=time.perf_counter, n=5):
     return out
 #### END FILE ui/cogo_extra.py
 
-#### FILE ui/cogo_install.py | ENXUTO (sem comentarios/docstrings) | 314 linhas | sha1 4fd864a629
+#### FILE ui/cogo_install.py | ENXUTO (sem comentarios/docstrings) | 314 linhas | sha1 49ba1d66de
 from __future__ import annotations
 import math
 import shlex
@@ -12351,7 +13912,7 @@ def install(win, qt=None, dxf_module="auto", grip_cls="auto"):
         return False
 #### END FILE ui/cogo_install.py
 
-#### FILE ui/cogo_table_ui.py | ENXUTO (sem comentarios/docstrings) | 322 linhas | sha1 76d077d0d1
+#### FILE ui/cogo_table_ui.py | ENXUTO (sem comentarios/docstrings) | 322 linhas | sha1 a205b3f44c
 from __future__ import annotations
 import sys
 import traceback
@@ -12636,7 +14197,7 @@ def install(win):
         return False
 #### END FILE ui/cogo_table_ui.py
 
-#### FILE ui/cogo_tools.py | ENXUTO (sem comentarios/docstrings) | 265 linhas | sha1 0f60d0e5df
+#### FILE ui/cogo_tools.py | ENXUTO (sem comentarios/docstrings) | 265 linhas | sha1 ff9dd855f2
 from __future__ import annotations
 import cProfile
 import io
@@ -12863,7 +14424,7 @@ def pan_start(win, qt=None):
     cm.cli.prompt("Press Esc or Enter to exit, or right-click to display shortcut menu. (arraste com o botao esquerdo)")
 #### END FILE ui/cogo_tools.py
 
-#### FILE ui/cogo_view.py | ENXUTO (sem comentarios/docstrings) | 164 linhas | sha1 bbd843a4b4
+#### FILE ui/cogo_view.py | ENXUTO (sem comentarios/docstrings) | 164 linhas | sha1 8eff0c1b91
 from __future__ import annotations
 from core import cogo as C
 LIMIT = 1.8e9
@@ -12995,7 +14556,7 @@ def mouse_toggle(win, qt=None):
     return ["COGOMOUSE: registro LIGADO. Clique com a rodinha na area de desenho e arraste; depois cole aqui. COGOMOUSE de novo desliga."]
 #### END FILE ui/cogo_view.py
 
-#### FILE ui/command_line.py | ENXUTO (sem comentarios/docstrings) | 95 linhas | sha1 2de670587a
+#### FILE ui/command_line.py | ENXUTO (sem comentarios/docstrings) | 95 linhas | sha1 b925000511
 from __future__ import annotations
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QFont, QKeyEvent
@@ -13078,7 +14639,7 @@ class CommandLineWidget(QWidget):
     prompt = log
 #### END FILE ui/command_line.py
 
-#### FILE ui/dimensor2_panels.py | ENXUTO (sem comentarios/docstrings) | 531 linhas | sha1 10541de4f5
+#### FILE ui/dimensor2_panels.py | ENXUTO (sem comentarios/docstrings) | 531 linhas | sha1 509cf56750
 from __future__ import annotations
 import os
 from PySide6.QtCore import Qt, QUrl, Signal
@@ -13560,7 +15121,7 @@ class Dimensor2Panel(QWidget):
             self._show("Relatorio salvo: " + path)
 #### END FILE ui/dimensor2_panels.py
 
-#### FILE ui/dimstyle_ui.py | ENXUTO (sem comentarios/docstrings) | 574 linhas | sha1 5a322ce2e8
+#### FILE ui/dimstyle_ui.py | ENXUTO (sem comentarios/docstrings) | 574 linhas | sha1 dfac9f80f4
 from __future__ import annotations
 import math
 import sys
@@ -14061,7 +15622,7 @@ def install(win):
         print("VitaCAD: Dimension Style Manager indisponivel:", exc)
 #### END FILE ui/dimstyle_ui.py
 
-#### FILE ui/display_settings.py | ENXUTO (sem comentarios/docstrings) | 358 linhas | sha1 b4d6510531
+#### FILE ui/display_settings.py | ENXUTO (sem comentarios/docstrings) | 358 linhas | sha1 fb266217fb
 from __future__ import annotations
 import sys
 import traceback
@@ -14356,7 +15917,7 @@ def install(win, app=None):
     QTimer.singleShot(200, lambda: apply_profile(win, win._display["profile"]))
 #### END FILE ui/display_settings.py
 
-#### FILE ui/edit2d_menu.py | ENXUTO (sem comentarios/docstrings) | 156 linhas | sha1 4061cacc6d
+#### FILE ui/edit2d_menu.py | ENXUTO (sem comentarios/docstrings) | 156 linhas | sha1 975dad6993
 from __future__ import annotations
 import importlib
 import sys
@@ -14495,7 +16056,7 @@ def install(win):
         raise
 #### END FILE ui/edit2d_menu.py
 
-#### FILE ui/fase3_panels.py | ENXUTO (sem comentarios/docstrings) | 759 linhas | sha1 f6fabb913e
+#### FILE ui/fase3_panels.py | ENXUTO (sem comentarios/docstrings) | 759 linhas | sha1 10bf7ac23e
 from __future__ import annotations
 import math
 import os
@@ -15195,7 +16756,7 @@ class Fase3Panel(QWidget):
                    + str(st["blocks"]) + " blocos, " + str(st["skipped"]) + " ignoradas.")
 #### END FILE ui/fase3_panels.py
 
-#### FILE ui/fase4_panels.py | ENXUTO (sem comentarios/docstrings) | 688 linhas | sha1 9bd865adb9
+#### FILE ui/fase4_panels.py | ENXUTO (sem comentarios/docstrings) | 688 linhas | sha1 c1642004a5
 from __future__ import annotations
 import math
 import os
@@ -15823,7 +17384,7 @@ class Fase4Panel(QWidget):
                    + "DIMSTYLEs: " + (", ".join(st["dimstyles"]) or "-"))
 #### END FILE ui/fase4_panels.py
 
-#### FILE ui/file_ops.py | ENXUTO (sem comentarios/docstrings) | 491 linhas | sha1 44178182f4
+#### FILE ui/file_ops.py | ENXUTO (sem comentarios/docstrings) | 491 linhas | sha1 875c5a7422
 from __future__ import annotations
 import hashlib
 import os
@@ -16239,7 +17800,7 @@ def install(win):
     win._doc_clean_fp = win._fingerprint()
 #### END FILE ui/file_ops.py
 
-#### FILE ui/form_labels.py | ENXUTO (sem comentarios/docstrings) | 189 linhas | sha1 8e51a59a35
+#### FILE ui/form_labels.py | ENXUTO (sem comentarios/docstrings) | 189 linhas | sha1 f7192829e0
 from __future__ import annotations
 import sys
 import traceback
@@ -16404,7 +17965,7 @@ def install(win) -> bool:
         return False
 #### END FILE ui/form_labels.py
 
-#### FILE ui/icons.py | ENXUTO (sem comentarios/docstrings) | 152 linhas | sha1 5f27519642
+#### FILE ui/icons.py | ENXUTO (sem comentarios/docstrings) | 152 linhas | sha1 5cc76c0c83
 from __future__ import annotations
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QIcon, QPainter, QPen, QPixmap, QPolygonF
@@ -16551,7 +18112,7 @@ def block_preview(block, size: int = 52) -> QPixmap:
     return pm
 #### END FILE ui/icons.py
 
-#### FILE ui/layout_manager.py | ENXUTO (sem comentarios/docstrings) | 272 linhas | sha1 e327c8683c
+#### FILE ui/layout_manager.py | ENXUTO (sem comentarios/docstrings) | 272 linhas | sha1 b1536be255
 from __future__ import annotations
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QFormLayout, QHBoxLayout, QHeaderView, QInputDialog,
@@ -16792,7 +18353,7 @@ class LayoutManagerDialog(QDialog):
         self._load(lay.name)
 #### END FILE ui/layout_manager.py
 
-#### FILE ui/legal_panels.py | ENXUTO (sem comentarios/docstrings) | 1036 linhas | sha1 c3e5a0cdd8
+#### FILE ui/legal_panels.py | ENXUTO (sem comentarios/docstrings) | 1036 linhas | sha1 25046b44dd
 from __future__ import annotations
 import math
 from PySide6.QtCore import QSignalBlocker, Qt, Signal
@@ -17743,7 +19304,7 @@ class LegalPanel(QWidget):
                   + "da norma INCRA vigente antes de certificar).")
 #### END FILE ui/legal_panels.py
 
-#### FILE ui/list_ui.py | ENXUTO (sem comentarios/docstrings) | 209 linhas | sha1 1dd13b2a86
+#### FILE ui/list_ui.py | ENXUTO (sem comentarios/docstrings) | 209 linhas | sha1 d9eae02c4c
 from __future__ import annotations
 import sys
 import traceback
@@ -17914,7 +19475,7 @@ def install(win):
     QTimer.singleShot(150, lambda: _add_menu(win))
 #### END FILE ui/list_ui.py
 
-#### FILE ui/live_basemap_ui.py | ENXUTO (sem comentarios/docstrings) | 306 linhas | sha1 c98fb263d8
+#### FILE ui/live_basemap_ui.py | ENXUTO (sem comentarios/docstrings) | 306 linhas | sha1 003539d9d3
 from __future__ import annotations
 import sys
 import traceback
@@ -18180,7 +19741,7 @@ def install(win):
         print("VitaCAD: mapa automatico indisponivel:", exc)
 #### END FILE ui/live_basemap_ui.py
 
-#### FILE ui/main_window.py | ENXUTO (sem comentarios/docstrings) | 397 linhas | sha1 e5fa9e2763
+#### FILE ui/main_window.py | ENXUTO (sem comentarios/docstrings) | 397 linhas | sha1 c1b2136042
 from __future__ import annotations
 import random
 from PySide6.QtCore import Qt
@@ -18549,7 +20110,7 @@ class VitaCADMainWindow(QMainWindow):
 AutoCAD2008MainWindow = VitaCADMainWindow
 #### END FILE ui/main_window.py
 
-#### FILE ui/main_window_assistant.py | ENXUTO (sem comentarios/docstrings) | 61 linhas | sha1 ad79ac5fa0
+#### FILE ui/main_window_assistant.py | ENXUTO (sem comentarios/docstrings) | 61 linhas | sha1 3cccf1224a
 from __future__ import annotations
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QToolBar
@@ -18601,7 +20162,7 @@ class VitaCADAssistantWindow(_Base):
 VitaCADFullWindow = VitaCADAssistantWindow
 #### END FILE ui/main_window_assistant.py
 
-#### FILE ui/main_window_dim2.py | ENXUTO (sem comentarios/docstrings) | 56 linhas | sha1 0fe511a731
+#### FILE ui/main_window_dim2.py | ENXUTO (sem comentarios/docstrings) | 56 linhas | sha1 19187c38b7
 from __future__ import annotations
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QToolBar
@@ -18648,1010 +20209,3 @@ class VitaCADDim2Window(_BaseWindow):
             self.dim2_panel.tabs.setCurrentIndex(int(i))
 VitaCADFullWindow = VitaCADDim2Window
 #### END FILE ui/main_window_dim2.py
-
-#### FILE ui/main_window_ext.py | ENXUTO (sem comentarios/docstrings) | 263 linhas | sha1 601c4040f6
-from __future__ import annotations
-import os
-from PySide6.QtCore import QUrl, Qt
-from PySide6.QtGui import QAction, QDesktopServices, QKeySequence
-from PySide6.QtWidgets import (QFileDialog, QLabel, QMenu, QMessageBox, QToolBar, QToolButton)
-import ui.main_window as _mw
-from ui.main_window_assistant import VitaCADAssistantWindow as _Base
-from core.ext_commands import CommandManagerExt
-from ui import ui_groups as G
-from ui.icons import icon
-for _n in ("CommandManagerFase4", "CommandManagerFase3", "CommandManagerDim2",
-           "CommandManagerTopo2", "CommandManagerLegal", "CommandManagerTopo", "CommandManagerEx"):
-    if hasattr(_mw, _n):
-        setattr(_mw, _n, CommandManagerExt)
-CALC_SHORTCUT = "Ctrl+Shift+K"
-class VitaCADExtWindow(_Base):
-    def __init__(self):
-        super().__init__()
-        self.setWindowTitle("VitaCAD 1.0")
-        self._calc = None
-        self._ext_menu = None
-        self._build_ext_host()
-        self._consolidate_ui()
-        self._build_util_menu()
-        self._rebuild_ext_menu()
-        self.cli.log("VitaCAD: CALC = calculadora (%s) | APPLOAD = carregar extensao | "
-                     "EXTLIST = extensoes carregadas." % CALC_SHORTCUT)
-    def _builtin_names(self):
-        import importlib
-        names = set()
-        for mod in ("core.command_manager", "core.commands_ext", "core.survey_commands",
-                    "core.legal_commands", "core.topo2_commands", "core.dimensor2_commands",
-                    "core.fase3_commands", "core.fase4_commands"):
-            try:
-                m = importlib.import_module(mod)
-            except Exception:
-                continue
-            for k, v in vars(m).items():
-                if k.endswith("ALIASES") and isinstance(v, dict):
-                    for a, b in v.items():
-                        names.add(str(a).upper())
-                        names.add(str(b).upper())
-        for _g in G.GROUPS:
-            for _t, cmds in _g["sections"]:
-                names |= set(cmds)
-        names |= {"CALC", "CAL", "APPLOAD", "AP", "EXTLIST", "EXTRELOAD", "IMPORTPTS", "EXPORTPTS"}
-        return names
-    def _build_ext_host(self):
-        from core.extensions import ExtensionHost
-        app_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        self.ext_host = ExtensionHost(
-            self.model, self.state, self.cli, refresh=self._ext_refresh, manager=self.commands,
-            builtin_names=self._builtin_names(), app_dir=app_dir, alert=self._ext_alert,
-            hooks={"begin": lambda n: self.state.begin_command(n),
-                   "end": lambda: self.state.end_command()})
-        c = self.commands
-        c.ext_host = self.ext_host
-        c.request_calc.connect(self.show_calculator)
-        c.request_appload.connect(self.appload_dialog)
-        c.request_ext_list.connect(self.ext_list)
-        c.request_ext_reload.connect(self.ext_reload)
-        n = self.ext_host.load_startup()
-        self.cli.log("Extensoes carregadas na inicializacao: %d" % n)
-    def _ext_refresh(self):
-        self.adapter.sync()
-        self._after_model_change()
-    def _ext_alert(self, msg):
-        QMessageBox.information(self, "VitaCAD - extensao", str(msg))
-    def appload_dialog(self):
-        path, _ = QFileDialog.getOpenFileName(self, "Carregar extensao", self.ext_host.user_dir,
-                                              "Extensoes Python (*.py)")
-        if not path:
-            return
-        if self.ext_host.load_file(path):
-            r = QMessageBox.question(self, "Carregar extensao",
-                                     "Carregar esta extensao automaticamente a cada inicializacao?")
-            if r == QMessageBox.StandardButton.Yes:
-                self.ext_host.add_autoload(path)
-                self.cli.log("Adicionada a inicializacao: " + path)
-        self._rebuild_ext_menu()
-    def ext_list(self):
-        lines = self.ext_host.describe()
-        if not lines:
-            self.cli.log("Nenhuma extensao carregada. Pastas: " + " | ".join(self.ext_host.search_dirs()))
-        for ln in lines:
-            self.cli.log(ln)
-    def ext_reload(self):
-        n = self.ext_host.reload_all()
-        self.cli.log("Extensoes recarregadas: %d" % n)
-        self._rebuild_ext_menu()
-    def _open_ext_folder(self):
-        os.makedirs(self.ext_host.user_dir, exist_ok=True)
-        QDesktopServices.openUrl(QUrl.fromLocalFile(self.ext_host.user_dir))
-    def show_calculator(self):
-        from ui.calculator import CalculatorDialog
-        if self._calc is None:
-            self._calc = CalculatorDialog(self)
-            self._calc.send_to_command.connect(self.cli.append_text_and_focus)
-        self._calc.show()
-        self._calc.raise_()
-        self._calc.activateWindow()
-        self.cli.prompt("Command:")
-    def _build_util_menu(self):
-        m = QMenu("&Utilitarios", self)
-        m.addAction(self._action("Calculadora cientifica (fx-82MS)", self.show_calculator,
-                                 CALC_SHORTCUT, tip="Comando: CALC", ic="properties"))
-        m.addSeparator()
-        sub = m.addMenu("&Extensoes")
-        sub.addAction(self._action("Carregar extensao... (APPLOAD)", self.appload_dialog, ic="open"))
-        sub.addAction(self._action("Recarregar extensoes (EXTRELOAD)", self.ext_reload))
-        sub.addAction(self._action("Listar extensoes (EXTLIST)", self.ext_list))
-        sub.addAction(self._action("Abrir pasta de extensoes", self._open_ext_folder, ic="open"))
-        self._ext_menu = sub.addMenu("Comandos das extensoes")
-        self._insert_before_help(m)
-    def _insert_before_help(self, menu):
-        mb = self.menuBar()
-        help_act = next((a for a in mb.actions() if a.text().replace("&", "") == "Help"), None)
-        if help_act is not None:
-            mb.insertMenu(help_act, menu)
-        else:
-            mb.addMenu(menu)
-    def _rebuild_ext_menu(self):
-        m = self._ext_menu
-        if m is None:
-            return
-        m.clear()
-        items = self.ext_host.menu_items()
-        if not items:
-            a = m.addAction("(nenhum)")
-            a.setEnabled(False)
-            return
-        subs = {}
-        for path, label, cmd, ext in items:
-            parts = [p for p in path.split("/") if p and p.lower() != "extensoes"]
-            cur = m
-            for p in parts:
-                key = (id(cur), p)
-                if key not in subs:
-                    subs[key] = cur.addMenu(p)
-                cur = subs[key]
-            cur.addAction(self._action(label, lambda c=cmd: self._run(c), tip=cmd + " [" + ext + "]"))
-    def _tool_registry(self):
-        from ui.main_window_dim2 import D2_TOOLS
-        from ui.main_window_fase3 import F3_TOOLS
-        from ui.main_window_fase4 import F4_TOOLS
-        from ui.main_window_legal import LEGAL_TOOLS
-        from ui.main_window_topo import TOPO_TOOLS
-        from ui.main_window_topo2 import T2_TOOLS
-        reg = {}
-        for lst in (TOPO_TOOLS, LEGAL_TOOLS, T2_TOOLS, D2_TOOLS, F3_TOOLS, F4_TOOLS):
-            for label, ic, cmd in lst:
-                reg[cmd] = (label, ic)
-        return reg
-    def _remove_old_ui(self):
-        removed = []
-        for tb in list(self.findChildren(QToolBar)):
-            if tb.windowTitle() in G.OLD_TOOLBARS:
-                removed += tb.actions()
-                self.removeToolBar(tb)
-                tb.deleteLater()
-        mb = self.menuBar()
-        for act in list(mb.actions()):
-            if act.text().replace("&", "") in G.OLD_MENUS:
-                if act.menu() is not None:
-                    removed += act.menu().actions()
-                    act.menu().deleteLater()
-                mb.removeAction(act)
-        for a in removed:
-            a.setShortcut(QKeySequence())
-            a.deleteLater()
-        gone = set(map(id, removed))
-        used = set()
-        for a in self.findChildren(QAction):
-            if id(a) not in gone and not a.shortcut().isEmpty():
-                used.add(a.shortcut().toString())
-        self._used_shortcuts = used
-    def _run_extra(self, cmd):
-        if cmd == "@raster":
-            if hasattr(self, "_raster_dialog"):
-                self._raster_dialog()
-        else:
-            self._run(cmd)
-    def _consolidate_ui(self):
-        self._remove_old_ui()
-        for tb in self.findChildren(QToolBar):
-            self.removeToolBarBreak(tb)
-        layout = G.build_layout(self._tool_registry())
-        first_bar = None
-        for g in layout:
-            menu = QMenu(g["menu"], self)
-            tb = QToolBar(g["bar"], self)
-            tb.setObjectName("grp_" + g["key"])
-            self.addToolBar(Qt.ToolBarArea.TopToolBarArea, tb)
-            if first_bar is None:
-                first_bar = tb
-            lbl = QLabel(" " + g["bar"] + " ")
-            lbl.setStyleSheet("color:#00D3E0;font-weight:bold;")
-            tb.addWidget(lbl)
-            for title, items in g["sections"]:
-                sub = menu.addMenu(title)
-                bmenu = QMenu(title, self)
-                for cmd, label, ic in items:
-                    tip = "%s (%s)" % (label, cmd)
-                    sub.addAction(self._action(label, lambda c=cmd: self._run(c), tip=tip, ic=ic))
-                    bmenu.addAction(self._action(label, lambda c=cmd: self._run(c), tip=tip, ic=ic))
-                btn = QToolButton()
-                btn.setText(title)
-                btn.setIcon(icon(items[0][2]))
-                btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
-                btn.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
-                btn.setMenu(bmenu)
-                btn.setToolTip(title + ": " + ", ".join(c for c, _l, _i in items))
-                tb.addWidget(btn)
-            if g["extras"]:
-                menu.addSeparator()
-                for label, cmd, ic in g["extras"]:
-                    menu.addAction(self._action(label, lambda c=cmd: self._run_extra(c), ic=ic))
-            if g["panels"]:
-                menu.addSeparator()
-                for label, sc, meth in g["panels"]:
-                    if hasattr(self, meth):
-                        menu.addAction(self._action(label, lambda m=meth: getattr(self, m)(0), sc,
-                                                    ic="layers"))
-            self._insert_before_help(menu)
-        if first_bar is not None:
-            self.insertToolBarBreak(first_bar)
-VitaCADFullWindow = VitaCADExtWindow
-#### END FILE ui/main_window_ext.py
-
-#### FILE ui/main_window_fase3.py | ENXUTO (sem comentarios/docstrings) | 82 linhas | sha1 0020093095
-from __future__ import annotations
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QTransform
-from PySide6.QtGui import QPixmap
-from PySide6.QtWidgets import QToolBar
-import ui.main_window as _mw
-from ui.main_window_dim2 import VitaCADDim2Window as _BaseWindow
-from core.fase3_commands import CommandManagerFase3
-from model.cad_model_fase3 import CADModelFase3
-for _n in ("CADModelDim2", "CADModelTopo2", "CADModelLegal", "CADModelTopo", "CADModelEx"):
-    if hasattr(_mw, _n):
-        setattr(_mw, _n, CADModelFase3)
-for _n in ("CommandManagerDim2", "CommandManagerTopo2", "CommandManagerLegal",
-           "CommandManagerTopo", "CommandManagerEx"):
-    if hasattr(_mw, _n):
-        setattr(_mw, _n, CommandManagerFase3)
-from ui.fase3_panels import Fase3Panel
-F3_TOOLS = [("Espiral / Clothoid", "arc", "ESPIRAL"),
-            ("Superelevacao", "polyline", "SUPERELEV"),
-            ("Intersecao viaria", "offset", "INTERSEC"),
-            ("Caderneta eletronica", "open", "CADERNETA"),
-            ("Descarregamento", "save", "DESCARREGAR"),
-            ("Suavizar curvas", "hatch", "SUAVIZAR"),
-            ("Estilo de cota", "dim", "DIMSTYLE"),
-            ("Mosaico de tiles", "blocks", "MOSAICO"),
-            ("Fila SIGEF / ONR", "layers", "SIGEF"),
-            ("DXF R2000", "save", "DXF2000")]
-class VitaCADFase3Window(_BaseWindow):
-    def __init__(self):
-        super().__init__()
-        self.setWindowTitle("VitaCAD 1.0 - CAD + Topografia + Engenharia Legal")
-        self._tile_items = {}
-        self.fase3_panel = Fase3Panel(self.model, self.adapter, self.commands,
-                                      self.viewport, self)
-        self.tabs.addTab(self.fase3_panel, "Fase3")
-        self.fase3_panel.changed.connect(self._after_model_change)
-        if hasattr(self.commands, "request_fase3"):
-            self.commands.request_fase3.connect(self._show_f3)
-        tb = QToolBar("Fase3", self)
-        self.addToolBar(Qt.ToolBarArea.TopToolBarArea, tb)
-        m = self.menuBar().addMenu("Fase &3")
-        for label, ic, cmd in F3_TOOLS:
-            tb.addAction(self._action(label, lambda c=cmd: self._run(c), tip=label, ic=ic))
-            m.addAction(self._action(label, lambda c=cmd: self._run(c), ic=ic))
-        m.addSeparator()
-        m.addAction(self._action("Painel Fase 3", lambda: self._show_f3(0), "Ctrl+8", ic="layers"))
-        self.cli.log("VitaCAD FASE 3: ESPIRAL SUPERELEV INTERSEC CADERNETA DESCARREGAR "
-                     "SUAVIZAR DIMSTYLE MOSAICO SIGEF DXF2000")
-    def _show_f3(self, i):
-        self.dock_left.show()
-        self.tabs.setCurrentWidget(self.fase3_panel)
-        if 0 <= int(i) < self.fase3_panel.tabs.count():
-            self.fase3_panel.tabs.setCurrentIndex(int(i))
-    def place_tile(self, data, affine, name):
-        pm = QPixmap()
-        if not pm.loadFromData(data):
-            return False
-        item = self.scene.addPixmap(pm)
-        item.setTransform(QTransform(affine["m11"], affine["m12"],
-                                     affine["m21"], affine["m22"],
-                                     affine["dx"], affine["dy"]))
-        item.setZValue(-20.0)
-        item.setOpacity(0.85)
-        old = self._tile_items.pop(name, None)
-        if old is not None:
-            self.scene.removeItem(old)
-        self._tile_items[name] = item
-        self.viewport.viewport().update()
-        return True
-VitaCADFullWindow = VitaCADFase3Window
-#### END FILE ui/main_window_fase3.py
-
-#### FILE ui/main_window_fase4.py | ENXUTO (sem comentarios/docstrings) | 87 linhas | sha1 32bbe60cb0
-from __future__ import annotations
-from PySide6.QtCore import QPointF, Qt
-from PySide6.QtGui import QBrush, QColor, QPainterPath, QPen
-from PySide6.QtWidgets import QToolBar
-import ui.main_window as _mw
-from ui.main_window_fase3 import VitaCADFase3Window as _BaseWindow
-from core.fase4_commands import CommandManagerFase4
-from model.cad_model_fase4 import CADModelFase4
-for _n in ("CADModelFase3", "CADModelDim2", "CADModelTopo2", "CADModelLegal",
-           "CADModelTopo", "CADModelEx"):
-    if hasattr(_mw, _n):
-        setattr(_mw, _n, CADModelFase4)
-for _n in ("CommandManagerFase3", "CommandManagerDim2", "CommandManagerTopo2",
-           "CommandManagerLegal", "CommandManagerTopo", "CommandManagerEx"):
-    if hasattr(_mw, _n):
-        setattr(_mw, _n, CommandManagerFase4)
-from ui.fase4_panels import Fase4Panel
-F4_TOOLS = [("Layout / Paper Space", "save", "LAYOUT"),
-            ("Plotar PDF", "save", "PLOT"),
-            ("Cota angular", "dim", "DAN"),
-            ("Cota continua", "dim", "DCO"),
-            ("Cota de base", "dim", "DBA"),
-            ("Cota ordenada", "dim", "DOR"),
-            ("Hachura ANSI/ISO", "hatch", "HPATTERN"),
-            ("MTEXT", "properties", "MTEXT"),
-            ("Tabela", "blocks", "TABLE"),
-            ("Nuvem de pontos", "layers", "CLOUD"),
-            ("Historico / Macro", "undo", "UNDOHIST"),
-            ("DXF nativo (DIMSTYLE)", "save", "DXFNATIVE")]
-class VitaCADFase4Window(_BaseWindow):
-    def __init__(self):
-        super().__init__()
-        self.setWindowTitle("VitaCAD 1.0 - CAD + Topografia + Engenharia Legal")
-        self._cloud_items = {}
-        self.fase4_panel = Fase4Panel(self.model, self.adapter, self.commands,
-                                      self.viewport, self)
-        self.tabs.addTab(self.fase4_panel, "Fase4")
-        self.fase4_panel.changed.connect(self._after_model_change)
-        if hasattr(self.commands, "request_fase4"):
-            self.commands.request_fase4.connect(self._show_f4)
-        tb = QToolBar("Fase4", self)
-        self.addToolBar(Qt.ToolBarArea.TopToolBarArea, tb)
-        m = self.menuBar().addMenu("Fase &4")
-        for label, ic, cmd in F4_TOOLS:
-            tb.addAction(self._action(label, lambda c=cmd: self._run(c), tip=label, ic=ic))
-            m.addAction(self._action(label, lambda c=cmd: self._run(c), ic=ic))
-        m.addSeparator()
-        m.addAction(self._action("Painel Fase 4", lambda: self._show_f4(0), "Ctrl+9", ic="layers"))
-        self.cli.log("VitaCAD FASE 4: LAYOUT PLOT DAN DCO DBA DOR HPATTERN MTEXT "
-                     "TABLE CLOUD UNDOHIST DXFNATIVE")
-    def _show_f4(self, i):
-        self.dock_left.show()
-        self.tabs.setCurrentWidget(self.fase4_panel)
-        self.fase4_panel.show_tab(int(i))
-    def place_cloud(self, pts, name, size=0.6):
-        path = QPainterPath()
-        s = max(0.02, float(size))
-        for p in pts:
-            x, y = p[0], p[1]
-            path.moveTo(x - s, y)
-            path.lineTo(x + s, y)
-            path.moveTo(x, y - s)
-            path.lineTo(x, y + s)
-        pen = QPen(QColor("#7A8290"), 1)
-        pen.setCosmetic(True)
-        item = self.scene.addPath(path, pen)
-        item.setZValue(-5.0)
-        old = self._cloud_items.pop(name, None)
-        if old is not None:
-            self.scene.removeItem(old)
-        self._cloud_items[name] = item
-        self.viewport.viewport().update()
-        return len(pts)
-VitaCADFullWindow = VitaCADFase4Window
-#### END FILE ui/main_window_fase4.py
-
-#### FILE ui/main_window_legal.py | ENXUTO (sem comentarios/docstrings) | 85 linhas | sha1 2dc0e15786
-from __future__ import annotations
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QToolBar
-import ui.main_window as _mw
-from ui.main_window_topo import VitaCADTopoWindow as _BaseWindow
-from core.legal_commands import CommandManagerLegal
-from model.cad_model_legal import CADModelLegal
-from ui.legal_panels import TABS, LegalPanel
-_MODEL_NAMES = ("CADModelTopo", "CADModelEx")
-_CMD_NAMES = ("CommandManagerTopo", "CommandManagerEx")
-_ORIG = {}
-for _n in _MODEL_NAMES:
-    if hasattr(_mw, _n):
-        _ORIG[_n] = getattr(_mw, _n)
-        setattr(_mw, _n, CADModelLegal)
-for _n in _CMD_NAMES:
-    if hasattr(_mw, _n):
-        _ORIG[_n] = getattr(_mw, _n)
-        setattr(_mw, _n, CommandManagerLegal)
-LEGAL_TOOLS = [("LerMemo / Restituicao", "properties", "LERMEMO"),
-               ("Fechamento", "dim", "FECHA"),
-               ("Sobreposicao / Gaps", "hatch", "SOBREPOE"),
-               ("Desmembramento", "offset", "DESMEM"),
-               ("Laudo comparativo", "copy", "LAUDO"),
-               ("SIG Cartorial", "layers", "SIG"),
-               ("Memorial descritivo", "save", "MEMORIALOUT"),
-               ("Roteiro perimetrico", "polyline", "ROTEIRO"),
-               ("Planilha ODS (SIGEF)", "save", "ODSOUT"),
-               ("KML / KMZ", "open", "KMLOUT"),
-               ("Locacao / Stakeout", "move", "LOCACAO"),
-               ("Transposicao de fuso", "zoom", "FUSO"),
-               ("SGL local", "rect", "SGL"),
-               ("Nivel. trigonometrico", "line", "NIVELTRIG"),
-               ("Roteiro no comando", "trim", "PERIMAZ")]
-class VitaCADLegalWindow(_BaseWindow):
-    def __init__(self):
-        super().__init__()
-        self.setWindowTitle("VitaCAD 1.0 - CAD 2D + Topografia + Analise Registral")
-        self.legal_panel = LegalPanel(self.model, self.adapter, self.commands, self.viewport)
-        self.tabs.addTab(self.legal_panel, "Legal")
-        self.legal_panel.changed.connect(self._after_model_change)
-        self.legal_panel.changed.connect(self.legal_panel.refresh_sig)
-        if hasattr(self.commands, "request_legal"):
-            self.commands.request_legal.connect(self._show_legal)
-        self._build_legal_toolbar()
-        self._build_legal_menu()
-        self.cli.log("VitaCAD LEGAL ativo: LERMEMO FECHA SOBREPOE DESMEM LAUDO SIG "
-                     "MEMORIALOUT ROTEIRO ODSOUT KMLOUT LOCACAO FUSO SGL NIVELTRIG PERIMAZ")
-    def _show_legal(self, index):
-        self.dock_left.show()
-        self.tabs.setCurrentWidget(self.legal_panel)
-        self.legal_panel.show_tab(int(index))
-    def _build_legal_toolbar(self):
-        tb = QToolBar("Legal", self)
-        self.addToolBar(Qt.ToolBarArea.TopToolBarArea, tb)
-        for label, ic, cmd in LEGAL_TOOLS:
-            tb.addAction(self._action(label, lambda c=cmd: self._run(c),
-                                      tip=label + " (" + cmd + ")", ic=ic))
-    def _build_legal_menu(self):
-        m = self.menuBar().addMenu("&Legal")
-        for label, ic, cmd in LEGAL_TOOLS:
-            m.addAction(self._action(label, lambda c=cmd: self._run(c), ic=ic))
-        m.addSeparator()
-        m.addAction(self._action("Painel Legal", lambda: self._show_legal(0), "Ctrl+5", ic="layers"))
-        m.addAction(self._action("Sobre o modulo Legal", lambda: self.cli.log(
-            "VitaCAD LEGAL: restituicao perimetral (LerMemo), fechamento, sobreposicao/gaps, "
-            "desmembramento, laudo, SIG cartorial, ODS/KML/DOCX/PDF, locacao e geodesia.")))
-AutoCAD2008LegalWindow = VitaCADLegalWindow
-#### END FILE ui/main_window_legal.py
-
-#### FILE ui/main_window_topo.py | ENXUTO (sem comentarios/docstrings) | 72 linhas | sha1 571d815299
-from __future__ import annotations
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QToolBar
-from ui.icons import icon
-from ui.main_window import VitaCADMainWindow
-from ui.topo_panels import TABS, TopoPanel
-TOPO_TOOLS = [("Pontos", "properties", "TOPO"), ("Poligonal", "polyline", "POLIG"),
-              ("Nivelamento", "dim", "NIVEL"), ("Areas", "rect", "AREA"),
-              ("Divisao", "offset", "DIVAREA"), ("Curvas de nivel", "hatch", "CURVAS"),
-              ("Perfil", "line", "PERFIL"), ("Secoes", "trim", "SECAO"),
-              ("Volume", "blocks", "VOLUME"), ("Curva H", "arc", "CURVAH"),
-              ("Curva V", "polyline", "CURVAV"), ("UTM", "zoom", "UTM"),
-              ("Helmert", "move", "HELMERT"), ("Quantitativos", "layers", "QUANT"),
-              ("Memorial", "save", "MEMORIAL")]
-class VitaCADTopoWindow(VitaCADMainWindow):
-    def __init__(self):
-        super().__init__()
-        self.setWindowTitle("VitaCAD 1.0 - CAD 2D + Topografia + Quantitativos")
-        self.topo_panel = TopoPanel(self.model, self.adapter, self.commands, self.viewport)
-        self.tabs.addTab(self.topo_panel, "Topo")
-        self.topo_panel.changed.connect(self._after_model_change)
-        self.topo_panel.changed.connect(self.topo_panel.refresh_points)
-        self.commands.request_topo.connect(self._show_topo)
-        self.commands.request_import_points.connect(lambda: self._import_pts())
-        self.commands.request_export_points.connect(lambda: self._export_pts())
-        self._build_topo_toolbar()
-        self._build_topo_menu()
-        self.cli.log("VitaCAD Topo ativo: PT POLIG NIVEL AREA DIVAREA CURVAS PERFIL SECAO "
-                     "VOLUME CURVAH CURVAV UTM HELMERT QUANT MEMORIAL QUADRO")
-    def _show_topo(self, index):
-        self.dock_left.show()
-        self.tabs.setCurrentWidget(self.topo_panel)
-        self.topo_panel.show_tab(int(index))
-    def _import_pts(self):
-        self._show_topo(0)
-        self.topo_panel._pt_import()
-    def _export_pts(self):
-        self._show_topo(0)
-        self.topo_panel._pt_export()
-    def _build_topo_toolbar(self):
-        tb = QToolBar("Topo", self)
-        self.addToolBar(Qt.ToolBarArea.TopToolBarArea, tb)
-        for label, ic, cmd in TOPO_TOOLS:
-            tb.addAction(self._action(label, lambda c=cmd: self._run(c),
-                                      tip=label + " (" + cmd + ")", ic=ic))
-    def _build_topo_menu(self):
-        mb = self.menuBar()
-        m = mb.addMenu("Topo&grafia")
-        for label, ic, cmd in TOPO_TOOLS:
-            m.addAction(self._action(label, lambda c=cmd: self._run(c), ic=ic))
-        m.addSeparator()
-        m.addAction(self._action("Importar caderneta...", lambda: self._run("IMPORTPTS"), ic="open"))
-        m.addAction(self._action("Exportar pontos...", lambda: self._run("EXPORTPTS"), ic="save"))
-        m.addSeparator()
-        m.addAction(self._action("Painel Topo", lambda: self._show_topo(0), "Ctrl+4", ic="layers"))
-        m.addAction(self._action("Sobre o modulo Topo", lambda: self.cli.log(
-            "VitaCAD Topo: poligonais, nivelamento, areas/divisao, MDT/curvas, perfil/secoes, "
-            "volumes, curvas H/V, UTM/Helmert, quantitativos e memorial.")))
-AutoCAD2008TopoWindow = VitaCADTopoWindow
-#### END FILE ui/main_window_topo.py
-
-#### FILE ui/main_window_topo2.py | ENXUTO (sem comentarios/docstrings) | 108 linhas | sha1 7856f1387c
-from __future__ import annotations
-import os
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QTransform
-from PySide6.QtGui import QPixmap
-from PySide6.QtWidgets import QFileDialog, QToolBar
-import ui.main_window as _mw
-from ui.main_window_legal import VitaCADLegalWindow as _BaseWindow
-from core.topo2_commands import CommandManagerTopo2
-from model.cad_model_topo2 import CADModelTopo2
-for _n in ("CADModelLegal", "CADModelTopo", "CADModelEx"):
-    if hasattr(_mw, _n):
-        setattr(_mw, _n, CADModelTopo2)
-for _n in ("CommandManagerLegal", "CommandManagerTopo", "CommandManagerEx"):
-    if hasattr(_mw, _n):
-        setattr(_mw, _n, CommandManagerTopo2)
-from ui.topo2_panels import Topo2Panel
-T2_TOOLS = [("Multilinha", "polyline", "MLINE"), ("Taludes", "hatch", "TALUDE"),
-            ("Fillet", "arc", "FILLET"), ("Alinhar", "move", "ALIGN"),
-            ("Esticar", "extend", "STRETCH"), ("Escalar", "offset", "SC"),
-            ("Igualar props", "properties", "MA"), ("Breaklines", "line", "BREAKLINE"),
-            ("Declividade", "hatch", "DECLIV"), ("Hipsometrico", "layers", "HIPSO"),
-            ("Inundacao", "circle", "INUNDA"), ("Volume 2 MDT", "blocks", "VOL2MDT"),
-            ("Plato", "rect", "PLATO"), ("Arruamento", "polyline", "ARRU"),
-            ("Loteamento", "blocks", "LOTE"), ("Prancha INCRA", "save", "FOLHA"),
-            ("Situacao", "zoom", "SITUACAO"), ("Raster", "open", "RASTER")]
-class VitaCADTopo2Window(_BaseWindow):
-    def __init__(self):
-        super().__init__()
-        self.setWindowTitle("VitaCAD 1.0 - CAD 2D + Topografia + Analise Registral")
-        self._raster_items = {}
-        self.topo2_panel = Topo2Panel(self.model, self.adapter, self.commands,
-                                      self.viewport, self)
-        self.tabs.addTab(self.topo2_panel, "Topo2")
-        self.topo2_panel.changed.connect(self._after_model_change)
-        if hasattr(self.commands, "request_topo2"):
-            self.commands.request_topo2.connect(self._show_topo2)
-        tb = QToolBar("Topo2", self)
-        self.addToolBar(Qt.ToolBarArea.TopToolBarArea, tb)
-        m = self.menuBar().addMenu("Topo &2")
-        for label, ic, cmd in T2_TOOLS:
-            act = self._action(label, lambda c=cmd: self._run(c), tip=label, ic=ic)
-            tb.addAction(act)
-            m.addAction(self._action(label, lambda c=cmd: self._run(c), ic=ic))
-        m.addSeparator()
-        m.addAction(self._action("Inserir imagem georreferenciada...", self._raster_dialog, ic="open"))
-        m.addAction(self._action("Painel Topo2", lambda: self._show_topo2(0), "Ctrl+6", ic="layers"))
-        self.cli.log("VitaCAD TOPO2 ativo: MLINE TALUDE FILLET ALIGN STRETCH SC MA DECLIV "
-                     "HIPSO INUNDA VOL2MDT PLATO ARRU LOTE FOLHA SITUACAO RASTER")
-    def _show_topo2(self, i):
-        self.dock_left.show()
-        self.tabs.setCurrentWidget(self.topo2_panel)
-        self.topo2_panel.show_tab(int(i))
-    def _raster_dialog(self):
-        path, _ = QFileDialog.getOpenFileName(self, "VitaCAD - Imagem", "",
-                                              "Imagens (*.tif *.tiff *.jpg *.jpeg *.png *.bmp)")
-        if path:
-            msg = self.add_raster(path, 1.0, 0.0, 0.0, True, 0.8)
-            self.cli.log(msg)
-        self.viewport.setFocus()
-    def add_raster(self, path, pixel=1.0, xmin=0.0, ymax=0.0, use_world=True, opacity=0.8):
-        from core import raster as R
-        if not os.path.isfile(path):
-            return "Arquivo nao encontrado: " + path
-        pm = QPixmap(path)
-        if pm.isNull():
-            return "Falha ao carregar imagem: " + path
-        w = None
-        wp = R.world_path(path)
-        if use_world and os.path.isfile(wp):
-            w = R.read_world(wp)
-            src = "world file " + os.path.basename(wp)
-        else:
-            w = R.world_from_bounds(pm.width(), pm.height(), xmin, ymax, pixel)
-            src = "parametros manuais"
-        item = self.scene.addPixmap(pm)
-        a, d, b, e, c, f = R.transform_tuple(w)
-        item.setTransform(QTransform(a, d, b, e, c, f))
-        item.setOpacity(max(0.05, min(1.0, float(opacity))))
-        item.setZValue(-10.0)
-        name = os.path.basename(path)
-        old = self._raster_items.pop(name, None)
-        if old is not None:
-            self.scene.removeItem(old)
-        self._raster_items[name] = item
-        self.model.rasters[name] = {"path": path, "world": w,
-                                    "ncols": pm.width(), "nrows": pm.height()}
-        fp = R.footprint(w, pm.width(), pm.height())
-        self.adapter.add(self.model.draw_poly_on("PRANCHA_SITUACAO", fp, True))
-        self.viewport.viewport().update()
-        return ("Raster " + name + " inserido (" + src + "). "
-                + str(pm.width()) + "x" + str(pm.height()) + " px | pixel "
-                + f"{w['A']:.4f}" + " m")
-AutoCAD2008Topo2Window = VitaCADTopo2Window
-#### END FILE ui/main_window_topo2.py
-
-#### FILE ui/osnap_ui.py | ENXUTO (sem comentarios/docstrings) | 276 linhas | sha1 0678219817
-from __future__ import annotations
-import sys
-import traceback
-from PySide6.QtCore import QEvent, QObject, QPoint, QPointF, QSettings, Qt
-from PySide6.QtWidgets import (QCheckBox, QDialog, QGridLayout, QHBoxLayout, QLabel, QMenu, QPushButton, QVBoxLayout)
-from core import osnap_ext as X
-from core import osnap_ops as O
-ALIASES = {"OSNAP", "OS"}
-OSMODE_ALIASES = {"OSMODE"}
-ARROW_ZONE = 20
-def hit_arrow(x, width, zone=ARROW_ZONE):
-    return width > 2 * zone and x >= width - zone
-class _Store:
-    def __init__(self):
-        self.q = QSettings("VitaCAD", "VitaCAD")
-    def get(self, key, default=None):
-        try:
-            v = self.q.value(key, default)
-            return default if v is None else v
-        except Exception:
-            return default
-    def set(self, key, value):
-        try:
-            self.q.setValue(key, value)
-        except Exception:
-            pass
-class _ArrowFilter(QObject):
-    def __init__(self, ctl, btn):
-        super().__init__(btn)
-        self.ctl, self.btn = ctl, btn
-    def eventFilter(self, obj, ev):
-        try:
-            if ev.type() == QEvent.Type.MouseButtonPress and ev.button() == Qt.MouseButton.LeftButton:
-                if hit_arrow(ev.position().x(), obj.width()):
-                    self.ctl.popup_at(obj)
-                    return True
-        except Exception:
-            sys.stderr.write(traceback.format_exc())
-        return False
-class OsnapController:
-    def __init__(self, win, store=None):
-        self.win = win
-        self.state = win.state
-        self.store = store or _Store()
-        self.menu = None
-    def _log(self, msg):
-        try:
-            self.win.cli.log(msg)
-        except Exception:
-            print(msg)
-    def load(self):
-        modes = O.loads(self.store.get("snap/modes", None), O.DEFAULT)
-        on = str(self.store.get("snap/on", "true")).lower() not in ("false", "0", "no")
-        self.state.osnap_modes = modes
-        self.state.osnap = on
-    def save(self, *_a):
-        self.store.set("snap/modes", O.dumps(self.state.osnap_modes))
-        self.store.set("snap/on", "true" if self.state.osnap else "false")
-    def modes(self):
-        return O.normalize(self.state.osnap_modes)
-    def set_modes(self, modes, announce=True):
-        self.state.osnap_modes = O.normalize(modes)
-        self.save()
-        if announce:
-            self._log(O.describe(self.state.osnap_modes, self.state.osnap))
-    def toggle_mode(self, key, on):
-        cur = set(self.modes())
-        (cur.add if on else cur.discard)(key)
-        self.set_modes(cur, announce=False)
-        if on and not self.state.osnap:
-            self.state.osnap = True
-        self.save()
-    def set_master(self, on):
-        self.state.osnap = bool(on)
-        self.save()
-    def command(self, name, arg=""):
-        words = (arg or "").split()
-        try:
-            if name == "OSMODE":
-                if not words:
-                    self._log(O.describe(self.modes(), self.state.osnap))
-                    return
-                modes, on = O.osmode_to_modes(int(float(words[0])))
-                self.state.osnap_modes = modes
-                self.state.osnap = on
-                self.save()
-                self._log(O.describe(modes, on))
-            elif not words:
-                self.open_dialog()
-            elif words[0].upper() in ("ON", "LIGAR"):
-                self.set_master(True)
-                self._log(O.describe(self.modes(), True))
-            elif words[0].upper() in ("OFF", "DESLIGAR"):
-                self.set_master(False)
-                self._log(O.describe(self.modes(), False))
-            else:
-                self.set_modes(O.parse_words(words))
-                if self.modes() and not self.state.osnap:
-                    self.set_master(True)
-        except ValueError as exc:
-            self._log("OSNAP: %s" % exc)
-    def fill_menu(self, menu):
-        menu.clear()
-        cur = set(self.modes())
-        a = menu.addAction("Snap de objeto ligado (F3)")
-        a.setCheckable(True)
-        a.setChecked(bool(self.state.osnap))
-        a.triggered.connect(lambda checked=False: self.set_master(bool(checked)))
-        menu.addSeparator()
-        for key, bit, pt, en, ab, needs, desc in O.MODES:
-            act = menu.addAction("%s  (%s)%s" % (pt, ab, "  *" if needs else ""))
-            act.setCheckable(True)
-            act.setChecked(key in cur)
-            try:
-                act.setToolTip(desc + (" - usa o ultimo ponto clicado" if needs else ""))
-            except Exception:
-                pass
-            act.triggered.connect(lambda checked=False, k=key: self.toggle_mode(k, bool(checked)))
-        menu.addSeparator()
-        for text, modes in (("Selecionar todos", O.KEYS), ("Limpar todos", ()), ("Padrao", O.DEFAULT),
-                            ("Topografia", O.PRESETS["topografia"])):
-            menu.addAction(text).triggered.connect(lambda checked=False, m=modes: self.set_modes(m))
-        menu.addSeparator()
-        menu.addAction("Configuracoes de snap de objeto...").triggered.connect(lambda checked=False: self.open_dialog())
-    def build_menu(self):
-        if self.menu is None:
-            self.menu = QMenu(self.win)
-            self.menu.aboutToShow.connect(lambda: self.fill_menu(self.menu))
-        self.fill_menu(self.menu)
-        return self.menu
-    def popup_at(self, widget, above=True):
-        m = self.build_menu()
-        try:
-            h = m.sizeHint().height()
-            m.exec(widget.mapToGlobal(QPoint(0, -h if above else widget.height())))
-        except Exception:
-            sys.stderr.write(traceback.format_exc())
-    def open_dialog(self):
-        OsnapDialog(self).exec()
-class OsnapDialog(QDialog):
-    def __init__(self, ctl):
-        super().__init__(ctl.win)
-        self.ctl = ctl
-        self.setWindowTitle("Configuracoes de snap de objeto")
-        self.boxes = {}
-        grid = QGridLayout()
-        cur = set(ctl.modes())
-        for i, (key, bit, pt, en, ab, needs, desc) in enumerate(O.MODES):
-            cb = QCheckBox("%s (%s)%s" % (pt, ab, " *" if needs else ""))
-            cb.setChecked(key in cur)
-            cb.setToolTip(desc + (" - usa o ultimo ponto clicado" if needs else ""))
-            self.boxes[key] = cb
-            grid.addWidget(cb, i // 2, i % 2)
-        self.master = QCheckBox("Snap de objeto ligado (F3)")
-        self.master.setChecked(bool(ctl.state.osnap))
-        row = QHBoxLayout()
-        for text, modes in (("Todos", O.KEYS), ("Nenhum", ()), ("Padrao", O.DEFAULT), ("Topografia", O.PRESETS["topografia"])):
-            b = QPushButton(text)
-            b.clicked.connect(lambda checked=False, m=modes: self._preset(m))
-            row.addWidget(b)
-        note = QLabel("* Perpendicular e tangente usam o ultimo ponto clicado do comando em andamento.")
-        note.setWordWrap(True)
-        ok, cancel = QPushButton("OK"), QPushButton("Cancelar")
-        ok.clicked.connect(self._ok)
-        cancel.clicked.connect(self.reject)
-        bar = QHBoxLayout()
-        bar.addStretch(1)
-        bar.addWidget(ok)
-        bar.addWidget(cancel)
-        lay = QVBoxLayout(self)
-        lay.addWidget(self.master)
-        lay.addLayout(grid)
-        lay.addLayout(row)
-        lay.addWidget(note)
-        lay.addLayout(bar)
-    def _preset(self, modes):
-        s = set(modes)
-        for k, cb in self.boxes.items():
-            cb.setChecked(k in s)
-    def _ok(self):
-        self.ctl.set_modes([k for k, cb in self.boxes.items() if cb.isChecked()], announce=False)
-        self.ctl.set_master(self.master.isChecked())
-        self.ctl._log(O.describe(self.ctl.modes(), self.ctl.state.osnap))
-        self.accept()
-def _find_menu(win, name):
-    for act in win.menuBar().actions():
-        if act.text().replace("&", "").strip().lower() == name and act.menu() is not None:
-            return act.menu()
-    return None
-def install(win):
-    if getattr(win, "osnap_ctl", None) is not None:
-        return
-    try:
-        import cad_viewport as CV
-        ctl = win.osnap_ctl = OsnapController(win)
-        ctl.load()
-        CV.OSNAP_LABELS.update({"tangent": "Tangente", "insertion": "Insercao", "node": "No",
-                                "perpendicular": "Perpendicular", "nearest": "Mais proximo",
-                                "intersection": "Intersecao"})
-        win.viewport.set_osnap_provider(X.make_provider(win.model, win.state, CV.OsnapHit, QPointF))
-        win.state.changed.connect(lambda name, _v: ctl.save() if name in ("osnap", "osnap_modes") else None)
-        btn = getattr(win, "status", None) and win.status.buttons.get("osnap")
-        if btn is not None:
-            btn.setText("OSNAP \u25be")
-            btn.setToolTip("Snap de objeto (F3). Clique na seta \u25be ou com o botao direito: escolher modos")
-            btn.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
-            btn.customContextMenuRequested.connect(lambda _p, b=btn: ctl.popup_at(b))
-            flt = _ArrowFilter(ctl, btn)
-            btn.installEventFilter(flt)
-            btn._arrow_filter = flt
-        view = _find_menu(win, "view")
-        if view is not None:
-            view.addSeparator()
-            view.addAction("Configuracoes de snap de objeto...").triggered.connect(lambda checked=False: ctl.open_dialog())
-        cm = win.commands
-        orig = cm.start
-        def start(token, _o=orig):
-            parts = (token or "").strip().split(None, 1)
-            if parts and (parts[0].upper() in ALIASES or parts[0].upper() in OSMODE_ALIASES):
-                ctl.command(parts[0].upper(), parts[1] if len(parts) > 1 else "")
-                return
-            _o(token)
-        cm.start = start
-    except Exception as exc:
-        sys.stderr.write(traceback.format_exc())
-        print("VitaCAD: controle de OSNAP indisponivel:", exc)
-#### END FILE ui/osnap_ui.py
-
-#### FILE ui/panel_names.py | ENXUTO (sem comentarios/docstrings) | 189 linhas | sha1 56abaaabec
-from __future__ import annotations
-import sys
-import traceback
-import types
-import unicodedata
-CAD = "CAD Avan\u00e7ado"
-TAB_NAMES = (
-    ("topo_panel", "Topo", "Topografia"),
-    ("legal_panel", "Legal", "Legal e Memorial"),
-    ("topo2_panel", "Topo2", "Terreno e Lotes"),
-    ("dim2_panel", "Legal2", "Dimensor Legal"),
-    ("fase3_panel", "Fase3", "Campo e Vias"),
-    ("fase4_panel", "Fase4", CAD),
-    ("assistant_panel", "IA", "Assistente"),
-)
-HEADERS = {
-    "VITACAD TOPO - FASE 2": "VITACAD - TERRENO E LOTES",
-    "VITACAD DIMENSOR - FASE 2": "VITACAD - DIMENSOR LEGAL",
-    "VITACAD - FASE 3": "VITACAD - CAMPO E VIAS",
-    "VITACAD - FASE 4": "VITACAD - CAD AVAN\u00c7ADO",
-}
-PANEL_ACTIONS = {
-    "Painel Topo": "Painel Topografia",
-    "Painel Topo 2": "Painel Terreno e Lotes",
-    "Painel Topo2": "Painel Terreno e Lotes",
-    "Painel Legal": "Painel Legal e Memorial",
-    "Painel Dimensor": "Painel Dimensor Legal",
-    "Painel Legal2": "Painel Dimensor Legal",
-    "Painel Campo / Vias": "Painel Campo e Vias",
-    "Painel Fase 3": "Painel Campo e Vias",
-    "Painel CAD avancado": "Painel " + CAD,
-    "Painel Fase 4": "Painel " + CAD,
-}
-GROUP_MENU = ("cad avancado", "CAD A&van\u00e7ado")
-GROUP_BAR = ("grp_cad", "CAD avancado", " " + CAD + " ")
-NEW_ALIASES = (
-    ("core.fase3_commands", "F3_ALIASES", "CAMPOVIAS", "PANEL"),
-    ("core.fase4_commands", "F4_ALIASES", "CADAVANCADO", "PANEL"),
-)
-DIAG_NAME = "NOMESDIAG"
-def _norm(text):
-    s = unicodedata.normalize("NFKD", str(text).replace("&", ""))
-    return s.encode("ascii", "ignore").decode("ascii").strip().lower()
-def _qt():
-    from PySide6.QtGui import QAction
-    from PySide6.QtWidgets import QLabel, QToolBar
-    return types.SimpleNamespace(QAction=QAction, QLabel=QLabel, QToolBar=QToolBar)
-def rename_tabs(win):
-    rep = []
-    tabs = getattr(win, "tabs", None)
-    for attr, old, new in TAB_NAMES:
-        panel = getattr(win, attr, None)
-        if tabs is None or panel is None:
-            rep.append(("aba", attr, old, new, "AUSENTE"))
-            continue
-        idx = tabs.indexOf(panel)
-        if idx < 0:
-            rep.append(("aba", attr, old, new, "FORA_DAS_ABAS"))
-            continue
-        cur = tabs.tabText(idx)
-        if cur == new:
-            rep.append(("aba", attr, cur, new, "JA_APLICADO"))
-        else:
-            tabs.setTabText(idx, new)
-            rep.append(("aba", attr, cur, new, "RENOMEADO"))
-    return rep
-def rename_headers(win, q):
-    rep = []
-    for attr, _old, _new in TAB_NAMES:
-        panel = getattr(win, attr, None)
-        if panel is None:
-            continue
-        for lb in panel.findChildren(q.QLabel):
-            t = lb.text()
-            if t in HEADERS:
-                lb.setText(HEADERS[t])
-                rep.append(("titulo", attr, t, HEADERS[t], "RENOMEADO"))
-    return rep
-def rename_actions(win, q):
-    rep = []
-    for act in win.findChildren(q.QAction):
-        t = act.text()
-        if t in PANEL_ACTIONS:
-            act.setText(PANEL_ACTIONS[t])
-            rep.append(("menu", "painel", t, PANEL_ACTIONS[t], "RENOMEADO"))
-    return rep
-def rename_group(win, q):
-    rep = []
-    for act in win.menuBar().actions():
-        if _norm(act.text()) == GROUP_MENU[0] and act.text() != GROUP_MENU[1]:
-            old = act.text()
-            act.setText(GROUP_MENU[1])
-            rep.append(("menu", "grupo", old, GROUP_MENU[1], "RENOMEADO"))
-    tb = win.findChild(q.QToolBar, GROUP_BAR[0])
-    if tb is not None:
-        if tb.windowTitle() != CAD:
-            old = tb.windowTitle()
-            tb.setWindowTitle(CAD)
-            rep.append(("barra", GROUP_BAR[0], old, CAD, "RENOMEADO"))
-        for lb in tb.findChildren(q.QLabel):
-            if lb.text().strip() == GROUP_BAR[1]:
-                lb.setText(GROUP_BAR[2])
-                rep.append(("barra", "rotulo", GROUP_BAR[1], GROUP_BAR[2], "RENOMEADO"))
-    return rep
-def add_aliases(tables=None):
-    import importlib
-    rep = []
-    for mod, var, alias, target in NEW_ALIASES:
-        try:
-            tab = tables[(mod, var)] if tables else getattr(importlib.import_module(mod), var)
-        except Exception as exc:
-            rep.append(("alias", alias, "", target, "FALHA %s" % exc))
-            continue
-        if alias in tab:
-            rep.append(("alias", alias, tab[alias], target, "JA_APLICADO"))
-        else:
-            tab[alias] = target
-            rep.append(("alias", alias, "", target, "ADICIONADO"))
-    return rep
-def apply(win, tables=None):
-    q = _qt()
-    rep = rename_tabs(win)
-    rep += rename_headers(win, q)
-    rep += rename_actions(win, q)
-    rep += rename_group(win, q)
-    rep += add_aliases(tables)
-    return rep
-def report_lines(rep):
-    out = ["NOMESDIAG - nomes dos paineis e menus (%d itens)" % len(rep)]
-    for kind, target, old, new, status in rep:
-        out.append("  %-6s %-16s %r -> %r [%s]" % (kind, target, old, new, status))
-    bad = [r for r in rep if r[4] in ("AUSENTE", "FORA_DAS_ABAS") or r[4].startswith("FALHA")]
-    out.append("Itens com problema: %d" % len(bad))
-    return out
-def _hook_diag(win):
-    cm = win.commands
-    if getattr(cm, "_names_diag_installed", False):
-        return
-    cm._names_diag_installed = True
-    orig = cm.start
-    def start(token, _o=orig):
-        parts = (token or "").strip().split(None, 1)
-        if parts and parts[0].upper() == DIAG_NAME:
-            try:
-                for ln in report_lines(getattr(win, "_panel_names_report", [])):
-                    win.cli.log(ln)
-            except Exception:
-                sys.stderr.write(traceback.format_exc())
-                win.cli.log("NOMESDIAG: erro, veja o console (stderr).")
-            return
-        _o(token)
-    cm.start = start
-def install(win):
-    if getattr(win, "_panel_names_installed", False):
-        return
-    win._panel_names_installed = True
-    try:
-        rep = apply(win)
-        win._panel_names_report = rep
-        _hook_diag(win)
-        done = len([r for r in rep if r[4] in ("RENOMEADO", "ADICIONADO")])
-        win.cli.log("Nomes dos paineis atualizados (%d itens). NOMESDIAG mostra o detalhe." % done)
-    except Exception:
-        sys.stderr.write(traceback.format_exc())
-        raise
-#### END FILE ui/panel_names.py

@@ -1,923 +1,233 @@
 {
  ".gitignore": {
-  "sha1": "9f310e8df1",
-  "bytes": 70,
+  "sha1": "a6e4599b4d",
+  "bytes": 2019,
   "lines": 0
  },
  "ABRIR_OPENCODE.bat": {
-  "sha1": "c6ff1481ab",
-  "bytes": 216,
+  "sha1": "cb5e15c0ae",
+  "bytes": 227,
   "lines": 11
  },
  "AGENTS.md": {
-  "sha1": "aeb44367ff",
-  "bytes": 11662,
-  "lines": 99
- },
- "ARVORE_DO_KIT.txt": {
-  "sha1": "11535be1e4",
-  "bytes": 661,
-  "lines": 15
- },
- "ASSISTANT_FUNCIONALIDADES.md": {
-  "sha1": "775692036e",
-  "bytes": 4342,
-  "lines": 85
- },
- "DIMENSOR2_FUNCIONALIDADES.md": {
-  "sha1": "cb6d535080",
-  "bytes": 1978,
-  "lines": 33
- },
- "EXTENSOES_E_CALCULADORA.md": {
-  "sha1": "87cb0ecfaa",
-  "bytes": 2926,
-  "lines": 57
- },
- "FASE3_FUNCIONALIDADES.md": {
-  "sha1": "5696aa3f64",
-  "bytes": 3563,
-  "lines": 57
- },
- "FASE4_FUNCIONALIDADES.md": {
-  "sha1": "9172d2d9fe",
-  "bytes": 3549,
-  "lines": 58
+  "sha1": "4407b6348e",
+  "bytes": 13089,
+  "lines": 109
  },
  "INICIAR_SESSAO_OPENCODE.md": {
-  "sha1": "cb14cdf88e",
-  "bytes": 1301,
+  "sha1": "1484e7915c",
+  "bytes": 1313,
   "lines": 12
  },
- "INTEGRACAO_VITACAD.md": {
-  "sha1": "24856df69d",
-  "bytes": 24341,
-  "lines": 281
- },
- "LEGAL_FUNCIONALIDADES.md": {
-  "sha1": "f7448f4906",
-  "bytes": 5472,
-  "lines": 90
- },
- "LEIA-ME_edit2d_fix1.txt": {
-  "sha1": "66b99fa360",
-  "bytes": 302,
-  "lines": 3
- },
- "LEIA-ME_v2.1.md": {
-  "sha1": "0c9f2b2e26",
-  "bytes": 930,
-  "lines": 15
- },
- "LEIA-ME_v2.md": {
-  "sha1": "3992c6a921",
-  "bytes": 1054,
-  "lines": 16
- },
- "LEIA_PRIMEIRO.md": {
-  "sha1": "9eb084815f",
-  "bytes": 4443,
-  "lines": 56
- },
- "PATCH_2G2b.md": {
-  "sha1": "15b7057b41",
-  "bytes": 3455,
-  "lines": 117
- },
- "PATCH_2G3.md": {
-  "sha1": "96fb6d10e4",
-  "bytes": 3793,
-  "lines": 121
- },
- "PATCH_2G4.md": {
-  "sha1": "807ecd9eff",
-  "bytes": 5819,
-  "lines": 177
- },
- "PATCH_CPOINT_FIX.md": {
-  "sha1": "3c87989217",
-  "bytes": 1037,
-  "lines": 27
- },
- "PATCH_IVF.md": {
-  "sha1": "b374197733",
-  "bytes": 7334,
-  "lines": 197
- },
- "PATCH_IVG.md": {
-  "sha1": "65aff92c9c",
-  "bytes": 6938,
-  "lines": 237
- },
- "PATCH_MMQ.md": {
-  "sha1": "acec541722",
-  "bytes": 5299,
-  "lines": 160
- },
- "PATCH_V.md": {
-  "sha1": "bb7839b06c",
-  "bytes": 8739,
-  "lines": 198
- },
- "PATCH_VI.md": {
-  "sha1": "f734de480c",
-  "bytes": 6460,
-  "lines": 181
- },
- "PATCH_basemap_menu.md": {
-  "sha1": "ce5292b070",
-  "bytes": 1383,
-  "lines": 26
- },
- "PATCH_bloco1.md": {
-  "sha1": "5788d937bf",
-  "bytes": 1304,
-  "lines": 21
- },
- "PATCH_bloco1_fixes.md": {
-  "sha1": "b5ffb16b39",
-  "bytes": 1467,
-  "lines": 28
- },
- "PATCH_bloco2.md": {
-  "sha1": "b10a17d207",
-  "bytes": 1206,
-  "lines": 20
- },
- "PATCH_cmd_suggest.md": {
-  "sha1": "d59afd1d45",
-  "bytes": 1402,
-  "lines": 23
- },
- "PATCH_cogo_d2.md": {
-  "sha1": "932ad684bf",
-  "bytes": 2532,
-  "lines": 32
- },
- "PATCH_cogo_d3.md": {
-  "sha1": "2bc97640c7",
-  "bytes": 3842,
-  "lines": 40
- },
- "PATCH_cogo_d3_fix1.md": {
-  "sha1": "492f7f7144",
-  "bytes": 1681,
-  "lines": 25
- },
- "PATCH_dimstyle.md": {
-  "sha1": "12bbc0b30a",
-  "bytes": 2632,
-  "lines": 35
- },
- "PATCH_dimstyle_ui.md": {
-  "sha1": "387121db50",
-  "bytes": 2751,
-  "lines": 38
- },
- "PATCH_dxf_appid.md": {
-  "sha1": "9bfbe23600",
-  "bytes": 1688,
-  "lines": 21
- },
- "PATCH_dxf_hatch.md": {
-  "sha1": "835a188546",
-  "bytes": 2297,
-  "lines": 25
- },
- "PATCH_dxf_labels.md": {
-  "sha1": "91dc8626d9",
-  "bytes": 2176,
-  "lines": 29
- },
- "PATCH_dxf_labels2000.md": {
-  "sha1": "4a235d9f09",
-  "bytes": 1984,
-  "lines": 23
- },
- "PATCH_dxf_labels2000_fix1.md": {
-  "sha1": "830679caef",
-  "bytes": 1054,
-  "lines": 11
- },
- "PATCH_dxf_layer_fix2.md": {
-  "sha1": "83e2971378",
-  "bytes": 1000,
-  "lines": 16
- },
- "PATCH_dxf_tables.md": {
-  "sha1": "09449e3587",
-  "bytes": 2302,
-  "lines": 28
- },
- "PATCH_dxf_tables_fix1.md": {
-  "sha1": "bbea5391a3",
-  "bytes": 918,
-  "lines": 10
- },
- "PATCH_edit2d.md": {
-  "sha1": "21e9885461",
-  "bytes": 2652,
-  "lines": 39
- },
- "PATCH_fantasma.md": {
-  "sha1": "ebc24fcb24",
-  "bytes": 1363,
-  "lines": 25
- },
- "PATCH_gpkg.md": {
-  "sha1": "f9c6afde06",
-  "bytes": 2373,
-  "lines": 33
- },
- "PATCH_gpkg_1e.md": {
-  "sha1": "a8cae376e8",
-  "bytes": 2630,
-  "lines": 46
- },
- "PATCH_gpkg_blocks.md": {
-  "sha1": "ecc737d7e3",
-  "bytes": 1572,
-  "lines": 23
- },
- "PATCH_gpkg_bridge.md": {
-  "sha1": "bf6ba86c37",
-  "bytes": 3047,
-  "lines": 44
- },
- "PATCH_hatch2.md": {
-  "sha1": "e4ffb4df96",
-  "bytes": 1036,
-  "lines": 15
- },
- "PATCH_live_basemap.md": {
-  "sha1": "e904a3e10a",
-  "bytes": 1640,
-  "lines": 29
- },
- "PATCH_memorial_coords.md": {
-  "sha1": "dc8f87f0a5",
-  "bytes": 1998,
-  "lines": 33
- },
- "PATCH_osnap.md": {
-  "sha1": "fa705e25bb",
-  "bytes": 1634,
-  "lines": 29
- },
- "PATCH_pedit.md": {
-  "sha1": "266c42fc8e",
-  "bytes": 2336,
-  "lines": 36
- },
- "PATCH_pointstyle.md": {
-  "sha1": "099c11ea35",
-  "bytes": 2546,
-  "lines": 31
- },
- "PATCH_pointstyle_fix1.md": {
-  "sha1": "feda0e6083",
-  "bytes": 1554,
-  "lines": 20
- },
- "PATCH_pointstyle_fix2.md": {
-  "sha1": "b63e95ebe2",
-  "bytes": 1016,
-  "lines": 17
- },
- "PATCH_pointstyle_fix3.md": {
-  "sha1": "eaae6fc681",
-  "bytes": 1193,
-  "lines": 10
- },
- "PATCH_prompt_basemaps_pdf.md": {
-  "sha1": "cb49a5060d",
-  "bytes": 3192,
-  "lines": 47
- },
- "PATCH_quadro_props.md": {
-  "sha1": "68bd7f9608",
-  "bytes": 1462,
-  "lines": 21
- },
- "PATCH_rtk_2g1.md": {
-  "sha1": "fe9fd833d8",
-  "bytes": 2124,
-  "lines": 36
- },
- "PATCH_rtk_2g2.md": {
-  "sha1": "45d8ecc589",
-  "bytes": 2611,
-  "lines": 39
- },
- "PATCH_rtk_2g2b.md": {
-  "sha1": "c3aeecdec8",
-  "bytes": 1056,
-  "lines": 20
- },
- "PATCH_traceback_fix.md": {
-  "sha1": "eb0890530a",
-  "bytes": 5031,
-  "lines": 156
- },
- "PATCH_via.md": {
-  "sha1": "c72e1481c7",
-  "bytes": 1071,
-  "lines": 17
- },
- "PENDENCIAS_VitaCAD.md": {
-  "sha1": "b09e287231",
-  "bytes": 6681,
-  "lines": 56
- },
- "PROMPT-MESTRE-ABSORCAO-FUNCIONAL-ESTRUTURADA-rev3.md": {
-  "sha1": "1ca56bf129",
-  "bytes": 43489,
-  "lines": 356
- },
  "README.md": {
-  "sha1": "b1eaa81872",
-  "bytes": 1935,
-  "lines": 56
- },
- "ROTEIRO.md": {
-  "sha1": "a762f32f48",
-  "bytes": 2865,
-  "lines": 16
- },
- "TOPO2_FUNCIONALIDADES.md": {
-  "sha1": "474f1d3236",
-  "bytes": 2578,
-  "lines": 46
- },
- "TOPO_FUNCIONALIDADES.md": {
-  "sha1": "0d6fdd67c8",
-  "bytes": 3146,
-  "lines": 69
- },
- "VALIDACAO_DO_KIT.md": {
-  "sha1": "096fdc38a4",
-  "bytes": 983,
-  "lines": 10
- },
- "VitaCAD_handoff_conversa_4.md": {
-  "sha1": "19daacda45",
-  "bytes": 38970,
-  "lines": 179
- },
- "add_install.py": {
-  "sha1": "d28cfceb1c",
-  "bytes": 664,
-  "lines": 13
+  "sha1": "63bd6d4045",
+  "bytes": 3469,
+  "lines": 85
  },
  "aplicar_ajuste_janelas.py": {
-  "sha1": "8ea3a18396",
-  "bytes": 5459,
+  "sha1": "749b9017df",
+  "bytes": 5557,
   "lines": 98
  },
- "aplicar_assistente_fix.py": {
-  "sha1": "7c1557c71d",
-  "bytes": 3321,
-  "lines": 67
- },
- "aplicar_basemap_menu.py": {
-  "sha1": "cdd5446ea1",
-  "bytes": 5204,
-  "lines": 138
- },
- "aplicar_bloco1.py": {
-  "sha1": "ff73b2ab7a",
-  "bytes": 7139,
-  "lines": 172
- },
- "aplicar_bloco1_fixes.py": {
-  "sha1": "4f5ac4af31",
-  "bytes": 5587,
-  "lines": 175
- },
- "aplicar_bloco2.py": {
-  "sha1": "d9ab6ab60d",
-  "bytes": 5626,
-  "lines": 159
- },
- "aplicar_cmd_suggest.py": {
-  "sha1": "8b6eeacfee",
-  "bytes": 4911,
-  "lines": 133
- },
- "aplicar_cogo_add.py": {
-  "sha1": "2211244e0b",
-  "bytes": 4383,
-  "lines": 121
- },
- "aplicar_cogo_cpoint_fix.py": {
-  "sha1": "60b8827612",
-  "bytes": 8536,
-  "lines": 211
- },
- "aplicar_cogo_d1.py": {
-  "sha1": "291058ee57",
-  "bytes": 8010,
-  "lines": 147
- },
- "aplicar_cogo_d12.py": {
-  "sha1": "62955a097f",
-  "bytes": 7267,
-  "lines": 123
- },
- "aplicar_cogo_d2.py": {
-  "sha1": "33362919ef",
-  "bytes": 5762,
-  "lines": 147
- },
- "aplicar_cogo_d3.py": {
-  "sha1": "7072f32d61",
-  "bytes": 6787,
-  "lines": 141
- },
- "aplicar_cogo_d3_fix1.py": {
-  "sha1": "3b5f03cf9c",
-  "bytes": 4286,
-  "lines": 119
- },
- "aplicar_cogo_fix2.py": {
-  "sha1": "b9c754174d",
-  "bytes": 5203,
-  "lines": 118
- },
- "aplicar_cogo_fix3.py": {
-  "sha1": "d354148a20",
-  "bytes": 4194,
-  "lines": 121
- },
- "aplicar_cogo_fix4.py": {
-  "sha1": "0de50b2e2d",
-  "bytes": 4765,
-  "lines": 117
- },
- "aplicar_cogo_fix5.py": {
-  "sha1": "d64986b765",
-  "bytes": 6060,
-  "lines": 130
- },
- "aplicar_cogo_fix6.py": {
-  "sha1": "b5c2b5646b",
-  "bytes": 5558,
-  "lines": 124
- },
- "aplicar_cogo_fix7.py": {
-  "sha1": "d133e14cf6",
-  "bytes": 4371,
-  "lines": 121
- },
- "aplicar_cogo_osnap.py": {
-  "sha1": "30b4a13c90",
-  "bytes": 4609,
-  "lines": 122
- },
- "aplicar_dimstyle.py": {
-  "sha1": "234a771853",
-  "bytes": 6883,
-  "lines": 132
- },
- "aplicar_dimstyle_ui.py": {
-  "sha1": "060a8500b1",
-  "bytes": 5359,
-  "lines": 132
- },
- "aplicar_dxf_appid.py": {
-  "sha1": "e6a71897cb",
-  "bytes": 4176,
-  "lines": 118
- },
- "aplicar_dxf_hatch.py": {
-  "sha1": "f0bd445b02",
-  "bytes": 4256,
-  "lines": 118
- },
- "aplicar_dxf_labels.py": {
-  "sha1": "c00f0f2d7d",
-  "bytes": 4279,
-  "lines": 118
- },
- "aplicar_dxf_labels2000.py": {
-  "sha1": "d8aa2475e7",
-  "bytes": 4262,
-  "lines": 118
- },
- "aplicar_dxf_layer_fix2.py": {
-  "sha1": "7cf306ce33",
-  "bytes": 5461,
-  "lines": 133
- },
- "aplicar_dxf_tables.py": {
-  "sha1": "f9bbdb54e8",
-  "bytes": 4363,
-  "lines": 118
- },
- "aplicar_edit2d.py": {
-  "sha1": "157817d222",
-  "bytes": 6276,
-  "lines": 177
- },
- "aplicar_escala.py": {
-  "sha1": "b8a94ef1fe",
-  "bytes": 7299,
-  "lines": 55
- },
- "aplicar_exibicao.py": {
-  "sha1": "d0d7e9df96",
-  "bytes": 2234,
-  "lines": 46
- },
- "aplicar_fantasma.py": {
-  "sha1": "8d99e3ae0d",
-  "bytes": 5746,
-  "lines": 137
- },
- "aplicar_gpkg.py": {
-  "sha1": "7863aac3cf",
-  "bytes": 4973,
-  "lines": 132
- },
- "aplicar_gpkg_1e.py": {
-  "sha1": "e9bf7ce35f",
-  "bytes": 5088,
-  "lines": 129
- },
- "aplicar_gpkg_blocks.py": {
-  "sha1": "b15643e83f",
-  "bytes": 7423,
-  "lines": 123
- },
- "aplicar_gpkg_bridge.py": {
-  "sha1": "ca0e784b6e",
-  "bytes": 4934,
-  "lines": 132
- },
- "aplicar_hatch2.py": {
-  "sha1": "2eb4a0b8d0",
-  "bytes": 3137,
-  "lines": 103
- },
  "aplicar_hatch3.py": {
-  "sha1": "dd1efb8f46",
-  "bytes": 2447,
+  "sha1": "34bbc1bede",
+  "bytes": 2514,
   "lines": 67
- },
- "aplicar_ivf.py": {
-  "sha1": "4168f5bd56",
-  "bytes": 9287,
-  "lines": 295
- },
- "aplicar_ivg.py": {
-  "sha1": "64a155ebef",
-  "bytes": 7985,
-  "lines": 259
  },
  "aplicar_limpeza_testes.py": {
-  "sha1": "a74a912501",
-  "bytes": 5964,
+  "sha1": "df9ea83067",
+  "bytes": 6102,
   "lines": 138
- },
- "aplicar_list.py": {
-  "sha1": "cf6c11be97",
-  "bytes": 3947,
-  "lines": 72
- },
- "aplicar_live_basemap.py": {
-  "sha1": "72c718a2ca",
-  "bytes": 5580,
-  "lines": 138
- },
- "aplicar_memorial_coords.py": {
-  "sha1": "7be8487030",
-  "bytes": 10631,
-  "lines": 139
- },
- "aplicar_mmq.py": {
-  "sha1": "e521b65277",
-  "bytes": 13535,
-  "lines": 354
- },
- "aplicar_mundo_utm.py": {
-  "sha1": "4f7776e85e",
-  "bytes": 6839,
-  "lines": 133
- },
- "aplicar_osnap.py": {
-  "sha1": "4e52ec9544",
-  "bytes": 4877,
-  "lines": 133
- },
- "aplicar_pedit.py": {
-  "sha1": "102c1787e6",
-  "bytes": 4817,
-  "lines": 132
- },
- "aplicar_pointstyle.py": {
-  "sha1": "e012ec2ee8",
-  "bytes": 5481,
-  "lines": 140
- },
- "aplicar_pointstyle_fix1.py": {
-  "sha1": "816109f71c",
-  "bytes": 4789,
-  "lines": 129
- },
- "aplicar_pointstyle_fix2.py": {
-  "sha1": "b6b43504b1",
-  "bytes": 4933,
-  "lines": 133
- },
- "aplicar_polish_1d.py": {
-  "sha1": "c795ce38a6",
-  "bytes": 4865,
-  "lines": 118
- },
- "aplicar_prompt_basemaps_pdf.py": {
-  "sha1": "1adf25e6fe",
-  "bytes": 7172,
-  "lines": 184
- },
- "aplicar_qt_msgs.py": {
-  "sha1": "2f225dd727",
-  "bytes": 1781,
-  "lines": 37
- },
- "aplicar_quadro_props.py": {
-  "sha1": "68e930e9f2",
-  "bytes": 4855,
-  "lines": 129
- },
- "aplicar_rtk_2g1.py": {
-  "sha1": "4106e6265d",
-  "bytes": 4837,
-  "lines": 125
- },
- "aplicar_rtk_2g2.py": {
-  "sha1": "7efc3a1d99",
-  "bytes": 4990,
-  "lines": 129
- },
- "aplicar_rtk_2g2b.py": {
-  "sha1": "e5375dc03c",
-  "bytes": 5183,
-  "lines": 129
- },
- "aplicar_rtk_dedup.py": {
-  "sha1": "2280081540",
-  "bytes": 5959,
-  "lines": 129
- },
- "aplicar_rtk_posimp.py": {
-  "sha1": "92958c7cbd",
-  "bytes": 5905,
-  "lines": 129
  },
  "aplicar_selecao.py": {
-  "sha1": "dc5e208c6a",
-  "bytes": 2348,
+  "sha1": "de67657e35",
+  "bytes": 2412,
   "lines": 64
  },
- "aplicar_space_v2.py": {
-  "sha1": "22f678d110",
-  "bytes": 3347,
-  "lines": 100
- },
- "aplicar_traceback_fix.py": {
-  "sha1": "3ad4433043",
-  "bytes": 8266,
-  "lines": 250
- },
  "aplicar_tudo.py": {
-  "sha1": "7cb4edb716",
-  "bytes": 4621,
+  "sha1": "13cad0befe",
+  "bytes": 4736,
   "lines": 115
  },
- "aplicar_uid.py": {
-  "sha1": "a0ce3a975c",
-  "bytes": 3817,
-  "lines": 47
- },
- "aplicar_v.py": {
-  "sha1": "4eb2e3e11f",
-  "bytes": 10199,
-  "lines": 309
- },
- "aplicar_vi.py": {
-  "sha1": "b9df6e1e3b",
-  "bytes": 11411,
-  "lines": 323
- },
- "aplicar_via.py": {
-  "sha1": "732437c615",
-  "bytes": 3259,
-  "lines": 107
- },
  "aplicar_viadialog.py": {
-  "sha1": "9fe4d88916",
-  "bytes": 2212,
+  "sha1": "c77646dd10",
+  "bytes": 2275,
   "lines": 63
  },
  "aplicar_viahatch.py": {
-  "sha1": "057d1fa566",
-  "bytes": 2298,
+  "sha1": "c0e840a1fc",
+  "bytes": 2361,
   "lines": 63
  },
  "aplicar_viaquant.py": {
-  "sha1": "e372cb3a45",
-  "bytes": 2381,
+  "sha1": "657ca0f23f",
+  "bytes": 2445,
   "lines": 64
  },
  "aplicar_viasinal.py": {
-  "sha1": "0817549915",
-  "bytes": 2417,
+  "sha1": "04e0db7fc7",
+  "bytes": 2482,
   "lines": 65
  },
  "aplicar_viasinal_diag.py": {
-  "sha1": "ac4b0e5703",
-  "bytes": 2325,
+  "sha1": "400df5d05c",
+  "bytes": 2390,
   "lines": 65
  },
- "aplicar_width_guard.py": {
-  "sha1": "ec4e6ed065",
-  "bytes": 1830,
-  "lines": 40
- },
- "aplicar_zoom_longe.py": {
-  "sha1": "3a9803d61c",
-  "bytes": 5452,
-  "lines": 133
- },
  "cad_viewport.py": {
-  "sha1": "52bb3f1d6f",
-  "bytes": 34484,
+  "sha1": "75713ccbc4",
+  "bytes": 35353,
   "lines": 869
  },
  "condensar_vitacad.py": {
-  "sha1": "0bc85abf65",
-  "bytes": 45193,
+  "sha1": "6c266b5a82",
+  "bytes": 45955,
   "lines": 762
  },
- "diag_qtfont.py": {
-  "sha1": "e56dc318a5",
-  "bytes": 1095,
-  "lines": 29
- },
  "dxf_hatch_diag.py": {
-  "sha1": "e0649bf4f6",
-  "bytes": 11561,
+  "sha1": "a93f329b2f",
+  "bytes": 11849,
   "lines": 288
  },
- "fix_install.py": {
-  "sha1": "6e58d954cf",
-  "bytes": 621,
-  "lines": 20
- },
- "fix_install2.py": {
-  "sha1": "6e58d954cf",
-  "bytes": 621,
-  "lines": 20
- },
- "fix_install3.py": {
-  "sha1": "20ef840afb",
-  "bytes": 628,
-  "lines": 9
- },
  "hatch_variantes.py": {
-  "sha1": "f4860b6121",
-  "bytes": 3305,
+  "sha1": "6870d3b1d5",
+  "bytes": 3400,
   "lines": 95
  },
  "instalar_kit_opencode.ps1": {
-  "sha1": "e90c3817ad",
-  "bytes": 2765,
+  "sha1": "0accdd439e",
+  "bytes": 2832,
   "lines": 67
  },
  "main.py": {
-  "sha1": "8c12053354",
-  "bytes": 15723,
-  "lines": 341
- },
- "main.py.bak2": {
-  "sha1": "3d9fd7e2a7",
-  "bytes": 799,
-  "lines": 0
- },
- "main.py.bak3": {
-  "sha1": "92fc6b8d5e",
-  "bytes": 1089,
-  "lines": 0
- },
- "mapear_vitacad.py": {
-  "sha1": "384748e166",
-  "bytes": 7735,
-  "lines": 182
+  "sha1": "17c2df1a11",
+  "bytes": 15938,
+  "lines": 346
  },
  "opencode.jsonc": {
-  "sha1": "8a51b375fc",
-  "bytes": 410,
+  "sha1": "56e237eff4",
+  "bytes": 429,
   "lines": 0
  },
- "prompt_opencode_vitacad.md": {
-  "sha1": "b1ba73dd46",
-  "bytes": 6846,
-  "lines": 161
+ "pytest.ini": {
+  "sha1": "234c140ade",
+  "bytes": 47,
+  "lines": 2
  },
- "pytest_f.txt": {
-  "sha1": "79cb327fd5",
-  "bytes": 3542,
-  "lines": 41
- },
- "pytest_help.txt": {
-  "sha1": "f165e819b8",
-  "bytes": 2402,
-  "lines": 26
- },
- "pytest_ivb.txt": {
-  "sha1": "91d73fd48a",
-  "bytes": 2460,
-  "lines": 19
- },
- "pytest_placas.txt": {
-  "sha1": "a114599b16",
-  "bytes": 6184,
-  "lines": 42
- },
- "pytest_result.txt": {
-  "sha1": "9f3e15342f",
-  "bytes": 7106,
-  "lines": 53
- },
- "rel.csv": {
-  "sha1": "af8d0af41b",
-  "bytes": 134391,
-  "lines": 1411
+ "requirements-all.txt": {
+  "sha1": "4f0b183a05",
+  "bytes": 103,
+  "lines": 4
  },
  "requirements-assistant.txt": {
-  "sha1": "ea83849f2a",
-  "bytes": 155,
+  "sha1": "1a66bc184b",
+  "bytes": 142,
   "lines": 3
  },
+ "requirements-dev.txt": {
+  "sha1": "065245f422",
+  "bytes": 132,
+  "lines": 8
+ },
+ "requirements-gis.txt": {
+  "sha1": "2d910e2f89",
+  "bytes": 67,
+  "lines": 2
+ },
  "requirements-optional.txt": {
-  "sha1": "d7c566f15b",
-  "bytes": 191,
+  "sha1": "ef47d95a42",
+  "bytes": 153,
   "lines": 6
  },
  "requirements.txt": {
-  "sha1": "60dbd3e829",
-  "bytes": 13,
+  "sha1": "1304b81f80",
+  "bytes": 14,
   "lines": 1
  },
  ".opencode/agents/vitacad-arquiteto.md": {
-  "sha1": "40e9c569e9",
-  "bytes": 731,
+  "sha1": "31d869f71a",
+  "bytes": 744,
   "lines": 13
  },
  ".opencode/agents/vitacad-implementador.md": {
-  "sha1": "fda98fea10",
-  "bytes": 1558,
+  "sha1": "8aac2f0f10",
+  "bytes": 1577,
   "lines": 19
  },
  ".opencode/agents/vitacad-revisor.md": {
-  "sha1": "6da93a3aa0",
-  "bytes": 797,
+  "sha1": "2f59fb0412",
+  "bytes": 810,
   "lines": 13
  },
  ".opencode/commands/vitacad-atualizar-referencia.md": {
-  "sha1": "43eba982f0",
-  "bytes": 545,
+  "sha1": "462a1d79f0",
+  "bytes": 551,
   "lines": 6
  },
  ".opencode/commands/vitacad-diagnosticar.md": {
-  "sha1": "e6999e16c4",
-  "bytes": 555,
+  "sha1": "8147b3d849",
+  "bytes": 564,
   "lines": 9
  },
  ".opencode/commands/vitacad-planejar-proxima-fase.md": {
-  "sha1": "54ccd73c86",
-  "bytes": 598,
+  "sha1": "627f4a3d97",
+  "bytes": 604,
   "lines": 6
  },
  ".opencode/commands/vitacad-preparar-implementacao.md": {
-  "sha1": "3112a72d5c",
-  "bytes": 692,
+  "sha1": "a29b0c904a",
+  "bytes": 700,
   "lines": 8
  },
  ".opencode/commands/vitacad-retomar.md": {
-  "sha1": "67e4501e1a",
-  "bytes": 4422,
+  "sha1": "56e02facd4",
+  "bytes": 4475,
   "lines": 53
  },
  ".opencode/commands/vitacad-revisar-diff.md": {
-  "sha1": "d4b6f816ee",
-  "bytes": 483,
+  "sha1": "63e571b789",
+  "bytes": 490,
   "lines": 7
  },
  ".opencode/commands/vitacad-validar-bloco.md": {
-  "sha1": "79cc3437b2",
-  "bytes": 524,
+  "sha1": "2559d852ac",
+  "bytes": 530,
   "lines": 6
+ },
+ ".ruff_cache/.gitignore": {
+  "sha1": "aeb40107cf",
+  "bytes": 35,
+  "lines": 0
+ },
+ ".ruff_cache/CACHEDIR.TAG": {
+  "sha1": "a841ba867b",
+  "bytes": 43,
+  "lines": 0
+ },
+ ".ruff_cache/0.17.7/15231371588943132548": {
+  "sha1": "42e9cb3f0c",
+  "bytes": 8380,
+  "lines": 0
+ },
+ ".ruff_cache/0.17.7/3786139973901081689": {
+  "sha1": "31092ceade",
+  "bytes": 2796,
+  "lines": 0
+ },
+ ".ruff_cache/0.17.7/7221825266920115342": {
+  "sha1": "aabbd0abb4",
+  "bytes": 3164,
+  "lines": 0
+ },
+ ".ruff_cache/0.17.7/861294400455274477": {
+  "sha1": "efa5c3e9f3",
+  "bytes": 6028,
+  "lines": 0
+ },
+ ".ruff_cache/0.17.7/96906514743580726": {
+  "sha1": "f612fb1517",
+  "bytes": 236,
+  "lines": 0
  },
  "GNSS/demo5_m8t_5hz.conf": {
   "sha1": "a1e54849e5",
@@ -930,8 +240,8 @@
   "lines": 0
  },
  "GNSS/f9p_ppp_ibge.conf": {
-  "sha1": "a7ab608370",
-  "bytes": 6715,
+  "sha1": "c9d66d43d5",
+  "bytes": 6858,
   "lines": 0
  },
  "GNSS/f9p_ppp_kin.conf": {
@@ -945,8 +255,8 @@
   "lines": 20
  },
  "GNSS/igs20_2353.atx": {
-  "sha1": "87ba90bcf5",
-  "bytes": 44998887,
+  "sha1": "528dccb05f",
+  "bytes": 45279542,
   "lines": 0
  },
  "GNSS/m8t_ppk.conf": {
@@ -954,124 +264,904 @@
   "bytes": 5241,
   "lines": 0
  },
- "_backup_entrega_123/manifest.json": {
+ "adapters/__init__.py": {
+  "sha1": "ba8ab5a028",
+  "bytes": 2,
+  "lines": 1
+ },
+ "adapters/scene_adapter.py": {
+  "sha1": "806e5e8554",
+  "bytes": 6756,
+  "lines": 170
+ },
+ "archive/_backup_entrega_123/manifest.json": {
   "sha1": "b7ca7069a7",
   "bytes": 192,
   "lines": 1
  },
- "_backup_entrega_123/ui/icons.py": {
-  "sha1": "ae6e37b4be",
-  "bytes": 6109,
+ "archive/_backup_entrega_123/ui/icons.py": {
+  "sha1": "d890166c18",
+  "bytes": 6253,
   "lines": 144
  },
- "_backup_entrega_123/ui/main_window.py": {
-  "sha1": "3ba795a7e9",
-  "bytes": 17489,
+ "archive/_backup_entrega_123/ui/main_window.py": {
+  "sha1": "5434242e12",
+  "bytes": 17837,
   "lines": 348
  },
- "adapters/__init__.py": {
-  "sha1": "adc83b19e7",
-  "bytes": 1,
-  "lines": 1
+ "archive/baks/main.py.bak2": {
+  "sha1": "3d9fd7e2a7",
+  "bytes": 799,
+  "lines": 0
  },
- "adapters/scene_adapter.py": {
-  "sha1": "b45c4f70db",
-  "bytes": 6586,
-  "lines": 170
+ "archive/baks/main.py.bak3": {
+  "sha1": "92fc6b8d5e",
+  "bytes": 1089,
+  "lines": 0
+ },
+ "archive/logs/pytest_f.txt": {
+  "sha1": "79cb327fd5",
+  "bytes": 3542,
+  "lines": 41
+ },
+ "archive/logs/pytest_help.txt": {
+  "sha1": "f165e819b8",
+  "bytes": 2402,
+  "lines": 26
+ },
+ "archive/logs/pytest_ivb.txt": {
+  "sha1": "91d73fd48a",
+  "bytes": 2460,
+  "lines": 19
+ },
+ "archive/logs/pytest_placas.txt": {
+  "sha1": "a114599b16",
+  "bytes": 6184,
+  "lines": 42
+ },
+ "archive/logs/pytest_result.txt": {
+  "sha1": "9f3e15342f",
+  "bytes": 7106,
+  "lines": 53
+ },
+ "archive/logs/rel.csv": {
+  "sha1": "f131769ed7",
+  "bytes": 135802,
+  "lines": 1411
+ },
+ "archive/logs/relatorio_estabilizacao_a.md": {
+  "sha1": "75d09f4b25",
+  "bytes": 2164,
+  "lines": 56
+ },
+ "archive/old_docs/ARVORE_DO_KIT.txt": {
+  "sha1": "78ceb8b47d",
+  "bytes": 676,
+  "lines": 15
+ },
+ "archive/old_docs/ASSISTANT_FUNCIONALIDADES.md": {
+  "sha1": "c400691c8e",
+  "bytes": 4427,
+  "lines": 85
+ },
+ "archive/old_docs/DIMENSOR2_FUNCIONALIDADES.md": {
+  "sha1": "8683c8cb52",
+  "bytes": 2011,
+  "lines": 33
+ },
+ "archive/old_docs/EXTENSOES_E_CALCULADORA.md": {
+  "sha1": "7d416c2478",
+  "bytes": 2983,
+  "lines": 57
+ },
+ "archive/old_docs/FASE3_FUNCIONALIDADES.md": {
+  "sha1": "786e63417c",
+  "bytes": 3620,
+  "lines": 57
+ },
+ "archive/old_docs/FASE4_FUNCIONALIDADES.md": {
+  "sha1": "09f71ec70b",
+  "bytes": 3607,
+  "lines": 58
+ },
+ "archive/old_docs/INTEGRACAO_VITACAD.md": {
+  "sha1": "4f3af78d97",
+  "bytes": 24622,
+  "lines": 281
+ },
+ "archive/old_docs/LEGAL_FUNCIONALIDADES.md": {
+  "sha1": "c4bd7266b3",
+  "bytes": 5562,
+  "lines": 90
+ },
+ "archive/old_docs/LEIA-ME_edit2d_fix1.txt": {
+  "sha1": "095de13aac",
+  "bytes": 305,
+  "lines": 3
+ },
+ "archive/old_docs/LEIA-ME_v2.1.md": {
+  "sha1": "ac8defaa8f",
+  "bytes": 945,
+  "lines": 15
+ },
+ "archive/old_docs/LEIA-ME_v2.md": {
+  "sha1": "3a97ebfedd",
+  "bytes": 1070,
+  "lines": 16
+ },
+ "archive/old_docs/LEIA_PRIMEIRO.md": {
+  "sha1": "a677d9b283",
+  "bytes": 4499,
+  "lines": 56
+ },
+ "archive/old_docs/PENDENCIAS_VitaCAD.md": {
+  "sha1": "b838d9a1f5",
+  "bytes": 7110,
+  "lines": 57
+ },
+ "archive/old_docs/PROMPT-MESTRE-ABSORCAO-FUNCIONAL-ESTRUTURADA-rev3.md": {
+  "sha1": "04fad9511c",
+  "bytes": 43845,
+  "lines": 356
+ },
+ "archive/old_docs/ROTEIRO.md": {
+  "sha1": "8f50ae673a",
+  "bytes": 3092,
+  "lines": 16
+ },
+ "archive/old_docs/TOPO2_FUNCIONALIDADES.md": {
+  "sha1": "47fd11a929",
+  "bytes": 2624,
+  "lines": 46
+ },
+ "archive/old_docs/TOPO_FUNCIONALIDADES.md": {
+  "sha1": "d13cd18656",
+  "bytes": 3214,
+  "lines": 69
+ },
+ "archive/old_docs/VALIDACAO_DO_KIT.md": {
+  "sha1": "6e4846fbea",
+  "bytes": 993,
+  "lines": 10
+ },
+ "archive/old_docs/prompt_opencode_vitacad.md": {
+  "sha1": "97daf53f66",
+  "bytes": 7006,
+  "lines": 161
+ },
+ "archive/patches/PATCH_2G2b.md": {
+  "sha1": "18d16c97c1",
+  "bytes": 3571,
+  "lines": 117
+ },
+ "archive/patches/PATCH_2G3.md": {
+  "sha1": "772fd0b048",
+  "bytes": 3913,
+  "lines": 121
+ },
+ "archive/patches/PATCH_2G4.md": {
+  "sha1": "84022f006a",
+  "bytes": 5995,
+  "lines": 177
+ },
+ "archive/patches/PATCH_CPOINT_FIX.md": {
+  "sha1": "82ff5f8ec4",
+  "bytes": 1063,
+  "lines": 27
+ },
+ "archive/patches/PATCH_IVF.md": {
+  "sha1": "f87ad4a22c",
+  "bytes": 7530,
+  "lines": 197
+ },
+ "archive/patches/PATCH_IVG.md": {
+  "sha1": "2590e9b995",
+  "bytes": 7174,
+  "lines": 237
+ },
+ "archive/patches/PATCH_MMQ.md": {
+  "sha1": "5615f0af0b",
+  "bytes": 5458,
+  "lines": 160
+ },
+ "archive/patches/PATCH_V.md": {
+  "sha1": "d28c5ce7af",
+  "bytes": 8936,
+  "lines": 198
+ },
+ "archive/patches/PATCH_VI.md": {
+  "sha1": "32ee5fbb51",
+  "bytes": 6640,
+  "lines": 181
+ },
+ "archive/patches/PATCH_basemap_menu.md": {
+  "sha1": "e5a2fb458a",
+  "bytes": 1409,
+  "lines": 26
+ },
+ "archive/patches/PATCH_bloco1.md": {
+  "sha1": "e559ca0151",
+  "bytes": 1325,
+  "lines": 21
+ },
+ "archive/patches/PATCH_bloco1_fixes.md": {
+  "sha1": "5fc6897379",
+  "bytes": 1495,
+  "lines": 28
+ },
+ "archive/patches/PATCH_bloco2.md": {
+  "sha1": "257bfce47d",
+  "bytes": 1226,
+  "lines": 20
+ },
+ "archive/patches/PATCH_cmd_suggest.md": {
+  "sha1": "ae65cb0511",
+  "bytes": 1425,
+  "lines": 23
+ },
+ "archive/patches/PATCH_cogo_d2.md": {
+  "sha1": "248877d0ca",
+  "bytes": 2564,
+  "lines": 32
+ },
+ "archive/patches/PATCH_cogo_d3.md": {
+  "sha1": "797c30d9da",
+  "bytes": 3882,
+  "lines": 40
+ },
+ "archive/patches/PATCH_cogo_d3_fix1.md": {
+  "sha1": "e6a1c76c92",
+  "bytes": 1706,
+  "lines": 25
+ },
+ "archive/patches/PATCH_dimstyle.md": {
+  "sha1": "41f76ed328",
+  "bytes": 2667,
+  "lines": 35
+ },
+ "archive/patches/PATCH_dimstyle_ui.md": {
+  "sha1": "d3c9c1e830",
+  "bytes": 2789,
+  "lines": 38
+ },
+ "archive/patches/PATCH_dxf_appid.md": {
+  "sha1": "1dc96119e6",
+  "bytes": 1709,
+  "lines": 21
+ },
+ "archive/patches/PATCH_dxf_hatch.md": {
+  "sha1": "5369802d83",
+  "bytes": 2322,
+  "lines": 25
+ },
+ "archive/patches/PATCH_dxf_labels.md": {
+  "sha1": "bee22550b1",
+  "bytes": 2205,
+  "lines": 29
+ },
+ "archive/patches/PATCH_dxf_labels2000.md": {
+  "sha1": "f8796effa6",
+  "bytes": 2007,
+  "lines": 23
+ },
+ "archive/patches/PATCH_dxf_labels2000_fix1.md": {
+  "sha1": "f3b60bc76d",
+  "bytes": 1065,
+  "lines": 11
+ },
+ "archive/patches/PATCH_dxf_layer_fix2.md": {
+  "sha1": "b17a585eb2",
+  "bytes": 1016,
+  "lines": 16
+ },
+ "archive/patches/PATCH_dxf_tables.md": {
+  "sha1": "1abf5c7e40",
+  "bytes": 2330,
+  "lines": 28
+ },
+ "archive/patches/PATCH_dxf_tables_fix1.md": {
+  "sha1": "12acfef073",
+  "bytes": 928,
+  "lines": 10
+ },
+ "archive/patches/PATCH_edit2d.md": {
+  "sha1": "fde2a098fe",
+  "bytes": 2691,
+  "lines": 39
+ },
+ "archive/patches/PATCH_fantasma.md": {
+  "sha1": "2c88ce04dc",
+  "bytes": 1388,
+  "lines": 25
+ },
+ "archive/patches/PATCH_gpkg.md": {
+  "sha1": "305ec3fe63",
+  "bytes": 2406,
+  "lines": 33
+ },
+ "archive/patches/PATCH_gpkg_1e.md": {
+  "sha1": "2732810f6a",
+  "bytes": 2676,
+  "lines": 46
+ },
+ "archive/patches/PATCH_gpkg_blocks.md": {
+  "sha1": "9f5c299a74",
+  "bytes": 1595,
+  "lines": 23
+ },
+ "archive/patches/PATCH_gpkg_bridge.md": {
+  "sha1": "b007e496f2",
+  "bytes": 3091,
+  "lines": 44
+ },
+ "archive/patches/PATCH_hatch2.md": {
+  "sha1": "e625364915",
+  "bytes": 1051,
+  "lines": 15
+ },
+ "archive/patches/PATCH_live_basemap.md": {
+  "sha1": "f9e7e22df9",
+  "bytes": 1669,
+  "lines": 29
+ },
+ "archive/patches/PATCH_memorial_coords.md": {
+  "sha1": "72e6344c1c",
+  "bytes": 2031,
+  "lines": 33
+ },
+ "archive/patches/PATCH_osnap.md": {
+  "sha1": "6f05da5580",
+  "bytes": 1663,
+  "lines": 29
+ },
+ "archive/patches/PATCH_pedit.md": {
+  "sha1": "3812709797",
+  "bytes": 2372,
+  "lines": 36
+ },
+ "archive/patches/PATCH_pointstyle.md": {
+  "sha1": "ec7ba435dc",
+  "bytes": 2577,
+  "lines": 31
+ },
+ "archive/patches/PATCH_pointstyle_fix1.md": {
+  "sha1": "67d3a696ba",
+  "bytes": 1574,
+  "lines": 20
+ },
+ "archive/patches/PATCH_pointstyle_fix2.md": {
+  "sha1": "8707db636d",
+  "bytes": 1033,
+  "lines": 17
+ },
+ "archive/patches/PATCH_pointstyle_fix3.md": {
+  "sha1": "f2d53de4c3",
+  "bytes": 1203,
+  "lines": 10
+ },
+ "archive/patches/PATCH_prompt_basemaps_pdf.md": {
+  "sha1": "233699b2e7",
+  "bytes": 3239,
+  "lines": 47
+ },
+ "archive/patches/PATCH_quadro_props.md": {
+  "sha1": "931182f7e4",
+  "bytes": 1483,
+  "lines": 21
+ },
+ "archive/patches/PATCH_rtk_2g1.md": {
+  "sha1": "745f1f4467",
+  "bytes": 2160,
+  "lines": 36
+ },
+ "archive/patches/PATCH_rtk_2g2.md": {
+  "sha1": "c68e6d5463",
+  "bytes": 2650,
+  "lines": 39
+ },
+ "archive/patches/PATCH_rtk_2g2b.md": {
+  "sha1": "086cdae4aa",
+  "bytes": 1076,
+  "lines": 20
+ },
+ "archive/patches/PATCH_traceback_fix.md": {
+  "sha1": "f1f796c26c",
+  "bytes": 5187,
+  "lines": 156
+ },
+ "archive/patches/PATCH_via.md": {
+  "sha1": "77cf6939f2",
+  "bytes": 1088,
+  "lines": 17
+ },
+ "archive/patches/aplicar_ajuste_janelas.py": {
+  "sha1": "749b9017df",
+  "bytes": 5557,
+  "lines": 98
+ },
+ "archive/patches/aplicar_assistente_fix.py": {
+  "sha1": "67196e88e5",
+  "bytes": 3388,
+  "lines": 67
+ },
+ "archive/patches/aplicar_basemap_menu.py": {
+  "sha1": "cab7feb227",
+  "bytes": 5342,
+  "lines": 138
+ },
+ "archive/patches/aplicar_bloco1.py": {
+  "sha1": "1252de4e9a",
+  "bytes": 7311,
+  "lines": 172
+ },
+ "archive/patches/aplicar_bloco1_fixes.py": {
+  "sha1": "6775cf14cb",
+  "bytes": 5762,
+  "lines": 175
+ },
+ "archive/patches/aplicar_bloco2.py": {
+  "sha1": "71f8e85fb9",
+  "bytes": 5785,
+  "lines": 159
+ },
+ "archive/patches/aplicar_cmd_suggest.py": {
+  "sha1": "43d26a0a55",
+  "bytes": 5044,
+  "lines": 133
+ },
+ "archive/patches/aplicar_cogo_add.py": {
+  "sha1": "bcf74d17ec",
+  "bytes": 4504,
+  "lines": 121
+ },
+ "archive/patches/aplicar_cogo_cpoint_fix.py": {
+  "sha1": "30c5e524e9",
+  "bytes": 8746,
+  "lines": 211
+ },
+ "archive/patches/aplicar_cogo_d1.py": {
+  "sha1": "a0103db158",
+  "bytes": 8157,
+  "lines": 147
+ },
+ "archive/patches/aplicar_cogo_d12.py": {
+  "sha1": "ae463a0df5",
+  "bytes": 7390,
+  "lines": 123
+ },
+ "archive/patches/aplicar_cogo_d2.py": {
+  "sha1": "dd3f1cf204",
+  "bytes": 5909,
+  "lines": 147
+ },
+ "archive/patches/aplicar_cogo_d3.py": {
+  "sha1": "5660c04e20",
+  "bytes": 6928,
+  "lines": 141
+ },
+ "archive/patches/aplicar_cogo_d3_fix1.py": {
+  "sha1": "13c30101fe",
+  "bytes": 4405,
+  "lines": 119
+ },
+ "archive/patches/aplicar_cogo_fix2.py": {
+  "sha1": "36ab8cbf5a",
+  "bytes": 5321,
+  "lines": 118
+ },
+ "archive/patches/aplicar_cogo_fix3.py": {
+  "sha1": "4c8e7acc56",
+  "bytes": 4315,
+  "lines": 121
+ },
+ "archive/patches/aplicar_cogo_fix4.py": {
+  "sha1": "74d440116c",
+  "bytes": 4882,
+  "lines": 117
+ },
+ "archive/patches/aplicar_cogo_fix5.py": {
+  "sha1": "914e0cccf8",
+  "bytes": 6190,
+  "lines": 130
+ },
+ "archive/patches/aplicar_cogo_fix6.py": {
+  "sha1": "8dc2f016f0",
+  "bytes": 5682,
+  "lines": 124
+ },
+ "archive/patches/aplicar_cogo_fix7.py": {
+  "sha1": "1e2939dd74",
+  "bytes": 4492,
+  "lines": 121
+ },
+ "archive/patches/aplicar_cogo_osnap.py": {
+  "sha1": "6c92a4070a",
+  "bytes": 4731,
+  "lines": 122
+ },
+ "archive/patches/aplicar_dimstyle.py": {
+  "sha1": "2a26e59dc4",
+  "bytes": 7015,
+  "lines": 132
+ },
+ "archive/patches/aplicar_dimstyle_ui.py": {
+  "sha1": "cc47b1f9de",
+  "bytes": 5491,
+  "lines": 132
+ },
+ "archive/patches/aplicar_dxf_appid.py": {
+  "sha1": "b52df29b3b",
+  "bytes": 4294,
+  "lines": 118
+ },
+ "archive/patches/aplicar_dxf_hatch.py": {
+  "sha1": "cec500aa5b",
+  "bytes": 4374,
+  "lines": 118
+ },
+ "archive/patches/aplicar_dxf_labels.py": {
+  "sha1": "f86d9327c8",
+  "bytes": 4397,
+  "lines": 118
+ },
+ "archive/patches/aplicar_dxf_labels2000.py": {
+  "sha1": "0c9a247199",
+  "bytes": 4380,
+  "lines": 118
+ },
+ "archive/patches/aplicar_dxf_layer_fix2.py": {
+  "sha1": "9ca9a85651",
+  "bytes": 5594,
+  "lines": 133
+ },
+ "archive/patches/aplicar_dxf_tables.py": {
+  "sha1": "e7b0f021ee",
+  "bytes": 4481,
+  "lines": 118
+ },
+ "archive/patches/aplicar_edit2d.py": {
+  "sha1": "95948383be",
+  "bytes": 6453,
+  "lines": 177
+ },
+ "archive/patches/aplicar_escala.py": {
+  "sha1": "43046516e4",
+  "bytes": 7354,
+  "lines": 55
+ },
+ "archive/patches/aplicar_exibicao.py": {
+  "sha1": "9c97e95a16",
+  "bytes": 2280,
+  "lines": 46
+ },
+ "archive/patches/aplicar_fantasma.py": {
+  "sha1": "b21affd54a",
+  "bytes": 5883,
+  "lines": 137
+ },
+ "archive/patches/aplicar_gpkg.py": {
+  "sha1": "ebeb6ff127",
+  "bytes": 5105,
+  "lines": 132
+ },
+ "archive/patches/aplicar_gpkg_1e.py": {
+  "sha1": "dcbbfe9121",
+  "bytes": 5217,
+  "lines": 129
+ },
+ "archive/patches/aplicar_gpkg_blocks.py": {
+  "sha1": "45cf2aa332",
+  "bytes": 7546,
+  "lines": 123
+ },
+ "archive/patches/aplicar_gpkg_bridge.py": {
+  "sha1": "bb8e53c602",
+  "bytes": 5066,
+  "lines": 132
+ },
+ "archive/patches/aplicar_hatch2.py": {
+  "sha1": "2022cde878",
+  "bytes": 3240,
+  "lines": 103
+ },
+ "archive/patches/aplicar_hatch3.py": {
+  "sha1": "34bbc1bede",
+  "bytes": 2514,
+  "lines": 67
+ },
+ "archive/patches/aplicar_ivf.py": {
+  "sha1": "2025887ca2",
+  "bytes": 9581,
+  "lines": 295
+ },
+ "archive/patches/aplicar_ivg.py": {
+  "sha1": "05fbd25115",
+  "bytes": 8243,
+  "lines": 259
+ },
+ "archive/patches/aplicar_limpeza_testes.py": {
+  "sha1": "df9ea83067",
+  "bytes": 6102,
+  "lines": 138
+ },
+ "archive/patches/aplicar_list.py": {
+  "sha1": "20b915d56a",
+  "bytes": 4019,
+  "lines": 72
+ },
+ "archive/patches/aplicar_live_basemap.py": {
+  "sha1": "d1992c6672",
+  "bytes": 5718,
+  "lines": 138
+ },
+ "archive/patches/aplicar_memorial_coords.py": {
+  "sha1": "29e811fcf6",
+  "bytes": 10770,
+  "lines": 139
+ },
+ "archive/patches/aplicar_mmq.py": {
+  "sha1": "dc14229e4c",
+  "bytes": 13888,
+  "lines": 354
+ },
+ "archive/patches/aplicar_mundo_utm.py": {
+  "sha1": "4abee16bdd",
+  "bytes": 6972,
+  "lines": 133
+ },
+ "archive/patches/aplicar_osnap.py": {
+  "sha1": "93c1437822",
+  "bytes": 5010,
+  "lines": 133
+ },
+ "archive/patches/aplicar_pedit.py": {
+  "sha1": "36e6fb7dda",
+  "bytes": 4949,
+  "lines": 132
+ },
+ "archive/patches/aplicar_pointstyle.py": {
+  "sha1": "f1e76b8d32",
+  "bytes": 5621,
+  "lines": 140
+ },
+ "archive/patches/aplicar_pointstyle_fix1.py": {
+  "sha1": "bb1bfeebc4",
+  "bytes": 4918,
+  "lines": 129
+ },
+ "archive/patches/aplicar_pointstyle_fix2.py": {
+  "sha1": "004f7c9b9c",
+  "bytes": 5066,
+  "lines": 133
+ },
+ "archive/patches/aplicar_polish_1d.py": {
+  "sha1": "a5601f4007",
+  "bytes": 4983,
+  "lines": 118
+ },
+ "archive/patches/aplicar_prompt_basemaps_pdf.py": {
+  "sha1": "a3f30bb697",
+  "bytes": 7356,
+  "lines": 184
+ },
+ "archive/patches/aplicar_qt_msgs.py": {
+  "sha1": "40fe5573da",
+  "bytes": 1818,
+  "lines": 37
+ },
+ "archive/patches/aplicar_quadro_props.py": {
+  "sha1": "1cc7259fc2",
+  "bytes": 4984,
+  "lines": 129
+ },
+ "archive/patches/aplicar_rtk_2g1.py": {
+  "sha1": "17b987d004",
+  "bytes": 4962,
+  "lines": 125
+ },
+ "archive/patches/aplicar_rtk_2g2.py": {
+  "sha1": "97b2363a3b",
+  "bytes": 5119,
+  "lines": 129
+ },
+ "archive/patches/aplicar_rtk_2g2b.py": {
+  "sha1": "4a5022904f",
+  "bytes": 5312,
+  "lines": 129
+ },
+ "archive/patches/aplicar_rtk_dedup.py": {
+  "sha1": "f7a3340935",
+  "bytes": 6088,
+  "lines": 129
+ },
+ "archive/patches/aplicar_rtk_posimp.py": {
+  "sha1": "154dbf6b27",
+  "bytes": 6034,
+  "lines": 129
+ },
+ "archive/patches/aplicar_selecao.py": {
+  "sha1": "de67657e35",
+  "bytes": 2412,
+  "lines": 64
+ },
+ "archive/patches/aplicar_space_v2.py": {
+  "sha1": "6077b6215a",
+  "bytes": 3447,
+  "lines": 100
+ },
+ "archive/patches/aplicar_traceback_fix.py": {
+  "sha1": "730654d0f5",
+  "bytes": 8516,
+  "lines": 250
+ },
+ "archive/patches/aplicar_tudo.py": {
+  "sha1": "13cad0befe",
+  "bytes": 4736,
+  "lines": 115
+ },
+ "archive/patches/aplicar_uid.py": {
+  "sha1": "54f7e4a37a",
+  "bytes": 3864,
+  "lines": 47
+ },
+ "archive/patches/aplicar_v.py": {
+  "sha1": "6f3c5dbdeb",
+  "bytes": 10507,
+  "lines": 309
+ },
+ "archive/patches/aplicar_vi.py": {
+  "sha1": "e16aa27ca9",
+  "bytes": 11733,
+  "lines": 323
+ },
+ "archive/patches/aplicar_via.py": {
+  "sha1": "885ee835ac",
+  "bytes": 3366,
+  "lines": 107
+ },
+ "archive/patches/aplicar_viadialog.py": {
+  "sha1": "c77646dd10",
+  "bytes": 2275,
+  "lines": 63
+ },
+ "archive/patches/aplicar_viahatch.py": {
+  "sha1": "c0e840a1fc",
+  "bytes": 2361,
+  "lines": 63
+ },
+ "archive/patches/aplicar_viaquant.py": {
+  "sha1": "657ca0f23f",
+  "bytes": 2445,
+  "lines": 64
+ },
+ "archive/patches/aplicar_viasinal.py": {
+  "sha1": "04e0db7fc7",
+  "bytes": 2482,
+  "lines": 65
+ },
+ "archive/patches/aplicar_viasinal_diag.py": {
+  "sha1": "400df5d05c",
+  "bytes": 2390,
+  "lines": 65
+ },
+ "archive/patches/aplicar_width_guard.py": {
+  "sha1": "67d2bc5a0a",
+  "bytes": 1870,
+  "lines": 40
+ },
+ "archive/patches/aplicar_zoom_longe.py": {
+  "sha1": "dc47e82f5d",
+  "bytes": 5585,
+  "lines": 133
+ },
+ "archive/patches/fix_install.py": {
+  "sha1": "2b8badeeaf",
+  "bytes": 640,
+  "lines": 20
+ },
+ "archive/patches/fix_install2.py": {
+  "sha1": "2b8badeeaf",
+  "bytes": 640,
+  "lines": 20
+ },
+ "archive/patches/fix_install3.py": {
+  "sha1": "7069ed03e8",
+  "bytes": 636,
+  "lines": 9
  },
  "assistant/__init__.py": {
-  "sha1": "adc83b19e7",
-  "bytes": 1,
+  "sha1": "ba8ab5a028",
+  "bytes": 2,
   "lines": 1
  },
  "assistant/backend.py": {
-  "sha1": "0cac2367de",
-  "bytes": 11863,
+  "sha1": "14e9e07d23",
+  "bytes": 12167,
   "lines": 304
  },
  "assistant/boot.py": {
-  "sha1": "00b75d9732",
-  "bytes": 666,
+  "sha1": "45083da9b3",
+  "bytes": 686,
   "lines": 20
  },
  "assistant/confirm.py": {
-  "sha1": "27c93cfac4",
-  "bytes": 4632,
+  "sha1": "721423e760",
+  "bytes": 4745,
   "lines": 113
  },
  "assistant/context.py": {
-  "sha1": "f216904d95",
-  "bytes": 4083,
+  "sha1": "5f554c8e5a",
+  "bytes": 4177,
   "lines": 94
  },
  "assistant/contract.py": {
-  "sha1": "e531f33ef1",
-  "bytes": 10052,
+  "sha1": "e6a1ec01b3",
+  "bytes": 10333,
   "lines": 281
  },
  "assistant/llm_safety.py": {
-  "sha1": "90b64166a0",
-  "bytes": 8356,
+  "sha1": "90704fdbba",
+  "bytes": 8590,
   "lines": 234
  },
  "assistant/prompt_examples.py": {
-  "sha1": "d242a6ac6f",
-  "bytes": 4211,
+  "sha1": "b0e3fc0016",
+  "bytes": 4318,
   "lines": 107
  },
  "assistant/prompts.py": {
-  "sha1": "1e7da9661b",
-  "bytes": 6595,
+  "sha1": "2163dd8184",
+  "bytes": 6737,
   "lines": 142
  },
  "assistant/runtime.py": {
-  "sha1": "c6ac35149f",
-  "bytes": 9507,
+  "sha1": "9de06873a2",
+  "bytes": 9722,
   "lines": 215
  },
  "assistant/sandbox.py": {
-  "sha1": "a35934469b",
-  "bytes": 3024,
+  "sha1": "75e1c35dfd",
+  "bytes": 3102,
   "lines": 78
  },
  "assistant/tools.py": {
-  "sha1": "bd588d4b19",
-  "bytes": 34783,
+  "sha1": "e1ba8baf22",
+  "bytes": 35568,
   "lines": 785
  },
  "assistant/tools_draw.py": {
-  "sha1": "7dd0e2bff4",
-  "bytes": 8655,
+  "sha1": "d22ee9853c",
+  "bytes": 8855,
   "lines": 200
  },
  "assistant/tools_list.py": {
-  "sha1": "d8f5999f85",
-  "bytes": 2794,
+  "sha1": "e3089de3fa",
+  "bytes": 2865,
   "lines": 71
  },
  "assistant/tools_table.py": {
-  "sha1": "e8d21e4ffb",
-  "bytes": 7375,
+  "sha1": "8bbded1d12",
+  "bytes": 7535,
   "lines": 160
  },
  "assistente/blocos_nativos.py": {
-  "sha1": "a5593f9d9e",
-  "bytes": 14993,
+  "sha1": "c703d8453a",
+  "bytes": 15406,
   "lines": 414
  },
  "assistente/decision_log_persist.py": {
-  "sha1": "5e81fc91a6",
-  "bytes": 11123,
+  "sha1": "96477ad3eb",
+  "bytes": 11419,
   "lines": 297
  },
  "assistente/dsl_renderer.py": {
-  "sha1": "1a2d79a8b5",
-  "bytes": 11162,
+  "sha1": "9e7985efe2",
+  "bytes": 11488,
   "lines": 327
  },
  "assistente/integration.py": {
-  "sha1": "22286c347f",
-  "bytes": 15537,
+  "sha1": "93da5a3901",
+  "bytes": 15926,
   "lines": 390
  },
  "assistente/cad_suite/README.md": {
@@ -1230,198 +1320,203 @@
   "lines": 93
  },
  "core/__init__.py": {
-  "sha1": "adc83b19e7",
-  "bytes": 1,
+  "sha1": "ba8ab5a028",
+  "bytes": 2,
   "lines": 1
  },
  "core/area_fillet_cmd.py": {
-  "sha1": "bf7c306308",
-  "bytes": 15869,
+  "sha1": "d54a2bdb85",
+  "bytes": 16337,
   "lines": 468
  },
  "core/area_fillet_ops.py": {
-  "sha1": "2f960f408e",
-  "bytes": 3684,
+  "sha1": "adf67140db",
+  "bytes": 3786,
   "lines": 102
  },
  "core/array_cmd.py": {
-  "sha1": "23dd186a43",
-  "bytes": 15667,
-  "lines": 471
+  "sha1": "821050f222",
+  "bytes": 16196,
+  "lines": 474
  },
  "core/array_ops.py": {
-  "sha1": "19a431a560",
-  "bytes": 5102,
+  "sha1": "d836d6e43c",
+  "bytes": 5255,
   "lines": 154
  },
  "core/basemap_ops.py": {
-  "sha1": "7baab3e2b6",
-  "bytes": 7888,
+  "sha1": "a8423f3af9",
+  "bytes": 8070,
   "lines": 182
  },
  "core/basemaps.py": {
-  "sha1": "fc36867458",
-  "bytes": 19604,
+  "sha1": "819ec207db",
+  "bytes": 20030,
   "lines": 426
  },
  "core/break_cmd.py": {
-  "sha1": "b3f0d3b620",
-  "bytes": 9507,
-  "lines": 322
+  "sha1": "50bcb920a4",
+  "bytes": 9921,
+  "lines": 325
  },
  "core/break_ops.py": {
-  "sha1": "9625477311",
-  "bytes": 7617,
+  "sha1": "e0bae47d32",
+  "bytes": 7842,
   "lines": 226
  },
  "core/calc_engine.py": {
-  "sha1": "6a519c687c",
-  "bytes": 12421,
+  "sha1": "4a3b5558f6",
+  "bytes": 12766,
   "lines": 345
  },
  "core/chamfer_cmd.py": {
-  "sha1": "5f779dae4b",
-  "bytes": 12116,
-  "lines": 379
+  "sha1": "d36cd03f5e",
+  "bytes": 13046,
+  "lines": 389
  },
  "core/chamfer_ops.py": {
-  "sha1": "a1f40e7427",
-  "bytes": 4793,
-  "lines": 137
+  "sha1": "8f7ddd2d4f",
+  "bytes": 6391,
+  "lines": 169
  },
  "core/cmd_catalog_extra.py": {
-  "sha1": "012d52a742",
-  "bytes": 5889,
+  "sha1": "8a99f9393f",
+  "bytes": 5993,
   "lines": 104
  },
  "core/cmd_suggest.py": {
-  "sha1": "7333bc50ab",
-  "bytes": 6864,
+  "sha1": "dadeb535f5",
+  "bytes": 7033,
   "lines": 169
  },
  "core/cogo.py": {
-  "sha1": "1aefe99ac9",
-  "bytes": 17496,
+  "sha1": "1f9ed91e5a",
+  "bytes": 17992,
   "lines": 496
  },
  "core/cogo_cmd.py": {
-  "sha1": "575a008404",
-  "bytes": 21644,
-  "lines": 542
+  "sha1": "1762540a59",
+  "bytes": 22703,
+  "lines": 562
  },
  "core/cogo_d3.py": {
-  "sha1": "74693adf4c",
-  "bytes": 4090,
+  "sha1": "1b7abb47aa",
+  "bytes": 4213,
   "lines": 123
  },
  "core/cogo_table.py": {
-  "sha1": "0c7e35fd38",
-  "bytes": 14209,
+  "sha1": "af460fb2a2",
+  "bytes": 14584,
   "lines": 375
  },
  "core/command_manager.py": {
-  "sha1": "08a0258bb1",
-  "bytes": 44550,
+  "sha1": "f8990940bb",
+  "bytes": 45604,
   "lines": 1054
  },
  "core/command_sync.py": {
-  "sha1": "225f2c1bf3",
-  "bytes": 26429,
+  "sha1": "2931b309d0",
+  "bytes": 26851,
   "lines": 422
  },
  "core/commands_ext.py": {
-  "sha1": "ab590a7be0",
-  "bytes": 9656,
+  "sha1": "15f258b5ae",
+  "bytes": 9913,
   "lines": 257
  },
  "core/coordinates.py": {
-  "sha1": "c3faad8e2f",
-  "bytes": 1686,
+  "sha1": "89bcd7aa8b",
+  "bytes": 1732,
   "lines": 46
  },
+ "core/diag_sistema.py": {
+  "sha1": "48780799f8",
+  "bytes": 8760,
+  "lines": 223
+ },
  "core/dimensor2_commands.py": {
-  "sha1": "b48d008705",
-  "bytes": 1451,
+  "sha1": "8e6a3d9ce4",
+  "bytes": 1491,
   "lines": 40
  },
  "core/dimstyle_cmd.py": {
-  "sha1": "d44337e091",
-  "bytes": 9162,
+  "sha1": "df78a238f3",
+  "bytes": 9392,
   "lines": 230
  },
  "core/dimstyle_mgr.py": {
-  "sha1": "cb5f5d92e5",
-  "bytes": 6885,
+  "sha1": "a91509282b",
+  "bytes": 7088,
   "lines": 203
  },
  "core/dimstyle_store.py": {
-  "sha1": "5bfcbe3881",
-  "bytes": 5277,
+  "sha1": "f976f75ec2",
+  "bytes": 5412,
   "lines": 135
  },
  "core/display_ops.py": {
-  "sha1": "6d61c44afa",
-  "bytes": 3946,
+  "sha1": "27fd8e6997",
+  "bytes": 4060,
   "lines": 114
  },
  "core/divide_cmd.py": {
-  "sha1": "bae65b8648",
-  "bytes": 9483,
+  "sha1": "d4f21139aa",
+  "bytes": 9807,
   "lines": 325
  },
  "core/divide_ops.py": {
-  "sha1": "884f9e684a",
-  "bytes": 5276,
+  "sha1": "1c42416c8c",
+  "bytes": 5451,
   "lines": 176
  },
  "core/doc_ops.py": {
-  "sha1": "737218e800",
-  "bytes": 3202,
+  "sha1": "9b6a4875b9",
+  "bytes": 3285,
   "lines": 83
  },
  "core/dxf.py": {
-  "sha1": "3ed8681406",
-  "bytes": 7585,
+  "sha1": "e31f29a2fb",
+  "bytes": 7834,
   "lines": 249
  },
  "core/dxf2000.py": {
-  "sha1": "e2a820f8ff",
-  "bytes": 26712,
-  "lines": 663
+  "sha1": "21ffe3d93c",
+  "bytes": 33079,
+  "lines": 795
  },
  "core/dxf_appid.py": {
-  "sha1": "af101d37a5",
-  "bytes": 5019,
+  "sha1": "b2f00ffdf5",
+  "bytes": 5162,
   "lines": 143
  },
  "core/dxf_check.py": {
-  "sha1": "50ab956de1",
-  "bytes": 8336,
+  "sha1": "b042e0697a",
+  "bytes": 8536,
   "lines": 200
  },
  "core/dxf_hatch.py": {
-  "sha1": "61b1bdeb97",
-  "bytes": 8787,
+  "sha1": "3c099815f1",
+  "bytes": 9009,
   "lines": 222
  },
  "core/dxf_hatch2.py": {
-  "sha1": "8ae4ddaecd",
-  "bytes": 5230,
+  "sha1": "b84f3534eb",
+  "bytes": 5372,
   "lines": 142
  },
  "core/dxf_hatch3.py": {
-  "sha1": "022c259932",
-  "bytes": 5372,
+  "sha1": "e4cff1ef16",
+  "bytes": 5533,
   "lines": 161
  },
  "core/dxf_hatch_read.py": {
-  "sha1": "1011b3bcac",
-  "bytes": 12229,
+  "sha1": "90bf0883cd",
+  "bytes": 12573,
   "lines": 344
  },
  "core/dxf_labels.py": {
-  "sha1": "5047444ea1",
-  "bytes": 11889,
+  "sha1": "add986a33c",
+  "bytes": 12217,
   "lines": 328
  },
  "core/dxf_labels2000.py": {
@@ -1445,58 +1540,58 @@
   "lines": 245
  },
  "core/ext_commands.py": {
-  "sha1": "7a8d435544",
-  "bytes": 2125,
+  "sha1": "893077d6fa",
+  "bytes": 2197,
   "lines": 72
  },
  "core/extensions.py": {
-  "sha1": "590d315a50",
-  "bytes": 24671,
+  "sha1": "c4760d27d7",
+  "bytes": 25409,
   "lines": 738
  },
  "core/fase3_commands.py": {
-  "sha1": "e19cf56e69",
-  "bytes": 1828,
+  "sha1": "efa0a3a604",
+  "bytes": 1875,
   "lines": 47
  },
  "core/fase4_commands.py": {
-  "sha1": "7925dd0df4",
-  "bytes": 6851,
+  "sha1": "4b70c51ce3",
+  "bytes": 7044,
   "lines": 193
  },
  "core/fieldbook.py": {
-  "sha1": "d7036580a6",
-  "bytes": 10641,
+  "sha1": "6eb6324d31",
+  "bytes": 10913,
   "lines": 272
  },
  "core/gpkg.py": {
-  "sha1": "fc1011eb48",
-  "bytes": 29572,
+  "sha1": "f7d7aab793",
+  "bytes": 30269,
   "lines": 697
  },
  "core/gpkg_blocks.py": {
-  "sha1": "b23c9cf448",
-  "bytes": 7784,
+  "sha1": "960fc01c4d",
+  "bytes": 7975,
   "lines": 191
  },
  "core/gpkg_bridge.py": {
-  "sha1": "d4cc96280d",
-  "bytes": 29273,
+  "sha1": "db55fc7f57",
+  "bytes": 29934,
   "lines": 661
  },
  "core/gpkg_bridge_cmd.py": {
-  "sha1": "dd3d6ed52a",
-  "bytes": 5985,
+  "sha1": "75b72851b9",
+  "bytes": 6128,
   "lines": 143
  },
  "core/gpkg_cmd.py": {
-  "sha1": "a62de9a5a3",
-  "bytes": 6209,
+  "sha1": "a3cb1474a2",
+  "bytes": 6363,
   "lines": 154
  },
  "core/gpkg_crs.py": {
-  "sha1": "e28312859b",
-  "bytes": 4058,
+  "sha1": "a6a3d98ffa",
+  "bytes": 4133,
   "lines": 75
  },
  "core/gpkg_generic.py": {
@@ -1505,123 +1600,123 @@
   "lines": 426
  },
  "core/gpkg_generic_cmd.py": {
-  "sha1": "366cef18e2",
-  "bytes": 6198,
+  "sha1": "1c508337cc",
+  "bytes": 6358,
   "lines": 160
  },
  "core/grips.py": {
-  "sha1": "e4f06c022b",
-  "bytes": 5399,
+  "sha1": "b739310aca",
+  "bytes": 5533,
   "lines": 134
  },
  "core/help.py": {
-  "sha1": "574287574a",
-  "bytes": 46786,
+  "sha1": "4674aa4c1a",
+  "bytes": 47368,
   "lines": 583
  },
  "core/hgeohnor.py": {
-  "sha1": "ad035dd5ba",
-  "bytes": 20584,
+  "sha1": "cf03a527eb",
+  "bytes": 21137,
   "lines": 554
  },
  "core/hnor_cmd.py": {
-  "sha1": "95252720dd",
-  "bytes": 11200,
+  "sha1": "d2bc35692e",
+  "bytes": 11478,
   "lines": 278
  },
  "core/hnor_grid.py": {
-  "sha1": "fae365e17f",
-  "bytes": 12216,
+  "sha1": "93cc6dda7b",
+  "bytes": 12532,
   "lines": 316
  },
  "core/importers.py": {
-  "sha1": "88d3b28b82",
-  "bytes": 3754,
+  "sha1": "971cfa6c8a",
+  "bytes": 3863,
   "lines": 109
  },
  "core/join_cmd.py": {
-  "sha1": "c7f905da05",
-  "bytes": 8861,
+  "sha1": "7575baa9c3",
+  "bytes": 9154,
   "lines": 294
  },
  "core/join_ops.py": {
-  "sha1": "2cab9364e1",
-  "bytes": 9939,
+  "sha1": "7e170bd234",
+  "bytes": 10258,
   "lines": 320
  },
  "core/layout_ops.py": {
-  "sha1": "aec84c242b",
-  "bytes": 10366,
+  "sha1": "5abac24568",
+  "bytes": 10675,
   "lines": 309
  },
  "core/legal_commands.py": {
-  "sha1": "c44c7976bb",
-  "bytes": 3737,
+  "sha1": "c7e4e559d6",
+  "bytes": 3828,
   "lines": 91
  },
  "core/legal_io.py": {
-  "sha1": "f330dda7ac",
-  "bytes": 11081,
+  "sha1": "7fecef552a",
+  "bytes": 11332,
   "lines": 251
  },
  "core/legal_reports.py": {
-  "sha1": "2f1bad1b8b",
-  "bytes": 8954,
+  "sha1": "5ce08c0474",
+  "bytes": 9143,
   "lines": 189
  },
  "core/lengthen_cmd.py": {
-  "sha1": "c0417b0a4f",
-  "bytes": 10078,
+  "sha1": "885d5191e2",
+  "bytes": 10418,
   "lines": 341
  },
  "core/lengthen_ops.py": {
-  "sha1": "6595ff0a13",
-  "bytes": 5498,
+  "sha1": "4f8184f507",
+  "bytes": 5667,
   "lines": 170
  },
  "core/list_ops.py": {
-  "sha1": "da8f5d9bc0",
-  "bytes": 9755,
+  "sha1": "336116b43b",
+  "bytes": 9979,
   "lines": 224
  },
  "core/live_basemap.py": {
-  "sha1": "dac01986da",
-  "bytes": 9847,
+  "sha1": "370d18fbe3",
+  "bytes": 10104,
   "lines": 257
  },
  "core/osnap.py": {
-  "sha1": "4d7ea5fa0e",
-  "bytes": 1114,
+  "sha1": "36a6a53e80",
+  "bytes": 1148,
   "lines": 34
  },
  "core/osnap_ext.py": {
-  "sha1": "8a64f8f7e9",
-  "bytes": 8437,
+  "sha1": "ddd904c7a2",
+  "bytes": 8656,
   "lines": 219
  },
  "core/osnap_ops.py": {
-  "sha1": "bf917a75e3",
-  "bytes": 3942,
+  "sha1": "41a51b4fad",
+  "bytes": 4046,
   "lines": 104
  },
  "core/pedit_cmd.py": {
-  "sha1": "8c60a2c4e3",
-  "bytes": 26914,
+  "sha1": "dffc0b3661",
+  "bytes": 27613,
   "lines": 699
  },
  "core/pedit_ops.py": {
-  "sha1": "d2bfa748d1",
-  "bytes": 5225,
+  "sha1": "361a761073",
+  "bytes": 5398,
   "lines": 173
  },
  "core/plot_setup.py": {
-  "sha1": "5a4c29b6d0",
-  "bytes": 3221,
+  "sha1": "6c89bb7422",
+  "bytes": 3321,
   "lines": 100
  },
  "core/plotting.py": {
-  "sha1": "06bd8e32fd",
-  "bytes": 1879,
+  "sha1": "7caa392701",
+  "bytes": 1925,
   "lines": 46
  },
  "core/point_style.py": {
@@ -1630,23 +1725,23 @@
   "lines": 435
  },
  "core/polygon_cmd.py": {
-  "sha1": "810b841a7b",
-  "bytes": 11365,
-  "lines": 363
+  "sha1": "4bc1fe5125",
+  "bytes": 11798,
+  "lines": 366
  },
  "core/polygon_ops.py": {
-  "sha1": "bc5607f499",
-  "bytes": 3337,
+  "sha1": "cfb2116f03",
+  "bytes": 3459,
   "lines": 123
  },
  "core/pos_import.py": {
-  "sha1": "2eb0488540",
-  "bytes": 9021,
+  "sha1": "52a797e273",
+  "bytes": 9242,
   "lines": 221
  },
  "core/preview_shapes.py": {
-  "sha1": "afe2cf4537",
-  "bytes": 4029,
+  "sha1": "9b06cbdf32",
+  "bytes": 4134,
   "lines": 105
  },
  "core/project_mode.py": {
@@ -1655,238 +1750,248 @@
   "lines": 139
  },
  "core/propsinfo.py": {
-  "sha1": "9530f79ba3",
-  "bytes": 14648,
+  "sha1": "42e86976c6",
+  "bytes": 15012,
   "lines": 364
  },
  "core/provenance.py": {
-  "sha1": "e03c88f8b8",
-  "bytes": 2072,
+  "sha1": "b7c5eafa41",
+  "bytes": 2147,
   "lines": 75
  },
  "core/qsave_ops.py": {
-  "sha1": "2c1ba1ec4d",
-  "bytes": 2055,
+  "sha1": "93d625514f",
+  "bytes": 2123,
   "lines": 68
  },
  "core/raster.py": {
-  "sha1": "5be662389f",
-  "bytes": 1501,
+  "sha1": "fbff5ac24b",
+  "bytes": 1545,
   "lines": 44
  },
  "core/reports.py": {
-  "sha1": "5ba6ff876d",
-  "bytes": 5964,
+  "sha1": "12d9529ca4",
+  "bytes": 6107,
   "lines": 143
  },
  "core/rtk_async.py": {
-  "sha1": "d02787cf3b",
-  "bytes": 12808,
+  "sha1": "ee8934bc6d",
+  "bytes": 13126,
   "lines": 318
  },
  "core/rtk_dedup.py": {
-  "sha1": "da6a66692e",
-  "bytes": 12738,
+  "sha1": "2e394d1db3",
+  "bytes": 13074,
   "lines": 336
  },
  "core/rtk_ntrip.py": {
-  "sha1": "d347a5804c",
-  "bytes": 18338,
-  "lines": 519
+  "sha1": "87d4849019",
+  "bytes": 18664,
+  "lines": 530
  },
  "core/rtk_proc.py": {
-  "sha1": "e70bf81ec4",
-  "bytes": 23221,
+  "sha1": "05def83ca3",
+  "bytes": 23715,
   "lines": 494
  },
  "core/rtk_proc_cmd.py": {
-  "sha1": "5272e5ae20",
-  "bytes": 4633,
+  "sha1": "22ffb88dc2",
+  "bytes": 4741,
   "lines": 108
  },
  "core/rtk_tools.py": {
-  "sha1": "3c3e6f55f2",
-  "bytes": 12272,
+  "sha1": "b7af179b38",
+  "bytes": 12562,
   "lines": 290
  },
  "core/rtk_tools_cmd.py": {
-  "sha1": "2a54e747d4",
-  "bytes": 5260,
+  "sha1": "193776668f",
+  "bytes": 5382,
   "lines": 122
  },
  "core/seed.py": {
-  "sha1": "11d9d0e145",
-  "bytes": 4058,
+  "sha1": "592405f052",
+  "bytes": 4161,
   "lines": 103
  },
  "core/selection_tools.py": {
-  "sha1": "d985ecbd8b",
-  "bytes": 19279,
+  "sha1": "42d8564c82",
+  "bytes": 19800,
   "lines": 521
  },
  "core/serial_link.py": {
-  "sha1": "4510d137aa",
-  "bytes": 4078,
+  "sha1": "46e486641b",
+  "bytes": 4207,
   "lines": 129
  },
  "core/shp.py": {
-  "sha1": "fcf169e922",
-  "bytes": 7071,
+  "sha1": "e41300cb1b",
+  "bytes": 7273,
   "lines": 202
  },
  "core/sigef_client.py": {
-  "sha1": "d8cd23ca60",
-  "bytes": 7065,
+  "sha1": "1a46275002",
+  "bytes": 7256,
   "lines": 191
  },
  "core/space_rules.py": {
-  "sha1": "be7328bb15",
-  "bytes": 2311,
+  "sha1": "eaf7866e4a",
+  "bytes": 2362,
   "lines": 51
  },
  "core/survey_commands.py": {
-  "sha1": "2cfd5766db",
-  "bytes": 8752,
+  "sha1": "4189355583",
+  "bytes": 8983,
   "lines": 231
  },
  "core/tiles.py": {
-  "sha1": "e6619b37ee",
-  "bytes": 4373,
+  "sha1": "3e8381085f",
+  "bytes": 4500,
   "lines": 127
  },
  "core/topo2_commands.py": {
-  "sha1": "1e45bd4011",
-  "bytes": 9685,
+  "sha1": "63dfc4a812",
+  "bytes": 9941,
   "lines": 256
  },
  "core/trafego_cmd.py": {
-  "sha1": "5532f60a12",
-  "bytes": 21867,
+  "sha1": "b4af6a4645",
+  "bytes": 22382,
   "lines": 516
  },
  "core/trafego_diag.py": {
-  "sha1": "eef5c10d31",
-  "bytes": 4556,
+  "sha1": "bac844fd6c",
+  "bytes": 4672,
   "lines": 117
  },
  "core/uid_ops.py": {
-  "sha1": "dd7169a17d",
-  "bytes": 13187,
+  "sha1": "b9fb09ec78",
+  "bytes": 13545,
   "lines": 358
  },
  "core/undo_named.py": {
-  "sha1": "47431cd09c",
-  "bytes": 3078,
+  "sha1": "0c707dd109",
+  "bytes": 3176,
   "lines": 98
  },
  "core/via_cmd.py": {
-  "sha1": "626e49c335",
-  "bytes": 18255,
+  "sha1": "1c6cd43ade",
+  "bytes": 18633,
   "lines": 378
  },
  "core/via_eixo_cmd.py": {
-  "sha1": "74ee85a0e0",
-  "bytes": 9950,
+  "sha1": "ea33dc51dc",
+  "bytes": 10242,
   "lines": 292
  },
  "core/via_hatch_faixas.py": {
-  "sha1": "7afc37bbe6",
-  "bytes": 4991,
+  "sha1": "de45df1ddc",
+  "bytes": 5122,
   "lines": 131
  },
  "core/via_placas_cmd.py": {
-  "sha1": "6a6b011c24",
-  "bytes": 14833,
+  "sha1": "bfa5c4e422",
+  "bytes": 15164,
   "lines": 331
  },
  "core/via_sinal_cmd.py": {
-  "sha1": "8fe669974f",
-  "bytes": 9259,
+  "sha1": "cc0dab252d",
+  "bytes": 9492,
   "lines": 234
  },
  "core/via_sinal_diag.py": {
-  "sha1": "3139086ee7",
-  "bytes": 4442,
+  "sha1": "941f39457f",
+  "bytes": 4547,
   "lines": 105
  },
  "core/via_sinal_persist.py": {
-  "sha1": "d77c45468a",
-  "bytes": 6965,
+  "sha1": "c6a8527921",
+  "bytes": 7138,
   "lines": 174
  },
+ "docs/BLOCO_ESTABILIZACAO_A.md": {
+  "sha1": "79d4a5d995",
+  "bytes": 36137,
+  "lines": 1137
+ },
  "docs/BLOCO_IV_VIAS_SINALIZACAO.md": {
-  "sha1": "673cc576f2",
-  "bytes": 6314,
+  "sha1": "8645b7f1be",
+  "bytes": 6377,
   "lines": 63
  },
+ "docs/INDICE.md": {
+  "sha1": "98c48e8cbb",
+  "bytes": 3901,
+  "lines": 65
+ },
  "docs/parametros_sinalizacao_horizontal_volume_IV.md": {
-  "sha1": "5c66d4acf1",
-  "bytes": 11397,
+  "sha1": "8ebf0e5e0b",
+  "bytes": 11661,
   "lines": 264
  },
  "docs/continuidade/BLOCO_IV_VIAS_SINALIZACAO.md": {
-  "sha1": "9e103f2236",
-  "bytes": 9082,
+  "sha1": "2086177a1b",
+  "bytes": 9137,
   "lines": 55
  },
  "docs/continuidade/INICIAR_SESSAO_OPENCODE.md": {
-  "sha1": "2be1aac750",
-  "bytes": 913,
+  "sha1": "7605ca8ca2",
+  "bytes": 925,
   "lines": 12
  },
  "docs/continuidade/INTEGRACAO_VITACAD.md": {
-  "sha1": "b8e148d38d",
-  "bytes": 31091,
+  "sha1": "4772f8ef5f",
+  "bytes": 31479,
   "lines": 388
  },
  "docs/continuidade/LACUNAS_DOS_ANEXOS.md": {
-  "sha1": "08e95fdc1b",
-  "bytes": 1745,
+  "sha1": "fb3f20d23b",
+  "bytes": 1773,
   "lines": 28
  },
  "docs/continuidade/PROMPT-MESTRE-ABSORCAO-FUNCIONAL-ESTRUTURADA-rev3.md": {
-  "sha1": "47dc1040b9",
-  "bytes": 38711,
+  "sha1": "9aa18a86cb",
+  "bytes": 39059,
   "lines": 348
  },
  "docs/continuidade/PROMPT-MESTRE-ABSORCAO-FUNCIONAL-ESTRUTURADA-rev4.md": {
-  "sha1": "e372c50502",
-  "bytes": 46954,
+  "sha1": "107e7da12e",
+  "bytes": 47313,
   "lines": 359
  },
  "docs/continuidade/VitaCAD_handoff_conversa_4.md": {
-  "sha1": "1be1e71881",
-  "bytes": 25324,
+  "sha1": "ca84e337c5",
+  "bytes": 25439,
   "lines": 115
  },
  "docs/continuidade/VitaCAD_handoff_conversa_5.md": {
-  "sha1": "6480aaa455",
-  "bytes": 18200,
+  "sha1": "8831357bcb",
+  "bytes": 18325,
   "lines": 126
  },
  "extensions/gerador_plantas_topograficas.py.py": {
-  "sha1": "6519cab766",
-  "bytes": 82350,
+  "sha1": "449eab53f7",
+  "bytes": 83940,
   "lines": 1591
  },
  "extensions/startup.py": {
-  "sha1": "631afec755",
-  "bytes": 594,
+  "sha1": "6cde3f22e6",
+  "bytes": 607,
   "lines": 13
  },
  "extensions/exemplos/linha_medida.py": {
-  "sha1": "2627674f41",
-  "bytes": 754,
+  "sha1": "de75d7cbf1",
+  "bytes": 774,
   "lines": 20
  },
  "extensions/exemplos/retangulo_centro.py": {
-  "sha1": "b369891c90",
-  "bytes": 921,
+  "sha1": "7cf5b52502",
+  "bytes": 943,
   "lines": 22
  },
  "extensions/exemplos/soma_comprimentos.py": {
-  "sha1": "118abd0ffc",
-  "bytes": 1176,
+  "sha1": "54120a71df",
+  "bytes": 1208,
   "lines": 32
  },
  "hgeoHNOR2025/hgeoHNOR2025-dez-29_SAT-RN_IMBI5_065km12cm3pts_fatores-convers\u00e3o.txt": {
@@ -1900,73 +2005,73 @@
   "lines": 253872
  },
  "hgeoHNOR2025/hgeoHNOR2025__res\u00edduos.csv": {
-  "sha1": "ce99e6fa1d",
-  "bytes": 272213,
+  "sha1": "f8d2478805",
+  "bytes": 272214,
   "lines": 1427
  },
  "model/__init__.py": {
-  "sha1": "adc83b19e7",
-  "bytes": 1,
+  "sha1": "ba8ab5a028",
+  "bytes": 2,
   "lines": 1
  },
  "model/app_rl.py": {
-  "sha1": "e1aebf372f",
-  "bytes": 14289,
+  "sha1": "fb2e3daf61",
+  "bytes": 14742,
   "lines": 454
  },
  "model/area_ops.py": {
-  "sha1": "d02e66204a",
-  "bytes": 4230,
+  "sha1": "527230ccab",
+  "bytes": 4367,
   "lines": 137
  },
  "model/cad_model.py": {
-  "sha1": "5a17555f23",
-  "bytes": 15742,
+  "sha1": "80c393b8de",
+  "bytes": 16189,
   "lines": 447
  },
  "model/cad_model_dim2.py": {
-  "sha1": "55271649db",
-  "bytes": 4926,
+  "sha1": "21346ae41e",
+  "bytes": 5047,
   "lines": 121
  },
  "model/cad_model_ext.py": {
-  "sha1": "91e683e3ac",
-  "bytes": 14691,
+  "sha1": "b82ab2d076",
+  "bytes": 15109,
   "lines": 418
  },
  "model/cad_model_fase3.py": {
-  "sha1": "d2e3933ad1",
-  "bytes": 5504,
+  "sha1": "4a6c560efd",
+  "bytes": 5638,
   "lines": 134
  },
  "model/cad_model_fase4.py": {
-  "sha1": "e7679a98d9",
-  "bytes": 11358,
+  "sha1": "69b048f742",
+  "bytes": 11640,
   "lines": 282
  },
  "model/cad_model_legal.py": {
-  "sha1": "26335bc994",
-  "bytes": 5137,
+  "sha1": "d41d69a34e",
+  "bytes": 5268,
   "lines": 131
  },
  "model/cad_model_topo.py": {
-  "sha1": "e83cfd65b7",
-  "bytes": 8589,
+  "sha1": "9ea2e2d386",
+  "bytes": 8802,
   "lines": 213
  },
  "model/cad_model_topo2.py": {
-  "sha1": "43bac6100b",
-  "bytes": 4988,
+  "sha1": "acc056aa57",
+  "bytes": 5116,
   "lines": 128
  },
  "model/cad_tools.py": {
-  "sha1": "6a476f2fda",
-  "bytes": 9545,
+  "sha1": "61af91353f",
+  "bytes": 9824,
   "lines": 279
  },
  "model/cartas_anuencia.py": {
-  "sha1": "b8f48157f1",
-  "bytes": 24893,
+  "sha1": "60d21bf27d",
+  "bytes": 25620,
   "lines": 728
  },
  "model/certificacao.py": {
@@ -1975,958 +2080,1003 @@
   "lines": 615
  },
  "model/clothoid.py": {
-  "sha1": "19155cb990",
-  "bytes": 5000,
+  "sha1": "d489c045ac",
+  "bytes": 5152,
   "lines": 152
  },
  "model/contour_smooth.py": {
-  "sha1": "8f5debf57e",
-  "bytes": 3214,
+  "sha1": "ee90b6e560",
+  "bytes": 3307,
   "lines": 93
  },
  "model/coordparse.py": {
-  "sha1": "04629ac210",
-  "bytes": 14948,
+  "sha1": "538c205da3",
+  "bytes": 15270,
   "lines": 322
  },
  "model/coordsys.py": {
-  "sha1": "986a604a40",
-  "bytes": 4110,
+  "sha1": "807fb5f65c",
+  "bytes": 4218,
   "lines": 108
  },
  "model/dim_advanced.py": {
-  "sha1": "0cd57e940b",
-  "bytes": 3452,
+  "sha1": "480b13ed05",
+  "bytes": 3543,
   "lines": 91
  },
  "model/dim_render.py": {
-  "sha1": "f05c9e404b",
-  "bytes": 5902,
+  "sha1": "aaf9023fa6",
+  "bytes": 6049,
   "lines": 147
  },
  "model/dimension.py": {
-  "sha1": "2bc5222c12",
-  "bytes": 3319,
+  "sha1": "f3f2ec15c7",
+  "bytes": 3414,
   "lines": 95
  },
  "model/dimstyle.py": {
-  "sha1": "a65772f123",
-  "bytes": 6271,
+  "sha1": "d3e92009f5",
+  "bytes": 6400,
   "lines": 129
  },
  "model/dimstyle_ext.py": {
-  "sha1": "0585fa8a57",
-  "bytes": 15300,
+  "sha1": "7123c0a092",
+  "bytes": 15683,
   "lines": 383
  },
  "model/geodesy.py": {
-  "sha1": "18678516bc",
-  "bytes": 6644,
+  "sha1": "c5c3f120ae",
+  "bytes": 6811,
   "lines": 167
  },
  "model/geom.py": {
-  "sha1": "e22b265858",
-  "bytes": 4345,
+  "sha1": "31cfab9179",
+  "bytes": 4501,
   "lines": 156
  },
  "model/hatch.py": {
-  "sha1": "7b61b20b4e",
-  "bytes": 1810,
+  "sha1": "a9698eb7f9",
+  "bytes": 1868,
   "lines": 58
  },
  "model/hatch_patterns.py": {
-  "sha1": "95e23a1524",
-  "bytes": 6040,
+  "sha1": "08bc7dd145",
+  "bytes": 6208,
   "lines": 168
  },
  "model/intersection.py": {
-  "sha1": "4256bd7ec8",
-  "bytes": 4455,
+  "sha1": "6a8649c486",
+  "bytes": 4566,
   "lines": 111
  },
  "model/legal.py": {
-  "sha1": "540599f1c9",
-  "bytes": 10022,
+  "sha1": "505c18097c",
+  "bytes": 10302,
   "lines": 281
  },
  "model/linetypes.py": {
-  "sha1": "18e1ae9068",
-  "bytes": 733,
+  "sha1": "76cbafcb44",
+  "bytes": 752,
   "lines": 19
  },
  "model/memoparse.py": {
-  "sha1": "a3102ef10b",
-  "bytes": 9606,
+  "sha1": "1946e22ed5",
+  "bytes": 9829,
   "lines": 224
  },
  "model/mmq.py": {
-  "sha1": "f8012235d6",
-  "bytes": 29809,
+  "sha1": "78f9502344",
+  "bytes": 30503,
   "lines": 695
  },
  "model/orcamento.py": {
-  "sha1": "8661eca429",
-  "bytes": 9099,
+  "sha1": "5652bd4509",
+  "bytes": 9293,
   "lines": 194
  },
  "model/paperspace.py": {
-  "sha1": "45217f13c1",
-  "bytes": 4402,
+  "sha1": "186f1b6d27",
+  "bytes": 4536,
   "lines": 134
  },
  "model/pointcloud.py": {
-  "sha1": "be3d44990d",
-  "bytes": 4400,
+  "sha1": "82071b2b20",
+  "bytes": 4535,
   "lines": 135
  },
  "model/quantities.py": {
-  "sha1": "31ee9133a0",
-  "bytes": 3775,
+  "sha1": "d96fc9405f",
+  "bytes": 3869,
   "lines": 94
  },
  "model/rectify.py": {
-  "sha1": "d10394c811",
-  "bytes": 5367,
+  "sha1": "8a675d4c81",
+  "bytes": 5508,
   "lines": 141
  },
  "model/registry.py": {
-  "sha1": "69a64f9e1d",
-  "bytes": 3844,
+  "sha1": "e6069a4f5e",
+  "bytes": 3964,
   "lines": 120
  },
  "model/roadway.py": {
-  "sha1": "67f691821b",
-  "bytes": 2910,
+  "sha1": "d3de9d8ac8",
+  "bytes": 3004,
   "lines": 94
  },
  "model/roadwork.py": {
-  "sha1": "b029a95561",
-  "bytes": 4511,
+  "sha1": "32ec52f44a",
+  "bytes": 4633,
   "lines": 122
  },
  "model/sheet.py": {
-  "sha1": "23e5a9e51c",
-  "bytes": 4456,
+  "sha1": "75fa768cdf",
+  "bytes": 4568,
   "lines": 112
  },
  "model/sig_advanced.py": {
-  "sha1": "1098615693",
-  "bytes": 6608,
+  "sha1": "a6d2aaeab9",
+  "bytes": 6777,
   "lines": 169
  },
  "model/superelev.py": {
-  "sha1": "cf4f6ff805",
-  "bytes": 3804,
+  "sha1": "b27d26c8d0",
+  "bytes": 3910,
   "lines": 106
  },
  "model/survey.py": {
-  "sha1": "6e8c07f749",
-  "bytes": 7423,
+  "sha1": "37906bed47",
+  "bytes": 7640,
   "lines": 217
  },
  "model/survey_legal.py": {
-  "sha1": "fee97d64e7",
-  "bytes": 5587,
+  "sha1": "a298c128aa",
+  "bytes": 5729,
   "lines": 142
  },
  "model/terrain.py": {
-  "sha1": "4bfe74762e",
-  "bytes": 8052,
+  "sha1": "afc9df4807",
+  "bytes": 8301,
   "lines": 249
  },
  "model/terrain2.py": {
-  "sha1": "f82d25d355",
-  "bytes": 13202,
+  "sha1": "2f50298a18",
+  "bytes": 13588,
   "lines": 386
  },
  "model/text_table.py": {
-  "sha1": "e86e98c583",
-  "bytes": 2788,
+  "sha1": "c46af9053f",
+  "bytes": 2872,
   "lines": 84
  },
  "model/topology.py": {
-  "sha1": "5ef2eb4856",
-  "bytes": 8499,
+  "sha1": "d8db03f126",
+  "bytes": 8774,
   "lines": 275
  },
  "model/trafego.py": {
-  "sha1": "de06c8771d",
-  "bytes": 47227,
+  "sha1": "013b2fa8a7",
+  "bytes": 48581,
   "lines": 1355
  },
  "model/via_param.py": {
-  "sha1": "e3457137b8",
-  "bytes": 21286,
+  "sha1": "916b3f46da",
+  "bytes": 21730,
   "lines": 444
  },
  "model/via_persist.py": {
-  "sha1": "39f0ac1378",
-  "bytes": 18490,
+  "sha1": "90ee5d5153",
+  "bytes": 19000,
   "lines": 511
  },
  "model/via_placas.py": {
-  "sha1": "985a7be12c",
-  "bytes": 13679,
+  "sha1": "d8261869f8",
+  "bytes": 13925,
   "lines": 246
  },
  "model/via_quant.py": {
-  "sha1": "3b32e29963",
-  "bytes": 6108,
+  "sha1": "906a3162d9",
+  "bytes": 6257,
   "lines": 149
  },
  "model/via_sinal.py": {
-  "sha1": "5a37a51f14",
-  "bytes": 24041,
+  "sha1": "115739ca2c",
+  "bytes": 24572,
   "lines": 532
  },
  "space_v2/tests/test_space_key.py": {
-  "sha1": "61e6dab659",
-  "bytes": 8517,
+  "sha1": "b62b2e4ce6",
+  "bytes": 8730,
   "lines": 213
  },
  "space_v2/ui/space_key.py": {
-  "sha1": "83d025640a",
-  "bytes": 6512,
+  "sha1": "d90319efb1",
+  "bytes": 6668,
   "lines": 156
  },
+ "tests/conftest.py": {
+  "sha1": "695d3b6f84",
+  "bytes": 221,
+  "lines": 9
+ },
  "tests/test_aplicar_ajuste_janelas.py": {
-  "sha1": "06d84f97d5",
-  "bytes": 1234,
+  "sha1": "5d996f1093",
+  "bytes": 1260,
   "lines": 26
  },
  "tests/test_aplicar_hatch3.py": {
-  "sha1": "710067ffd1",
-  "bytes": 1484,
+  "sha1": "9368a9062f",
+  "bytes": 1529,
   "lines": 45
  },
  "tests/test_aplicar_limpeza_testes.py": {
-  "sha1": "90b3138462",
-  "bytes": 2330,
+  "sha1": "3f4dddf41f",
+  "bytes": 2378,
   "lines": 48
  },
  "tests/test_aplicar_selecao.py": {
-  "sha1": "e619334f31",
-  "bytes": 1317,
+  "sha1": "a0558fd2ce",
+  "bytes": 1359,
   "lines": 42
  },
  "tests/test_aplicar_tudo.py": {
-  "sha1": "00ede1d985",
-  "bytes": 2713,
+  "sha1": "92746b9106",
+  "bytes": 2765,
   "lines": 52
  },
  "tests/test_aplicar_viadialog.py": {
-  "sha1": "062cd10ab1",
-  "bytes": 1296,
+  "sha1": "627743120f",
+  "bytes": 1338,
   "lines": 42
  },
  "tests/test_aplicar_viahatch.py": {
-  "sha1": "813fe2d3c2",
-  "bytes": 1318,
+  "sha1": "e1d674f8aa",
+  "bytes": 1360,
   "lines": 42
  },
  "tests/test_aplicar_viaquant.py": {
-  "sha1": "f1d9293100",
-  "bytes": 1219,
+  "sha1": "906d71700d",
+  "bytes": 1255,
   "lines": 36
  },
  "tests/test_aplicar_viasinal.py": {
-  "sha1": "dbb249c2a5",
-  "bytes": 1198,
+  "sha1": "b06f81bc4e",
+  "bytes": 1234,
   "lines": 36
  },
  "tests/test_aplicar_viasinal_diag.py": {
-  "sha1": "940aa68aa8",
-  "bytes": 1009,
+  "sha1": "e2a8c5a8d8",
+  "bytes": 1034,
   "lines": 25
  },
  "tests/test_app_rl.py": {
-  "sha1": "7a59836f0e",
-  "bytes": 5369,
+  "sha1": "a2ac37740f",
+  "bytes": 5527,
   "lines": 159
  },
  "tests/test_area_fillet.py": {
-  "sha1": "f1f061d05e",
-  "bytes": 15818,
+  "sha1": "9db24fa4e9",
+  "bytes": 16238,
   "lines": 420
  },
  "tests/test_assistant.py": {
-  "sha1": "a85b029b9d",
-  "bytes": 7114,
+  "sha1": "4d68a55f85",
+  "bytes": 7319,
   "lines": 205
  },
  "tests/test_assistant_busy.py": {
-  "sha1": "d74c5d0257",
-  "bytes": 2161,
+  "sha1": "9e3f46c9b9",
+  "bytes": 2241,
   "lines": 80
  },
  "tests/test_assistant_fix.py": {
-  "sha1": "d77e462cec",
-  "bytes": 5437,
+  "sha1": "6871843653",
+  "bytes": 5578,
   "lines": 141
  },
  "tests/test_assistente_integration.py": {
-  "sha1": "38d14ed0c8",
-  "bytes": 15987,
+  "sha1": "4431df4753",
+  "bytes": 16418,
   "lines": 432
  },
  "tests/test_basemap_menu.py": {
-  "sha1": "9c7c3d0b0e",
-  "bytes": 8328,
+  "sha1": "cbff22666e",
+  "bytes": 8593,
   "lines": 265
  },
  "tests/test_basemap_ops.py": {
-  "sha1": "b435ecdc8a",
-  "bytes": 6204,
+  "sha1": "81f1091079",
+  "bytes": 6344,
   "lines": 140
  },
  "tests/test_basemap_ui_static.py": {
-  "sha1": "4146980fb6",
-  "bytes": 3377,
+  "sha1": "5d87ce0119",
+  "bytes": 3476,
   "lines": 99
  },
  "tests/test_basemaps.py": {
-  "sha1": "f4e052017d",
-  "bytes": 6926,
+  "sha1": "6c106263a3",
+  "bytes": 7106,
   "lines": 180
  },
  "tests/test_bloco1_alias.py": {
-  "sha1": "36c250e2bc",
-  "bytes": 4299,
+  "sha1": "091b46a7d7",
+  "bytes": 4400,
   "lines": 101
  },
  "tests/test_bloco1_fixes.py": {
-  "sha1": "94a26a3a91",
-  "bytes": 6825,
+  "sha1": "882d8dc04b",
+  "bytes": 7050,
   "lines": 225
  },
  "tests/test_break.py": {
-  "sha1": "7d6cbde457",
-  "bytes": 4474,
+  "sha1": "108e140d48",
+  "bytes": 4609,
   "lines": 136
  },
  "tests/test_calc.py": {
-  "sha1": "4ea424c040",
-  "bytes": 3804,
+  "sha1": "3d741b93b2",
+  "bytes": 3923,
   "lines": 119
  },
  "tests/test_cmd_suggest.py": {
-  "sha1": "bf9411a738",
-  "bytes": 4327,
+  "sha1": "6bbb0bba76",
+  "bytes": 4426,
   "lines": 99
  },
  "tests/test_cmd_suggest_ui.py": {
-  "sha1": "2fbc2c9d9e",
-  "bytes": 7770,
+  "sha1": "a091f0eeec",
+  "bytes": 8013,
   "lines": 243
  },
  "tests/test_cogo.py": {
-  "sha1": "00f5a11fd0",
-  "bytes": 16630,
+  "sha1": "839fa041ce",
+  "bytes": 17047,
   "lines": 417
  },
  "tests/test_cogo_add.py": {
-  "sha1": "17020c52b9",
-  "bytes": 1341,
+  "sha1": "f0445da329",
+  "bytes": 1383,
   "lines": 42
  },
  "tests/test_cogo_apply_name.py": {
-  "sha1": "33a6b68880",
-  "bytes": 1111,
+  "sha1": "47083ef280",
+  "bytes": 1141,
   "lines": 30
  },
  "tests/test_cogo_cpoint_fix.py": {
-  "sha1": "7b63df5f5a",
-  "bytes": 4821,
-  "lines": 147
+  "sha1": "086919dddb",
+  "bytes": 5042,
+  "lines": 148
  },
  "tests/test_cogo_d2.py": {
-  "sha1": "900cf8fe5c",
-  "bytes": 19969,
-  "lines": 453
+  "sha1": "d5e428160a",
+  "bytes": 20496,
+  "lines": 454
  },
  "tests/test_cogo_d3.py": {
-  "sha1": "7cd14166b6",
-  "bytes": 11483,
+  "sha1": "c43efd39f5",
+  "bytes": 11789,
   "lines": 306
  },
  "tests/test_cogo_d3_fix1.py": {
-  "sha1": "ad20acb950",
-  "bytes": 2269,
+  "sha1": "122be49a82",
+  "bytes": 2340,
   "lines": 71
  },
  "tests/test_cogo_extra.py": {
-  "sha1": "ec370626db",
-  "bytes": 8912,
+  "sha1": "7506c189b0",
+  "bytes": 9137,
   "lines": 225
  },
  "tests/test_cogo_names.py": {
-  "sha1": "ce2031b4b0",
-  "bytes": 1892,
+  "sha1": "7d101f55ba",
+  "bytes": 1947,
   "lines": 55
  },
  "tests/test_cogo_osnap.py": {
-  "sha1": "89b7d38760",
-  "bytes": 538,
+  "sha1": "7e20aa13e8",
+  "bytes": 551,
   "lines": 13
  },
  "tests/test_cogo_props.py": {
-  "sha1": "70b10e8a2c",
-  "bytes": 996,
+  "sha1": "4faa5f7cef",
+  "bytes": 1015,
   "lines": 19
  },
  "tests/test_cogo_tools.py": {
-  "sha1": "b4f4abc0c0",
-  "bytes": 8978,
+  "sha1": "fd3452ab80",
+  "bytes": 9222,
   "lines": 244
  },
  "tests/test_cogo_view.py": {
-  "sha1": "193562557f",
-  "bytes": 6638,
+  "sha1": "50f5ef1c2a",
+  "bytes": 6814,
   "lines": 176
  },
  "tests/test_cogo_view_missing.py": {
-  "sha1": "4fc8fcd494",
-  "bytes": 358,
+  "sha1": "f487fa65ef",
+  "bytes": 368,
   "lines": 10
  },
  "tests/test_command_sync.py": {
-  "sha1": "0e9a4cbde5",
-  "bytes": 6363,
+  "sha1": "fa96cf8264",
+  "bytes": 6540,
   "lines": 177
  },
  "tests/test_condensar_vitacad.py": {
-  "sha1": "4805e85dd4",
-  "bytes": 19676,
+  "sha1": "e15437c23b",
+  "bytes": 20079,
   "lines": 403
  },
  "tests/test_confirm.py": {
-  "sha1": "ed96551fd1",
-  "bytes": 2012,
+  "sha1": "a02535c360",
+  "bytes": 2080,
   "lines": 68
  },
  "tests/test_coordparse.py": {
-  "sha1": "43a123498f",
-  "bytes": 4924,
+  "sha1": "58daf91fd2",
+  "bytes": 5044,
   "lines": 120
  },
  "tests/test_dim_render.py": {
-  "sha1": "6dc8357b37",
-  "bytes": 5763,
+  "sha1": "6d4b2e0ed2",
+  "bytes": 5900,
   "lines": 137
  },
  "tests/test_dimensor2.py": {
-  "sha1": "3de1cd7751",
-  "bytes": 3975,
+  "sha1": "2151b410f6",
+  "bytes": 4092,
   "lines": 117
  },
  "tests/test_dimstyle_cmd.py": {
-  "sha1": "43ab8a26e2",
-  "bytes": 5586,
+  "sha1": "900bdd4ec7",
+  "bytes": 5740,
   "lines": 154
  },
  "tests/test_dimstyle_ext.py": {
-  "sha1": "0c1489ca81",
-  "bytes": 9049,
+  "sha1": "0452f7fdf8",
+  "bytes": 9264,
   "lines": 215
  },
  "tests/test_dimstyle_mgr.py": {
-  "sha1": "0241bc5621",
-  "bytes": 5982,
+  "sha1": "199a231795",
+  "bytes": 6133,
   "lines": 151
  },
  "tests/test_dimstyle_model.py": {
-  "sha1": "9f44c80187",
-  "bytes": 1071,
+  "sha1": "14a3385480",
+  "bytes": 1095,
   "lines": 24
  },
  "tests/test_dimstyle_store.py": {
-  "sha1": "d50aa82ec0",
-  "bytes": 4549,
+  "sha1": "57b6416830",
+  "bytes": 4668,
   "lines": 119
  },
  "tests/test_dimstyle_ui.py": {
-  "sha1": "0be8a75f1b",
-  "bytes": 13027,
+  "sha1": "26ad3fb362",
+  "bytes": 13344,
   "lines": 317
  },
  "tests/test_display.py": {
-  "sha1": "849bedd045",
-  "bytes": 13277,
+  "sha1": "6cde98ace9",
+  "bytes": 13846,
   "lines": 570
  },
  "tests/test_dxf_appid.py": {
-  "sha1": "4fc03590fc",
-  "bytes": 4008,
+  "sha1": "27b7ae24c7",
+  "bytes": 4099,
   "lines": 91
  },
  "tests/test_dxf_check.py": {
-  "sha1": "e14118b465",
-  "bytes": 4477,
+  "sha1": "7ba8a77997",
+  "bytes": 4571,
   "lines": 94
  },
  "tests/test_dxf_hatch.py": {
-  "sha1": "38675eceab",
-  "bytes": 6835,
+  "sha1": "6d585d64b5",
+  "bytes": 6999,
   "lines": 165
  },
  "tests/test_dxf_hatch2.py": {
-  "sha1": "9e8c764539",
-  "bytes": 4240,
+  "sha1": "69fe154706",
+  "bytes": 4337,
   "lines": 97
  },
  "tests/test_dxf_hatch3.py": {
-  "sha1": "91cca58d16",
-  "bytes": 4556,
+  "sha1": "393dade655",
+  "bytes": 4669,
   "lines": 113
  },
  "tests/test_dxf_hatch_diag.py": {
-  "sha1": "b7b9055bf6",
-  "bytes": 3935,
+  "sha1": "76f6ed1460",
+  "bytes": 4019,
   "lines": 84
  },
  "tests/test_dxf_hatch_read.py": {
-  "sha1": "1a244330e7",
-  "bytes": 8487,
+  "sha1": "e63583274f",
+  "bytes": 8669,
   "lines": 182
  },
  "tests/test_dxf_labels.py": {
-  "sha1": "563426a4a7",
-  "bytes": 7549,
+  "sha1": "45f2c1a000",
+  "bytes": 7727,
   "lines": 178
  },
  "tests/test_dxf_labels2000.py": {
-  "sha1": "ac80ee31c0",
-  "bytes": 6030,
+  "sha1": "d9ebbacd01",
+  "bytes": 6186,
   "lines": 156
  },
  "tests/test_dxf_layer_fix2.py": {
-  "sha1": "6594fd45b9",
-  "bytes": 2293,
+  "sha1": "33a1c3a555",
+  "bytes": 2365,
   "lines": 72
  },
  "tests/test_dxf_tables.py": {
-  "sha1": "a818299285",
-  "bytes": 6530,
+  "sha1": "c5a2567b5e",
+  "bytes": 6695,
   "lines": 165
  },
  "tests/test_edit2d_diag_fix.py": {
-  "sha1": "9cd0e70a5a",
-  "bytes": 1814,
+  "sha1": "dc806ac7ce",
+  "bytes": 1871,
   "lines": 57
  },
  "tests/test_edit2d_names.py": {
-  "sha1": "d6c8e515e5",
-  "bytes": 10343,
+  "sha1": "ead131f900",
+  "bytes": 10620,
   "lines": 277
  },
  "tests/test_entity_table.py": {
-  "sha1": "f4d306a269",
-  "bytes": 5122,
+  "sha1": "267006bc74",
+  "bytes": 5253,
   "lines": 131
  },
  "tests/test_entrega123.py": {
-  "sha1": "23a60f0d58",
-  "bytes": 5918,
+  "sha1": "7506aa6435",
+  "bytes": 6071,
   "lines": 153
  },
  "tests/test_examples_ext.py": {
-  "sha1": "ffa8b31421",
-  "bytes": 1221,
+  "sha1": "7f0c1ea2b3",
+  "bytes": 1260,
   "lines": 39
  },
  "tests/test_extensions.py": {
-  "sha1": "ccc1815c6f",
-  "bytes": 8547,
+  "sha1": "6e7c271c30",
+  "bytes": 8811,
   "lines": 264
  },
  "tests/test_fase3.py": {
-  "sha1": "bf48202c18",
-  "bytes": 7733,
+  "sha1": "56314db141",
+  "bytes": 7927,
   "lines": 194
  },
  "tests/test_fase4.py": {
-  "sha1": "89759870b9",
-  "bytes": 6438,
+  "sha1": "7f61c3bfae",
+  "bytes": 6603,
   "lines": 165
  },
  "tests/test_gpkg.py": {
-  "sha1": "d733c139bc",
-  "bytes": 15693,
+  "sha1": "4ad0f4e2c7",
+  "bytes": 15977,
   "lines": 284
  },
  "tests/test_gpkg_blocks.py": {
-  "sha1": "ef363f78c6",
-  "bytes": 7495,
+  "sha1": "3d540bd729",
+  "bytes": 7653,
   "lines": 158
  },
  "tests/test_gpkg_bridge.py": {
-  "sha1": "129735b7a0",
-  "bytes": 16574,
+  "sha1": "37c1c42578",
+  "bytes": 16902,
   "lines": 328
  },
  "tests/test_gpkg_bridge_cmd.py": {
-  "sha1": "e4fe2d257e",
-  "bytes": 5153,
+  "sha1": "87de66f03e",
+  "bytes": 5295,
   "lines": 142
  },
  "tests/test_gpkg_cmd.py": {
-  "sha1": "c6b5f25647",
-  "bytes": 3967,
+  "sha1": "fae65ce010",
+  "bytes": 4078,
   "lines": 111
  },
  "tests/test_gpkg_crs.py": {
-  "sha1": "8187ebad3d",
-  "bytes": 2153,
+  "sha1": "0be3f43bd2",
+  "bytes": 2198,
   "lines": 45
  },
  "tests/test_gpkg_generic.py": {
-  "sha1": "27f64a9fcc",
-  "bytes": 14079,
+  "sha1": "e8a1a0c5de",
+  "bytes": 14359,
   "lines": 280
  },
  "tests/test_hatch_variantes.py": {
-  "sha1": "ca82465528",
-  "bytes": 2450,
+  "sha1": "2f9946c496",
+  "bytes": 2501,
   "lines": 51
  },
  "tests/test_help_cobertura.py": {
-  "sha1": "64bde66584",
-  "bytes": 8934,
+  "sha1": "ff2affefec",
+  "bytes": 9145,
   "lines": 212
  },
  "tests/test_hgeohnor.py": {
-  "sha1": "8902d4c1ab",
-  "bytes": 3849,
+  "sha1": "ab6d8cb8bb",
+  "bytes": 3960,
   "lines": 112
  },
  "tests/test_legal.py": {
-  "sha1": "7178fc8164",
-  "bytes": 9760,
+  "sha1": "ba88d4713a",
+  "bytes": 9992,
   "lines": 232
  },
  "tests/test_list.py": {
-  "sha1": "5edde32989",
-  "bytes": 4794,
+  "sha1": "007d56d73d",
+  "bytes": 4919,
   "lines": 125
  },
  "tests/test_live_basemap.py": {
-  "sha1": "2057cec994",
-  "bytes": 6900,
+  "sha1": "fa50750262",
+  "bytes": 7081,
   "lines": 181
  },
  "tests/test_live_basemap_ui.py": {
-  "sha1": "65afca96bf",
-  "bytes": 7989,
+  "sha1": "89b26a6234",
+  "bytes": 8257,
   "lines": 268
  },
  "tests/test_live_hook.py": {
-  "sha1": "071dd5339d",
-  "bytes": 947,
+  "sha1": "4bd9b278b2",
+  "bytes": 968,
   "lines": 21
  },
  "tests/test_memoparse_br.py": {
-  "sha1": "ec3e0930d1",
-  "bytes": 5393,
+  "sha1": "3f0194df2e",
+  "bytes": 5498,
   "lines": 105
  },
  "tests/test_mmq.py": {
-  "sha1": "a51f4ba28a",
-  "bytes": 6047,
+  "sha1": "e6693de043",
+  "bytes": 6183,
   "lines": 137
  },
  "tests/test_mundo_utm.py": {
-  "sha1": "d001492aa5",
-  "bytes": 2486,
+  "sha1": "e4c17d43af",
+  "bytes": 2553,
   "lines": 67
  },
  "tests/test_no_pyside_stubs.py": {
-  "sha1": "609a7dab48",
-  "bytes": 791,
+  "sha1": "c78387a1e1",
+  "bytes": 809,
   "lines": 18
  },
  "tests/test_orcamento.py": {
-  "sha1": "a87129f3e0",
-  "bytes": 3855,
+  "sha1": "f9971b33c5",
+  "bytes": 3930,
   "lines": 75
  },
  "tests/test_osnap_ext.py": {
-  "sha1": "d45a08fa6d",
-  "bytes": 6766,
+  "sha1": "55874dd64a",
+  "bytes": 6920,
   "lines": 154
  },
  "tests/test_osnap_ops.py": {
-  "sha1": "80a713e6a9",
-  "bytes": 2026,
+  "sha1": "409da38bc5",
+  "bytes": 2076,
   "lines": 50
  },
  "tests/test_osnap_ui.py": {
-  "sha1": "7340c2ca17",
-  "bytes": 8624,
+  "sha1": "c5da14876c",
+  "bytes": 8875,
   "lines": 251
  },
  "tests/test_paperspace.py": {
-  "sha1": "923e0561e8",
-  "bytes": 3151,
+  "sha1": "cb9e5d2a61",
+  "bytes": 3240,
   "lines": 89
  },
  "tests/test_patch_prompt_basemaps_pdf.py": {
-  "sha1": "d5a3035b65",
-  "bytes": 2059,
+  "sha1": "63267e8dbe",
+  "bytes": 2119,
   "lines": 60
  },
  "tests/test_pedit_cmd.py": {
-  "sha1": "d09688e815",
-  "bytes": 15449,
+  "sha1": "60d80dab6a",
+  "bytes": 15904,
   "lines": 455
  },
  "tests/test_pedit_ops.py": {
-  "sha1": "9feb146d03",
-  "bytes": 3746,
+  "sha1": "76341ef52a",
+  "bytes": 3824,
   "lines": 78
  },
  "tests/test_point_style.py": {
-  "sha1": "1e96ca55f8",
-  "bytes": 22290,
+  "sha1": "ab3b68e25c",
+  "bytes": 22766,
   "lines": 476
  },
  "tests/test_point_style_layers.py": {
-  "sha1": "73b60875c1",
-  "bytes": 7418,
+  "sha1": "023d8284d7",
+  "bytes": 7632,
   "lines": 214
  },
  "tests/test_pos_import.py": {
-  "sha1": "d4a49c0bee",
-  "bytes": 11128,
+  "sha1": "49a285d891",
+  "bytes": 11345,
   "lines": 217
  },
  "tests/test_pos_props.py": {
-  "sha1": "4bd6a92f9b",
-  "bytes": 1684,
+  "sha1": "8d990ab8b0",
+  "bytes": 1718,
   "lines": 34
  },
  "tests/test_preview_hook.py": {
-  "sha1": "5a65568de8",
-  "bytes": 780,
+  "sha1": "ce1f61d1e7",
+  "bytes": 799,
   "lines": 19
  },
  "tests/test_preview_shapes.py": {
-  "sha1": "6ec97b4086",
-  "bytes": 2941,
+  "sha1": "af8ea7d218",
+  "bytes": 3014,
   "lines": 73
  },
  "tests/test_preview_ui.py": {
-  "sha1": "7ee38f3159",
-  "bytes": 6614,
+  "sha1": "bfd085947a",
+  "bytes": 6837,
   "lines": 223
  },
  "tests/test_project_mode.py": {
-  "sha1": "35f90d05c6",
-  "bytes": 3197,
+  "sha1": "b00cb52531",
+  "bytes": 3296,
   "lines": 100
  },
  "tests/test_prompt_examples.py": {
-  "sha1": "066b16c84c",
-  "bytes": 2082,
+  "sha1": "bc185d9852",
+  "bytes": 2143,
   "lines": 61
  },
  "tests/test_propsboard_static.py": {
-  "sha1": "828cc63d1d",
-  "bytes": 1792,
+  "sha1": "53dd3300ee",
+  "bytes": 1835,
   "lines": 43
  },
  "tests/test_propsinfo.py": {
-  "sha1": "c0934757d3",
-  "bytes": 8402,
+  "sha1": "d73b6a4df0",
+  "bytes": 8530,
   "lines": 128
  },
  "tests/test_qsave.py": {
-  "sha1": "c13b0ac44a",
-  "bytes": 6158,
+  "sha1": "648d59701a",
+  "bytes": 6358,
   "lines": 200
  },
  "tests/test_qt_messages.py": {
-  "sha1": "2e79419a46",
-  "bytes": 486,
+  "sha1": "b8ebb98094",
+  "bytes": 494,
   "lines": 8
  },
  "tests/test_rtk_async.py": {
-  "sha1": "2cb687b2a5",
-  "bytes": 9199,
+  "sha1": "aea87d8846",
+  "bytes": 9445,
   "lines": 246
  },
  "tests/test_rtk_dedup.py": {
-  "sha1": "c8243392ea",
-  "bytes": 11339,
+  "sha1": "5f51ad58d4",
+  "bytes": 11561,
   "lines": 222
  },
  "tests/test_rtk_ntrip.py": {
-  "sha1": "22a7b6eedc",
-  "bytes": 5227,
+  "sha1": "7cbe74cdc2",
+  "bytes": 5367,
   "lines": 141
  },
  "tests/test_rtk_proc.py": {
-  "sha1": "c046264c8b",
-  "bytes": 16054,
+  "sha1": "7e4ef657d0",
+  "bytes": 16346,
   "lines": 292
  },
  "tests/test_rtk_tools.py": {
-  "sha1": "15601e0c1b",
-  "bytes": 10618,
+  "sha1": "b2410d92c4",
+  "bytes": 10871,
   "lines": 253
  },
  "tests/test_selection_tools.py": {
-  "sha1": "aeb5d13c91",
-  "bytes": 11120,
+  "sha1": "37ce157a5e",
+  "bytes": 11436,
   "lines": 316
  },
  "tests/test_selection_tools_names.py": {
-  "sha1": "59ecace801",
-  "bytes": 1075,
+  "sha1": "e740f71633",
+  "bytes": 1100,
   "lines": 25
  },
  "tests/test_space_key.py": {
-  "sha1": "61e6dab659",
-  "bytes": 8517,
+  "sha1": "b62b2e4ce6",
+  "bytes": 8730,
   "lines": 213
  },
  "tests/test_space_rules.py": {
-  "sha1": "57f846e824",
-  "bytes": 1816,
+  "sha1": "d3019f5d2a",
+  "bytes": 1846,
   "lines": 30
  },
  "tests/test_topo.py": {
-  "sha1": "1a13f87ddb",
-  "bytes": 7858,
+  "sha1": "065537eda1",
+  "bytes": 8064,
   "lines": 206
  },
  "tests/test_topo2.py": {
-  "sha1": "6be78ec0de",
-  "bytes": 4545,
+  "sha1": "d1c93fb72d",
+  "bytes": 4677,
   "lines": 132
  },
  "tests/test_trafego.py": {
-  "sha1": "fe3abc2fc2",
-  "bytes": 15850,
+  "sha1": "3d58f1b19c",
+  "bytes": 16234,
   "lines": 385
  },
  "tests/test_trafego_cmd.py": {
-  "sha1": "24c0125e9d",
-  "bytes": 12896,
+  "sha1": "bfe1f00efe",
+  "bytes": 13204,
   "lines": 309
  },
  "tests/test_trafego_diag.py": {
-  "sha1": "52cac58951",
-  "bytes": 7305,
+  "sha1": "49ac069b47",
+  "bytes": 7497,
   "lines": 193
  },
  "tests/test_ui_groups.py": {
-  "sha1": "fe104aeb9d",
-  "bytes": 3282,
+  "sha1": "8ba9221952",
+  "bytes": 3370,
   "lines": 88
  },
  "tests/test_uid.py": {
-  "sha1": "2fc97c7e27",
-  "bytes": 4902,
+  "sha1": "35edcb6397",
+  "bytes": 5033,
   "lines": 131
  },
  "tests/test_via_cmd.py": {
-  "sha1": "be6299ed30",
-  "bytes": 8247,
+  "sha1": "e920a1a366",
+  "bytes": 8443,
   "lines": 196
  },
  "tests/test_via_dialog.py": {
-  "sha1": "5227094a48",
-  "bytes": 7795,
+  "sha1": "1c66b4b030",
+  "bytes": 7990,
   "lines": 195
  },
  "tests/test_via_eixo_cmd.py": {
-  "sha1": "f1bc91ccbf",
-  "bytes": 7493,
+  "sha1": "d90ec9b49a",
+  "bytes": 7749,
   "lines": 256
  },
  "tests/test_via_hatch_faixas.py": {
-  "sha1": "cf95030515",
-  "bytes": 3623,
+  "sha1": "5d8cebf1ff",
+  "bytes": 3719,
   "lines": 96
  },
  "tests/test_via_param.py": {
-  "sha1": "6338143045",
-  "bytes": 7994,
+  "sha1": "0c76eb87e2",
+  "bytes": 8133,
   "lines": 139
  },
  "tests/test_via_persist.py": {
-  "sha1": "25d54f75e7",
-  "bytes": 12181,
+  "sha1": "c99e7c8cc2",
+  "bytes": 12538,
   "lines": 358
  },
  "tests/test_via_placas.py": {
-  "sha1": "2c50019fc1",
-  "bytes": 5081,
+  "sha1": "2e5d52b27e",
+  "bytes": 5237,
   "lines": 156
  },
  "tests/test_via_placas_cmd.py": {
-  "sha1": "5bf3aab48a",
-  "bytes": 4841,
+  "sha1": "dded3f7c04",
+  "bytes": 5006,
   "lines": 165
  },
  "tests/test_via_quant.py": {
-  "sha1": "b17c0d77d8",
-  "bytes": 4501,
+  "sha1": "8594992cea",
+  "bytes": 4600,
   "lines": 99
  },
  "tests/test_via_quant_ui.py": {
-  "sha1": "5d32889d51",
-  "bytes": 3325,
+  "sha1": "de75544221",
+  "bytes": 3421,
   "lines": 96
  },
  "tests/test_via_sinal.py": {
-  "sha1": "6ff6a2cfe1",
-  "bytes": 8010,
+  "sha1": "4b11e05968",
+  "bytes": 8170,
   "lines": 160
  },
  "tests/test_via_sinal_diag.py": {
-  "sha1": "c7b862e6e0",
-  "bytes": 3361,
+  "sha1": "6b2870fd99",
+  "bytes": 3440,
   "lines": 79
  },
  "tests/test_via_sinal_persist.py": {
-  "sha1": "a2cccde92a",
-  "bytes": 6531,
+  "sha1": "61c00dcead",
+  "bytes": 6705,
   "lines": 175
  },
  "tests/test_vitacad.py": {
-  "sha1": "9b679cac8e",
-  "bytes": 7036,
+  "sha1": "cd87317595",
+  "bytes": 7234,
   "lines": 198
  },
  "tests/test_width_guard.py": {
-  "sha1": "2191b4a63a",
-  "bytes": 2889,
+  "sha1": "ef225976ac",
+  "bytes": 2989,
   "lines": 100
  },
  "tests/test_zoom_longe.py": {
-  "sha1": "adc6e2b9e5",
-  "bytes": 1261,
+  "sha1": "931b778f21",
+  "bytes": 1302,
   "lines": 41
  },
+ "tools/add_install.py": {
+  "sha1": "931c1a1e32",
+  "bytes": 676,
+  "lines": 13
+ },
+ "tools/condensar_vitacad.py": {
+  "sha1": "6c266b5a82",
+  "bytes": 45955,
+  "lines": 762
+ },
+ "tools/diag_qtfont.py": {
+  "sha1": "847735caee",
+  "bytes": 1124,
+  "lines": 29
+ },
+ "tools/dxf_hatch_diag.py": {
+  "sha1": "a93f329b2f",
+  "bytes": 11849,
+  "lines": 288
+ },
+ "tools/estabilizacao_a.py": {
+  "sha1": "3323ad0b82",
+  "bytes": 46582,
+  "lines": 1689
+ },
+ "tools/hatch_variantes.py": {
+  "sha1": "6870d3b1d5",
+  "bytes": 3400,
+  "lines": 95
+ },
+ "tools/healthcheck.py": {
+  "sha1": "1c68970b2c",
+  "bytes": 6454,
+  "lines": 210
+ },
+ "tools/mapear_vitacad.py": {
+  "sha1": "78903a10b9",
+  "bytes": 7917,
+  "lines": 182
+ },
  "ui/__init__.py": {
-  "sha1": "adc83b19e7",
-  "bytes": 1,
+  "sha1": "ba8ab5a028",
+  "bytes": 2,
   "lines": 1
  },
  "ui/assistant_panels.py": {
-  "sha1": "91cceab81c",
-  "bytes": 18246,
+  "sha1": "8cb66cae7e",
+  "bytes": 18703,
   "lines": 457
  },
  "ui/basemap_menu.py": {
-  "sha1": "a9fc0b86a7",
-  "bytes": 15641,
+  "sha1": "b949076342",
+  "bytes": 16061,
   "lines": 420
  },
  "ui/basemap_ui.py": {
-  "sha1": "d023d71a14",
-  "bytes": 10313,
+  "sha1": "d7ac312d7c",
+  "bytes": 10536,
   "lines": 223
  },
  "ui/calculator.py": {
@@ -2935,273 +3085,273 @@
   "lines": 331
  },
  "ui/cmd_suggest_ui.py": {
-  "sha1": "d6eda64d53",
-  "bytes": 9083,
+  "sha1": "0d4c31556c",
+  "bytes": 9315,
   "lines": 232
  },
  "ui/cogo_extra.py": {
-  "sha1": "4f02fc3676",
-  "bytes": 8474,
+  "sha1": "abcb7f7661",
+  "bytes": 8680,
   "lines": 206
  },
  "ui/cogo_install.py": {
-  "sha1": "4fd864a629",
-  "bytes": 12448,
+  "sha1": "49ba1d66de",
+  "bytes": 12762,
   "lines": 314
  },
  "ui/cogo_table_ui.py": {
-  "sha1": "76d077d0d1",
-  "bytes": 11804,
+  "sha1": "a205b3f44c",
+  "bytes": 12126,
   "lines": 322
  },
  "ui/cogo_tools.py": {
-  "sha1": "0f60d0e5df",
-  "bytes": 10865,
+  "sha1": "ff9dd855f2",
+  "bytes": 11130,
   "lines": 265
  },
  "ui/cogo_view.py": {
-  "sha1": "bbd843a4b4",
-  "bytes": 6803,
+  "sha1": "8eff0c1b91",
+  "bytes": 6967,
   "lines": 164
  },
  "ui/command_line.py": {
-  "sha1": "2de670587a",
-  "bytes": 3014,
+  "sha1": "b925000511",
+  "bytes": 3109,
   "lines": 95
  },
  "ui/dimensor2_panels.py": {
-  "sha1": "10541de4f5",
-  "bytes": 21193,
+  "sha1": "509cf56750",
+  "bytes": 21724,
   "lines": 531
  },
  "ui/dimstyle_ui.py": {
-  "sha1": "5a322ce2e8",
-  "bytes": 24118,
+  "sha1": "dfac9f80f4",
+  "bytes": 24692,
   "lines": 574
  },
  "ui/display_settings.py": {
-  "sha1": "b4d6510531",
-  "bytes": 13467,
+  "sha1": "fb266217fb",
+  "bytes": 13825,
   "lines": 358
  },
  "ui/edit2d_menu.py": {
-  "sha1": "4061cacc6d",
-  "bytes": 5234,
+  "sha1": "975dad6993",
+  "bytes": 5390,
   "lines": 156
  },
  "ui/fase3_panels.py": {
-  "sha1": "f6fabb913e",
-  "bytes": 31969,
+  "sha1": "10bf7ac23e",
+  "bytes": 32728,
   "lines": 759
  },
  "ui/fase4_panels.py": {
-  "sha1": "9bd865adb9",
-  "bytes": 27932,
+  "sha1": "c1642004a5",
+  "bytes": 28620,
   "lines": 688
  },
  "ui/file_ops.py": {
-  "sha1": "44178182f4",
-  "bytes": 16851,
+  "sha1": "875c5a7422",
+  "bytes": 17342,
   "lines": 491
  },
  "ui/form_labels.py": {
-  "sha1": "8e51a59a35",
-  "bytes": 6951,
+  "sha1": "f7192829e0",
+  "bytes": 7140,
   "lines": 189
  },
  "ui/icons.py": {
-  "sha1": "5f27519642",
-  "bytes": 6542,
+  "sha1": "5cc76c0c83",
+  "bytes": 6694,
   "lines": 152
  },
  "ui/layout_manager.py": {
-  "sha1": "e327c8683c",
-  "bytes": 10380,
+  "sha1": "b1536be255",
+  "bytes": 10652,
   "lines": 272
  },
  "ui/legal_panels.py": {
-  "sha1": "c3e5a0cdd8",
-  "bytes": 44825,
+  "sha1": "25046b44dd",
+  "bytes": 45861,
   "lines": 1036
  },
  "ui/list_ui.py": {
-  "sha1": "1dd13b2a86",
-  "bytes": 7873,
+  "sha1": "d9eae02c4c",
+  "bytes": 8082,
   "lines": 209
  },
  "ui/live_basemap_ui.py": {
-  "sha1": "c98fb263d8",
-  "bytes": 12053,
+  "sha1": "003539d9d3",
+  "bytes": 12359,
   "lines": 306
  },
  "ui/main_window.py": {
-  "sha1": "e5fa9e2763",
-  "bytes": 19985,
+  "sha1": "c1b2136042",
+  "bytes": 20382,
   "lines": 397
  },
  "ui/main_window_assistant.py": {
-  "sha1": "ad79ac5fa0",
-  "bytes": 2767,
+  "sha1": "3cccf1224a",
+  "bytes": 2828,
   "lines": 61
  },
  "ui/main_window_dim2.py": {
-  "sha1": "0fe511a731",
-  "bytes": 2508,
+  "sha1": "19187c38b7",
+  "bytes": 2564,
   "lines": 56
  },
  "ui/main_window_ext.py": {
-  "sha1": "601c4040f6",
-  "bytes": 11166,
+  "sha1": "ab6d78ff17",
+  "bytes": 11429,
   "lines": 263
  },
  "ui/main_window_fase3.py": {
-  "sha1": "0020093095",
-  "bytes": 3517,
+  "sha1": "31f62113dd",
+  "bytes": 3599,
   "lines": 82
  },
  "ui/main_window_fase4.py": {
-  "sha1": "32bbe60cb0",
-  "bytes": 3625,
+  "sha1": "50025b751b",
+  "bytes": 3712,
   "lines": 87
  },
  "ui/main_window_legal.py": {
-  "sha1": "2dc0e15786",
-  "bytes": 3808,
+  "sha1": "871185af59",
+  "bytes": 3893,
   "lines": 85
  },
  "ui/main_window_topo.py": {
-  "sha1": "571d815299",
-  "bytes": 3348,
+  "sha1": "439b5aa835",
+  "bytes": 3420,
   "lines": 72
  },
  "ui/main_window_topo2.py": {
-  "sha1": "7856f1387c",
-  "bytes": 4989,
+  "sha1": "0120563759",
+  "bytes": 5097,
   "lines": 108
  },
  "ui/osnap_ui.py": {
-  "sha1": "0678219817",
-  "bytes": 11173,
+  "sha1": "9fc083b45a",
+  "bytes": 11449,
   "lines": 276
  },
  "ui/panel_names.py": {
-  "sha1": "56abaaabec",
-  "bytes": 6241,
+  "sha1": "7ef68c6532",
+  "bytes": 6430,
   "lines": 189
  },
  "ui/panels.py": {
-  "sha1": "7a4a2403a6",
-  "bytes": 31614,
+  "sha1": "1900c5f039",
+  "bytes": 32385,
   "lines": 771
  },
  "ui/panels_enhanced.py": {
-  "sha1": "4b8ac95f1c",
-  "bytes": 20482,
+  "sha1": "dc4dd7a623",
+  "bytes": 21039,
   "lines": 558
  },
  "ui/paper_space.py": {
-  "sha1": "46148eb0ae",
-  "bytes": 29922,
+  "sha1": "b4e5de2ba0",
+  "bytes": 30704,
   "lines": 782
  },
  "ui/point_style_layers.py": {
-  "sha1": "dfaa2e8971",
-  "bytes": 7148,
+  "sha1": "0cc153e4d7",
+  "bytes": 7338,
   "lines": 190
  },
  "ui/point_style_ui.py": {
-  "sha1": "2515a47ae8",
-  "bytes": 29636,
+  "sha1": "1cfb410260",
+  "bytes": 30349,
   "lines": 713
  },
  "ui/posimport.py": {
-  "sha1": "1a7e4db90d",
-  "bytes": 6420,
+  "sha1": "e8610b43fc",
+  "bytes": 6555,
   "lines": 135
  },
  "ui/preview_ui.py": {
-  "sha1": "0de415e984",
-  "bytes": 6555,
+  "sha1": "693a7e4daa",
+  "bytes": 6738,
   "lines": 183
  },
  "ui/print_dialog.py": {
-  "sha1": "041ba53b1e",
-  "bytes": 20722,
+  "sha1": "dc6c4670f1",
+  "bytes": 21174,
   "lines": 452
  },
  "ui/print_render.py": {
-  "sha1": "4a64346427",
-  "bytes": 2042,
+  "sha1": "8d048233ed",
+  "bytes": 2095,
   "lines": 53
  },
  "ui/propsboard.py": {
-  "sha1": "2e8490ba32",
-  "bytes": 8614,
+  "sha1": "f4afa28920",
+  "bytes": 8834,
   "lines": 220
  },
  "ui/qsave.py": {
-  "sha1": "ca6479b35f",
-  "bytes": 2288,
+  "sha1": "ccd8e7b746",
+  "bytes": 2368,
   "lines": 80
  },
  "ui/qt_messages.py": {
-  "sha1": "8ef3a833c6",
-  "bytes": 1173,
+  "sha1": "31583fc88f",
+  "bytes": 1211,
   "lines": 38
  },
  "ui/space_key.py": {
-  "sha1": "83d025640a",
-  "bytes": 6512,
+  "sha1": "d90319efb1",
+  "bytes": 6668,
   "lines": 156
  },
  "ui/status_bar.py": {
-  "sha1": "9c4543fa80",
-  "bytes": 1899,
+  "sha1": "b42c17c7e6",
+  "bytes": 1948,
   "lines": 49
  },
  "ui/style.py": {
-  "sha1": "a6c20b7627",
-  "bytes": 416,
+  "sha1": "bdc61dfd89",
+  "bytes": 429,
   "lines": 14
  },
  "ui/style_enhanced.py": {
-  "sha1": "47c7db3185",
-  "bytes": 15574,
+  "sha1": "c7c4cdc86f",
+  "bytes": 16151,
   "lines": 577
  },
  "ui/topo2_panels.py": {
-  "sha1": "eeb0191fe8",
-  "bytes": 21734,
+  "sha1": "64814d4c06",
+  "bytes": 22180,
   "lines": 446
  },
  "ui/topo_panels.py": {
-  "sha1": "a55b00800b",
-  "bytes": 42586,
+  "sha1": "e28e736b34",
+  "bytes": 43613,
   "lines": 1027
  },
  "ui/ui_groups.py": {
-  "sha1": "1b32df770b",
-  "bytes": 3847,
+  "sha1": "4ac1ff6a28",
+  "bytes": 3934,
   "lines": 87
  },
  "ui/uid_ui.py": {
-  "sha1": "dbbfd7ba09",
-  "bytes": 13445,
+  "sha1": "ded66ed83c",
+  "bytes": 13790,
   "lines": 345
  },
  "ui/via_dialog.py": {
-  "sha1": "8929919cdb",
-  "bytes": 42253,
+  "sha1": "b7ba9252f8",
+  "bytes": 43152,
   "lines": 899
  },
  "ui/via_quant_ui.py": {
-  "sha1": "4a292e79df",
-  "bytes": 16901,
+  "sha1": "cdd08c279b",
+  "bytes": 17274,
   "lines": 373
  },
  "ui/width_guard.py": {
-  "sha1": "ecac89dea5",
-  "bytes": 3823,
+  "sha1": "8338fa4264",
+  "bytes": 3935,
   "lines": 112
  }
 }

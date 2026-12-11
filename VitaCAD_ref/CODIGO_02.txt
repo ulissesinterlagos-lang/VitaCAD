@@ -1,5 +1,193 @@
 
-#### FILE core/divide_cmd.py | ENXUTO (sem comentarios/docstrings) | 325 linhas | sha1 bae65b8648
+#### FILE core/dimstyle_store.py | ENXUTO (sem comentarios/docstrings) | 135 linhas | sha1 f976f75ec2
+from __future__ import annotations
+import json
+import os
+import shutil
+import time
+from model import dimstyle_ext as X
+VERSION = 1
+def default_path():
+    return os.path.join(os.path.expanduser("~"), ".vitacad", "dimstyles.json")
+def _payload(book, names=None):
+    sel = [book.styles[book.find(n)] for n in names] if names else list(book.styles.values())
+    return {"version": VERSION, "current": book.current, "styles": [X.style_to_dict(s) for s in sel]}
+def _write(path, data):
+    folder = os.path.dirname(os.path.abspath(path))
+    os.makedirs(folder, exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(data, fh, ensure_ascii=False, indent=2)
+    if os.path.isfile(path):
+        try:
+            shutil.copyfile(path, path + ".bak")
+        except OSError:
+            pass
+    os.replace(tmp, path)
+def save_library(book, path=None):
+    path = path or default_path()
+    _write(path, _payload(book))
+    return path
+def _read_styles(path):
+    with open(path, encoding="utf-8") as fh:
+        data = json.load(fh)
+    if not isinstance(data, dict) or not isinstance(data.get("styles"), list):
+        raise ValueError("formato invalido (esperado: objeto com lista 'styles')")
+    if int(data.get("version", 1)) > VERSION:
+        raise ValueError("arquivo de versao mais nova (%s) que este VitaCAD entende (%d)" % (data.get("version"), VERSION))
+    styles, warns, seen = [], [], set()
+    for i, d in enumerate(data["styles"]):
+        if not isinstance(d, dict):
+            warns.append("item %d ignorado (nao e um estilo)" % (i + 1))
+            continue
+        try:
+            st, w = X.style_from_dict(d)
+        except ValueError as exc:
+            warns.append("item %d ignorado: %s" % (i + 1, exc))
+            continue
+        if st.name.upper() in seen:
+            warns.append("%s: nome repetido ignorado" % st.name)
+            continue
+        seen.add(st.name.upper())
+        styles.append(st)
+        warns += w
+    return styles, str(data.get("current", "") or ""), warns
+def load_library(book, path=None):
+    path = path or default_path()
+    if not os.path.isfile(path):
+        return {"status": "novo", "avisos": [], "n": 0}
+    try:
+        styles, cur, warns = _read_styles(path)
+    except (OSError, ValueError, TypeError) as exc:
+        bad = path + ".corrupt-" + time.strftime("%Y%m%d-%H%M%S")
+        try:
+            os.replace(path, bad)
+        except OSError:
+            bad = ""
+        return {"status": "corrompido", "avisos": ["biblioteca ilegivel (%s)%s" % (exc, "; guardada em " + bad if bad else "")], "n": 0}
+    if not styles:
+        return {"status": "vazio", "avisos": warns + ["biblioteca sem estilos validos: mantido o padrao"], "n": 0}
+    book.styles = {s.name: s for s in styles}
+    if "PADRAO" not in book.styles:
+        from model.dimstyle import DEFAULT_STYLES
+        from dataclasses import asdict
+        from model.dimstyle import DimStyle
+        book.styles["PADRAO"] = DimStyle(**asdict(DEFAULT_STYLES["PADRAO"]))
+        warns.append("PADRAO recriado")
+    k = book.find(cur) if cur else None
+    book.current = k or "PADRAO"
+    return {"status": "ok", "avisos": warns, "n": len(styles)}
+def export_file(book, path, names=None):
+    _write(path, _payload(book, names))
+    return path
+def import_file(book, path, mode="rename"):
+    styles, _cur, warns = _read_styles(path)
+    if not styles:
+        raise ValueError("o arquivo nao tem estilos validos")
+    return book.merge(styles, mode), warns
+def install(win, path=None):
+    try:
+        m = win.model
+        if not isinstance(getattr(m, "dimstyles", None), X.StyleBookEx):
+            m.dimstyles = X.StyleBookEx.from_book(m.dimstyles) if hasattr(m, "dimstyles") else X.StyleBookEx()
+        rep = load_library(m.dimstyles, path)
+        try:
+            for w in rep["avisos"]:
+                win.cli.log("DIMSTYLE: " + w)
+            if rep["status"] == "ok":
+                win.cli.log("DIMSTYLE: %d estilo(s) carregado(s) da biblioteca (atual: %s)." % (rep["n"], m.dimstyles.current))
+        except Exception:
+            pass
+    except Exception as exc:
+        import sys
+        import traceback
+        sys.stderr.write(traceback.format_exc())
+        print("VitaCAD: biblioteca de estilos de cota indisponivel:", exc)
+#### END FILE core/dimstyle_store.py
+
+#### FILE core/display_ops.py | ENXUTO (sem comentarios/docstrings) | 114 linhas | sha1 27fd8e6997
+from __future__ import annotations
+import json
+import re
+from dataclasses import asdict, dataclass, fields
+BASE_W, BASE_H = 1920.0, 1040.0
+BASE_FONT = 12
+PRESETS = [("Compacto (72%)", 0.72), ("Pequeno (85%)", 0.85), ("Padrao (100%)", 1.0),
+           ("Grande (120%)", 1.2), ("Muito grande (140%)", 1.4)]
+@dataclass
+class Profile:
+    ui_scale: float = 1.0
+    font_px: int = 12
+    icon_px: int = 16
+    icons_only: bool = False
+    left_w: int = 340
+    right_w: int = 286
+    cli_h: int = 132
+    show_left: bool = True
+    show_right: bool = True
+    show_cli: bool = True
+    maximize: bool = False
+    mode: str = "auto"
+def _clamp(v, lo, hi):
+    return max(lo, min(hi, v))
+def profile_from_scale(s: float, avail_w: float = BASE_W, avail_h: float = BASE_H) -> Profile:
+    s = _clamp(float(s), 0.6, 1.6)
+    p = Profile()
+    p.ui_scale = round(s, 2)
+    p.font_px = int(_clamp(round(BASE_FONT * max(0.92, s)), 10, 20))
+    p.icon_px = 16 if s < 1.15 else (20 if s < 1.4 else 24)
+    p.icons_only = avail_w < 1700 or avail_h < 950
+    p.left_w = int(_clamp(round(340 * max(s, 0.72)), 220, 520))
+    p.right_w = int(_clamp(round(286 * max(s, 0.72)), 200, 460))
+    p.cli_h = int(_clamp(round(132 * max(s, 0.65)), 80, 220))
+    p.show_right = avail_w >= 1400
+    p.maximize = avail_w < 1700
+    return p
+def auto_profile(avail_w: float, avail_h: float) -> Profile:
+    s = _clamp(min(avail_w / BASE_W, avail_h / BASE_H), 0.7, 1.4)
+    p = profile_from_scale(s, avail_w, avail_h)
+    p.mode = "auto"
+    return p
+def screen_key(w: int, h: int, dpr: float = 1.0) -> str:
+    return "%dx%d@%.2f" % (int(w), int(h), float(dpr))
+def to_json(p: Profile) -> str:
+    return json.dumps(asdict(p))
+def from_json(text: str, default: Profile | None = None) -> Profile:
+    base = default or Profile()
+    try:
+        d = json.loads(text)
+    except (ValueError, TypeError):
+        return base
+    kw = {}
+    for f in fields(Profile):
+        if f.name in d:
+            try:
+                kw[f.name] = type(getattr(base, f.name))(d[f.name])
+            except (ValueError, TypeError):
+                pass
+    out = Profile(**{**asdict(base), **kw})
+    out.ui_scale = _clamp(out.ui_scale, 0.6, 1.6)
+    out.font_px = int(_clamp(out.font_px, 8, 24))
+    out.icon_px = int(_clamp(out.icon_px, 12, 40))
+    return out
+_FONT_RX = re.compile(r"(font-size:\s*)(\d+)px")
+_PX_RX = re.compile(r"(?<![\d.])(-?)(\d+)px")
+def scale_qss(qss: str, ui_scale: float, font_px: int, base_font: int = BASE_FONT) -> str:
+    toks = []
+    def fs(m):
+        toks.append(max(8, round(int(m.group(2)) * font_px / float(base_font))))
+        return "%s\x00%d\x00" % (m.group(1), len(toks) - 1)
+    out = _FONT_RX.sub(fs, qss)
+    def px(m):
+        v = int(m.group(2))
+        if v <= 1:
+            return m.group(0)
+        return "%s%dpx" % (m.group(1), max(2, round(v * ui_scale)))
+    out = _PX_RX.sub(px, out)
+    return re.sub(r"\x00(\d+)\x00", lambda m: "%dpx" % toks[int(m.group(1))], out)
+#### END FILE core/display_ops.py
+
+#### FILE core/divide_cmd.py | ENXUTO (sem comentarios/docstrings) | 325 linhas | sha1 d4f21139aa
 from __future__ import annotations
 import math
 import sys
@@ -267,7 +455,7 @@ def install(win):
         print("VitaCAD: comando DIVIDE/MEASURE indisponivel:", exc)
 #### END FILE core/divide_cmd.py
 
-#### FILE core/divide_ops.py | ENXUTO (sem comentarios/docstrings) | 176 linhas | sha1 884f9e684a
+#### FILE core/divide_ops.py | ENXUTO (sem comentarios/docstrings) | 176 linhas | sha1 1c42416c8c
 from __future__ import annotations
 import math
 from model import geom
@@ -392,7 +580,7 @@ def measure_entity(entity_pts, entity_kind, length):
     return []
 #### END FILE core/divide_ops.py
 
-#### FILE core/doc_ops.py | ENXUTO (sem comentarios/docstrings) | 83 linhas | sha1 737218e800
+#### FILE core/doc_ops.py | ENXUTO (sem comentarios/docstrings) | 83 linhas | sha1 9b6a4875b9
 from __future__ import annotations
 import hashlib
 import math
@@ -455,7 +643,7 @@ def fingerprint(model) -> str:
     return h.hexdigest()
 #### END FILE core/doc_ops.py
 
-#### FILE core/dxf.py | ENXUTO (sem comentarios/docstrings) | 249 linhas | sha1 3ed8681406
+#### FILE core/dxf.py | ENXUTO (sem comentarios/docstrings) | 249 linhas | sha1 e31f29a2fb
 from __future__ import annotations
 import math
 from model import dimension as dim_mod
@@ -680,7 +868,7 @@ def load(path, model) -> dict:
         return loads(fh.read(), model)
 #### END FILE core/dxf.py
 
-#### FILE core/dxf2000.py | ENXUTO (sem comentarios/docstrings) | 663 linhas | sha1 e2a820f8ff
+#### FILE core/dxf2000.py | ENXUTO (sem comentarios/docstrings) | 795 linhas | sha1 21ffe3d93c
 from __future__ import annotations
 import math
 from model import dimension as dim_mod
@@ -1134,6 +1322,39 @@ def save(path, model):
     with open(path, "wb") as fh:
         fh.write(dumps(model).encode("utf-8"))
     return len(model.entities)
+def _apply_dimstyle_terminators(model, name, terminators):
+    if not hasattr(model, "dimstyles"):
+        return
+    from model.dimstyle import DimStyle
+    from model.dimstyle_ext import StyleBookEx
+    if isinstance(model.dimstyles, StyleBookEx):
+        st = model.dimstyles.styles.get(name)
+        if st is None:
+            st = DimStyle(name=name)
+            model.dimstyles.styles[name] = st
+        dxf_to_vita = {
+            "CLOSED": "closed",
+            "DOT": "dot",
+            "ARCHTICK": "archtick",
+            "OBLIQUE": "oblique",
+            "BOX": "box",
+            "DATUM": "datum",
+            "INTEGRAL": "integral",
+            "NONE": "none",
+            "_CLOSED": "closed",
+            "_DOT": "dot",
+            "_ARCHTICK": "archtick",
+            "_OBLIQUE": "oblique",
+            "_BOX": "box",
+            "_DATUM": "datum",
+            "_INTEGRAL": "integral",
+            "_NONE": "none",
+        }
+        for k, val in terminators.items():
+            if k in ("arrow_first", "arrow_second", "arrow_leader",
+                     "arrow_angular", "arrow_continue", "arrow_baseline", "arrow_ordinate"):
+                mapped = dxf_to_vita.get(val.upper(), val.lower())
+                setattr(st, k, mapped)
 def _pairs(text):
     lines = text.splitlines()
     for i in range(0, len(lines) - 1, 2):
@@ -1148,8 +1369,79 @@ def loads(text, model):
     i = 0
     section = ""
     cur_block = None
+    dimstyle_table = False
+    dimstyle_name = ""
+    dimstyle_terminators = {}
     while i < len(pairs):
         c, v = pairs[i]
+        if c == 0 and v == "SECTION" and i + 1 < len(pairs):
+            section = pairs[i + 1][1]
+            if section == "TABLES":
+                dimstyle_table = False
+            i += 2
+            continue
+        if c == 0 and v == "ENDSEC":
+            section = ""
+            cur_block = None
+            dimstyle_table = False
+            i += 1
+            continue
+        if section == "TABLES":
+            if c == 0 and v == "TABLE" and i + 1 < len(pairs):
+                next_c, next_v = pairs[i + 1]
+                if next_c == 2 and next_v == "DIMSTYLE":
+                    dimstyle_table = True
+                else:
+                    dimstyle_table = False
+                i += 1
+                continue
+            if dimstyle_table:
+                if c == 0 and v == "DIMSTYLE":
+                    if dimstyle_name:
+                        _apply_dimstyle_terminators(model, dimstyle_name, dimstyle_terminators)
+                    dimstyle_name = ""
+                    dimstyle_terminators = {}
+                    i += 1
+                    continue
+                if dimstyle_name == "" and c == 2:
+                    dimstyle_name = v
+                    i += 1
+                    continue
+            if c in (170, 171, 172, 173, 174, 175, 176):
+                term_map = {
+                    170: "arrow_first",
+                    171: "arrow_second",
+                    172: "arrow_leader",
+                    173: "arrow_angular",
+                    174: "arrow_continue",
+                    175: "arrow_baseline",
+                    176: "arrow_ordinate",
+                }
+                val = v.strip()
+                if val:
+                    dimstyle_terminators[term_map[c]] = val
+                i += 1
+                continue
+            if c == 1001 and v == "VITACAD_COGO":
+                if i + 1 < len(pairs):
+                    nc, nv = pairs[i + 1]
+                    if nc == 1000 and "=" in nv:
+                        k, val = nv.split("=", 1)
+                        if k in ("arrow_first", "arrow_second", "arrow_leader",
+                                 "arrow_angular", "arrow_continue", "arrow_baseline", "arrow_ordinate"):
+                            dimstyle_terminators[k] = val
+                i += 2
+                continue
+            if c == 0 and v == "ENDTAB":
+                if dimstyle_name:
+                    _apply_dimstyle_terminators(model, dimstyle_name, dimstyle_terminators)
+                dimstyle_table = False
+                dimstyle_name = ""
+                dimstyle_terminators = {}
+                i += 1
+                continue
+            i += 1
+            continue
         if c == 0 and v == "SECTION" and i + 1 < len(pairs):
             section = pairs[i + 1][1]
             i += 2
@@ -1157,6 +1449,7 @@ def loads(text, model):
         if c == 0 and v == "ENDSEC":
             section = ""
             cur_block = None
+            dimstyle_table = False
             i += 1
             continue
         if c == 0 and section == "BLOCKS" and v == "BLOCK":
@@ -1269,7 +1562,7 @@ def load(path, model):
         return loads(fh.read(), model)
 #### END FILE core/dxf2000.py
 
-#### FILE core/dxf_appid.py | ENXUTO (sem comentarios/docstrings) | 143 linhas | sha1 af101d37a5
+#### FILE core/dxf_appid.py | ENXUTO (sem comentarios/docstrings) | 143 linhas | sha1 b2f00ffdf5
 from __future__ import annotations
 import sys
 import traceback
@@ -1391,7 +1684,7 @@ def install(report=None):
     return rep
 #### END FILE core/dxf_appid.py
 
-#### FILE core/dxf_check.py | ENXUTO (sem comentarios/docstrings) | 200 linhas | sha1 50ab956de1
+#### FILE core/dxf_check.py | ENXUTO (sem comentarios/docstrings) | 200 linhas | sha1 b042e0697a
 from __future__ import annotations
 import os
 import sys
@@ -1574,7 +1867,7 @@ def install_command(win):
         sys.stderr.write(traceback.format_exc())
 #### END FILE core/dxf_check.py
 
-#### FILE core/dxf_hatch.py | ENXUTO (sem comentarios/docstrings) | 222 linhas | sha1 61b1bdeb97
+#### FILE core/dxf_hatch.py | ENXUTO (sem comentarios/docstrings) | 222 linhas | sha1 3c099815f1
 from __future__ import annotations
 import math
 import sys
@@ -1756,7 +2049,7 @@ def install(report=None):
     return rep
 #### END FILE core/dxf_hatch.py
 
-#### FILE core/dxf_hatch2.py | ENXUTO (sem comentarios/docstrings) | 142 linhas | sha1 8ae4ddaecd
+#### FILE core/dxf_hatch2.py | ENXUTO (sem comentarios/docstrings) | 142 linhas | sha1 b84f3534eb
 from __future__ import annotations
 import sys
 import traceback
@@ -1874,7 +2167,7 @@ def install(report=None):
     return rep
 #### END FILE core/dxf_hatch2.py
 
-#### FILE core/dxf_hatch3.py | ENXUTO (sem comentarios/docstrings) | 161 linhas | sha1 022c259932
+#### FILE core/dxf_hatch3.py | ENXUTO (sem comentarios/docstrings) | 161 linhas | sha1 e4cff1ef16
 import importlib
 import os
 import sys
@@ -2007,7 +2300,7 @@ def install(verbose=True):
     return done
 #### END FILE core/dxf_hatch3.py
 
-#### FILE core/dxf_hatch_read.py | ENXUTO (sem comentarios/docstrings) | 344 linhas | sha1 1011b3bcac
+#### FILE core/dxf_hatch_read.py | ENXUTO (sem comentarios/docstrings) | 344 linhas | sha1 90bf0883cd
 import math
 import sys
 import traceback
@@ -2309,7 +2602,7 @@ def install(verbose=True):
     return done
 #### END FILE core/dxf_hatch_read.py
 
-#### FILE core/dxf_labels.py | ENXUTO (sem comentarios/docstrings) | 328 linhas | sha1 5047444ea1
+#### FILE core/dxf_labels.py | ENXUTO (sem comentarios/docstrings) | 328 linhas | sha1 add986a33c
 from __future__ import annotations
 import json
 import os
@@ -4015,7 +4308,7 @@ def install(report=None):
     return rep
 #### END FILE core/dxf_tables.py
 
-#### FILE core/ext_commands.py | ENXUTO (sem comentarios/docstrings) | 72 linhas | sha1 7a8d435544
+#### FILE core/ext_commands.py | ENXUTO (sem comentarios/docstrings) | 72 linhas | sha1 893077d6fa
 from __future__ import annotations
 from PySide6.QtCore import Signal
 from core.fase4_commands import CommandManagerFase4 as _Base
@@ -4074,7 +4367,7 @@ class CommandManagerExt(_Base):
         super().cancel(silent)
 #### END FILE core/ext_commands.py
 
-#### FILE core/extensions.py | ENXUTO (sem comentarios/docstrings) | 738 linhas | sha1 590d315a50
+#### FILE core/extensions.py | ENXUTO (sem comentarios/docstrings) | 738 linhas | sha1 c4760d27d7
 from __future__ import annotations
 import hashlib
 import importlib.util
@@ -4679,7 +4972,7 @@ def default_user_dir():
     return os.path.join(os.path.expanduser("~"), ".vitacad", "extensions")
 #### END FILE core/extensions.py
 
-#### FILE core/fase3_commands.py | ENXUTO (sem comentarios/docstrings) | 47 linhas | sha1 e19cf56e69
+#### FILE core/fase3_commands.py | ENXUTO (sem comentarios/docstrings) | 47 linhas | sha1 efa0a3a604
 from __future__ import annotations
 from PySide6.QtCore import Signal
 try:
@@ -4722,7 +5015,7 @@ class CommandManagerFase3(_Base):
         self.cli.log("VitaCAD FASE 3: painel aba " + str(F3_TAB.get(name, 0) + 1))
 #### END FILE core/fase3_commands.py
 
-#### FILE core/fase4_commands.py | ENXUTO (sem comentarios/docstrings) | 193 linhas | sha1 7925dd0df4
+#### FILE core/fase4_commands.py | ENXUTO (sem comentarios/docstrings) | 193 linhas | sha1 4b70c51ce3
 from __future__ import annotations
 import math
 from PySide6.QtCore import QPointF, Signal
@@ -4892,7 +5185,7 @@ class CommandManagerFase4(_Base):
         super()._confirm_command()
 #### END FILE core/fase4_commands.py
 
-#### FILE core/fieldbook.py | ENXUTO (sem comentarios/docstrings) | 272 linhas | sha1 d7036580a6
+#### FILE core/fieldbook.py | ENXUTO (sem comentarios/docstrings) | 272 linhas | sha1 6eb6324d31
 from __future__ import annotations
 import re
 from xml.sax.saxutils import escape
@@ -5133,7 +5426,7 @@ def observations_to_points(res, station_xy=None, station_z=0.0, orient_az=0.0):
     return out
 #### END FILE core/fieldbook.py
 
-#### FILE core/gpkg.py | ENXUTO (sem comentarios/docstrings) | 697 linhas | sha1 fc1011eb48
+#### FILE core/gpkg.py | ENXUTO (sem comentarios/docstrings) | 697 linhas | sha1 f7d7aab793
 from __future__ import annotations
 import math
 import os
@@ -5725,7 +6018,7 @@ class GeoPackage:
                 {x[0] for x in self.conn.execute("SELECT name FROM sqlite_master WHERE type='table'")} else {}}
 #### END FILE core/gpkg.py
 
-#### FILE core/gpkg_blocks.py | ENXUTO (sem comentarios/docstrings) | 191 linhas | sha1 b23c9cf448
+#### FILE core/gpkg_blocks.py | ENXUTO (sem comentarios/docstrings) | 191 linhas | sha1 960fc01c4d
 from __future__ import annotations
 import dataclasses
 import json
@@ -5873,7 +6166,7 @@ def create_insert(model, s):
     return eid
 #### END FILE core/gpkg_blocks.py
 
-#### FILE core/gpkg_bridge.py | ENXUTO (sem comentarios/docstrings) | 661 linhas | sha1 d4cc96280d
+#### FILE core/gpkg_bridge.py | ENXUTO (sem comentarios/docstrings) | 661 linhas | sha1 db55fc7f57
 from __future__ import annotations
 import json
 import math
@@ -6449,7 +6742,7 @@ def apply_import(model, items, mode="merge", cad_layers=None):
     return {"created": created, "updated": updated, "removed": removed, "report": rep}
 #### END FILE core/gpkg_bridge.py
 
-#### FILE core/gpkg_bridge_cmd.py | ENXUTO (sem comentarios/docstrings) | 143 linhas | sha1 dd3d6ed52a
+#### FILE core/gpkg_bridge_cmd.py | ENXUTO (sem comentarios/docstrings) | 143 linhas | sha1 75b72851b9
 from __future__ import annotations
 import json
 import os
@@ -6570,7 +6863,7 @@ def install(win):
         print("VitaCAD: GPKG EXPORT/IMPORT indisponivel:", exc)
 #### END FILE core/gpkg_bridge_cmd.py
 
-#### FILE core/gpkg_cmd.py | ENXUTO (sem comentarios/docstrings) | 154 linhas | sha1 a62de9a5a3
+#### FILE core/gpkg_cmd.py | ENXUTO (sem comentarios/docstrings) | 154 linhas | sha1 a3cb1474a2
 from __future__ import annotations
 import os
 import shlex
@@ -6696,7 +6989,7 @@ def install(win):
         print("VitaCAD: GPKG indisponivel:", exc)
 #### END FILE core/gpkg_cmd.py
 
-#### FILE core/gpkg_crs.py | ENXUTO (sem comentarios/docstrings) | 75 linhas | sha1 e28312859b
+#### FILE core/gpkg_crs.py | ENXUTO (sem comentarios/docstrings) | 75 linhas | sha1 a6a3d98ffa
 from __future__ import annotations
 _WGS84 = ('GEOGCS["WGS 84",DATUM["WGS_1984",SPHEROID["WGS 84",6378137,298.257223563,AUTHORITY["EPSG","7030"]],'
           'AUTHORITY["EPSG","6326"]],PRIMEM["Greenwich",0,AUTHORITY["EPSG","8901"]],'
@@ -7183,7 +7476,7 @@ def export_points(model, gp, table=EXPORT_TABLE):
     return rep, colmap
 #### END FILE core/gpkg_generic.py
 
-#### FILE core/gpkg_generic_cmd.py | ENXUTO (sem comentarios/docstrings) | 160 linhas | sha1 366cef18e2
+#### FILE core/gpkg_generic_cmd.py | ENXUTO (sem comentarios/docstrings) | 160 linhas | sha1 1c508337cc
 from __future__ import annotations
 import os
 import shlex
@@ -7316,7 +7609,7 @@ def install(win):
     return True
 #### END FILE core/gpkg_generic_cmd.py
 
-#### FILE core/grips.py | ENXUTO (sem comentarios/docstrings) | 134 linhas | sha1 e4f06c022b
+#### FILE core/grips.py | ENXUTO (sem comentarios/docstrings) | 134 linhas | sha1 b739310aca
 from __future__ import annotations
 from PySide6.QtCore import QEvent, QObject, QPointF, Qt
 from PySide6.QtGui import QBrush, QColor, QPen
@@ -7441,7 +7734,7 @@ class GripManager(QObject):
         return False
 #### END FILE core/grips.py
 
-#### FILE core/help.py | ENXUTO (sem comentarios/docstrings) | 583 linhas | sha1 574287574a
+#### FILE core/help.py | ENXUTO (sem comentarios/docstrings) | 583 linhas | sha1 4674aa4c1a
 from __future__ import annotations
 from core.cogo_cmd import HELP as COGO_HELP
 from core.hgeohnor import HELP_HGEOHNOR
@@ -7924,7 +8217,7 @@ def install_help(win):
     win.cli.log("HELP/AJUDA/? e AJUDA LACUNAS disponíveis.")
 #### END FILE core/help.py
 
-#### FILE core/hgeohnor.py | ENXUTO (sem comentarios/docstrings) | 554 linhas | sha1 ad035dd5ba
+#### FILE core/hgeohnor.py | ENXUTO (sem comentarios/docstrings) | 554 linhas | sha1 cf03a527eb
 from __future__ import annotations
 import math
 import os
@@ -8244,7 +8537,7 @@ def cmd_hgeohnor(win, args):
     return [HELP_HGEOHNOR["HGEOHNOR"]]
 #### END FILE core/hgeohnor.py
 
-#### FILE core/hnor_cmd.py | ENXUTO (sem comentarios/docstrings) | 278 linhas | sha1 95252720dd
+#### FILE core/hnor_cmd.py | ENXUTO (sem comentarios/docstrings) | 278 linhas | sha1 d2bc35692e
 from __future__ import annotations
 import os
 import sys
@@ -8494,7 +8787,7 @@ def install(win):
         sys.stderr.write(traceback.format_exc())
 #### END FILE core/hnor_cmd.py
 
-#### FILE core/hnor_grid.py | ENXUTO (sem comentarios/docstrings) | 316 linhas | sha1 fae365e17f
+#### FILE core/hnor_grid.py | ENXUTO (sem comentarios/docstrings) | 316 linhas | sha1 93cc6dda7b
 from __future__ import annotations
 import csv
 import io
@@ -8755,7 +9048,7 @@ def validate(model, rows, tol=0.05):
     return rep
 #### END FILE core/hnor_grid.py
 
-#### FILE core/importers.py | ENXUTO (sem comentarios/docstrings) | 109 linhas | sha1 88d3b28b82
+#### FILE core/importers.py | ENXUTO (sem comentarios/docstrings) | 109 linhas | sha1 971cfa6c8a
 from __future__ import annotations
 ORDERS = {
     "PNEZD": ("name", "n", "e", "z", "desc"),
@@ -8851,7 +9144,7 @@ def detect_format(text, filename=""):
     return "CSV"
 #### END FILE core/importers.py
 
-#### FILE core/join_cmd.py | ENXUTO (sem comentarios/docstrings) | 294 linhas | sha1 c7f905da05
+#### FILE core/join_cmd.py | ENXUTO (sem comentarios/docstrings) | 294 linhas | sha1 7575baa9c3
 from __future__ import annotations
 import math
 import sys
@@ -9085,7 +9378,7 @@ def install(win):
         print("VitaCAD: comando JOIN indisponivel:", exc)
 #### END FILE core/join_cmd.py
 
-#### FILE core/join_ops.py | ENXUTO (sem comentarios/docstrings) | 320 linhas | sha1 2cab9364e1
+#### FILE core/join_ops.py | ENXUTO (sem comentarios/docstrings) | 320 linhas | sha1 7e170bd234
 from __future__ import annotations
 import math
 from model import geom
@@ -9311,7 +9604,7 @@ def join_polylines(polylines, tol=1e-9):
     return result
 #### END FILE core/join_ops.py
 
-#### FILE core/layout_ops.py | ENXUTO (sem comentarios/docstrings) | 309 linhas | sha1 aec84c242b
+#### FILE core/layout_ops.py | ENXUTO (sem comentarios/docstrings) | 309 linhas | sha1 5abac24568
 from __future__ import annotations
 import copy
 import json
@@ -9539,7 +9832,7 @@ def capture_view_mode(vp, view_rect, umm, mode="exact"):
         vp.scale = nearest_standard(vp.scale)
 #### END FILE core/layout_ops.py
 
-#### FILE core/legal_commands.py | ENXUTO (sem comentarios/docstrings) | 91 linhas | sha1 c44c7976bb
+#### FILE core/legal_commands.py | ENXUTO (sem comentarios/docstrings) | 91 linhas | sha1 c7e4e559d6
 from __future__ import annotations
 import math
 from PySide6.QtCore import QPointF, Signal
@@ -9619,7 +9912,7 @@ class CommandManagerLegal(_Base):
         super().on_point(p)
 #### END FILE core/legal_commands.py
 
-#### FILE core/legal_io.py | ENXUTO (sem comentarios/docstrings) | 251 linhas | sha1 f330dda7ac
+#### FILE core/legal_io.py | ENXUTO (sem comentarios/docstrings) | 251 linhas | sha1 7fecef552a
 from __future__ import annotations
 import re
 import zipfile
@@ -9837,7 +10130,7 @@ def write_text(path, text):
     return len(text)
 #### END FILE core/legal_io.py
 
-#### FILE core/legal_reports.py | ENXUTO (sem comentarios/docstrings) | 189 linhas | sha1 2f1bad1b8b
+#### FILE core/legal_reports.py | ENXUTO (sem comentarios/docstrings) | 189 linhas | sha1 5ce08c0474
 from __future__ import annotations
 import math
 from model.legal import az_to_rumo, azimuth, dms
@@ -10008,7 +10301,7 @@ def comparative_report(label_a, pts_a, label_b, pts_b, tol=0.05):
     return NL.join(out) + NL
 #### END FILE core/legal_reports.py
 
-#### FILE core/lengthen_cmd.py | ENXUTO (sem comentarios/docstrings) | 341 linhas | sha1 c0417b0a4f
+#### FILE core/lengthen_cmd.py | ENXUTO (sem comentarios/docstrings) | 341 linhas | sha1 885d5191e2
 from __future__ import annotations
 import math
 import sys
@@ -10288,7 +10581,7 @@ def install(win):
         print("VitaCAD: comando LENGTHEN indisponivel:", exc)
 #### END FILE core/lengthen_cmd.py
 
-#### FILE core/lengthen_ops.py | ENXUTO (sem comentarios/docstrings) | 170 linhas | sha1 6595ff0a13
+#### FILE core/lengthen_ops.py | ENXUTO (sem comentarios/docstrings) | 170 linhas | sha1 4f8184f507
 from __future__ import annotations
 import math
 from model import geom
@@ -10393,7 +10686,7 @@ def lengthen_polyline(poly_pts, mode, value, pick_pt):
         return poly_pts[:-1] + [new_seg[1]]
 #### END FILE core/lengthen_ops.py
 
-#### FILE core/list_ops.py | ENXUTO (sem comentarios/docstrings) | 224 linhas | sha1 da8f5d9bc0
+#### FILE core/list_ops.py | ENXUTO (sem comentarios/docstrings) | 224 linhas | sha1 336116b43b
 from __future__ import annotations
 import math
 import re
@@ -10580,7 +10873,7 @@ def route_text(text):
     return None
 #### END FILE core/list_ops.py
 
-#### FILE core/live_basemap.py | ENXUTO (sem comentarios/docstrings) | 257 linhas | sha1 dac01986da
+#### FILE core/live_basemap.py | ENXUTO (sem comentarios/docstrings) | 257 linhas | sha1 370d18fbe3
 from __future__ import annotations
 import math
 import threading
@@ -10788,7 +11081,7 @@ class TileFetcher:
             time.sleep(self.delay_s)
 #### END FILE core/live_basemap.py
 
-#### FILE core/osnap.py | ENXUTO (sem comentarios/docstrings) | 34 linhas | sha1 4d7ea5fa0e
+#### FILE core/osnap.py | ENXUTO (sem comentarios/docstrings) | 34 linhas | sha1 36a6a53e80
 from __future__ import annotations
 import math
 from PySide6.QtCore import QPointF
@@ -10818,7 +11111,7 @@ def make_provider(model, state):
     return provider
 #### END FILE core/osnap.py
 
-#### FILE core/osnap_ext.py | ENXUTO (sem comentarios/docstrings) | 219 linhas | sha1 8a64f8f7e9
+#### FILE core/osnap_ext.py | ENXUTO (sem comentarios/docstrings) | 219 linhas | sha1 ddd904c7a2
 from __future__ import annotations
 import math
 import time
@@ -11003,7 +11296,7 @@ def make_provider(model, state, hit_factory, point_factory, budget_s=0.010):
     return provider
 #### END FILE core/osnap_ext.py
 
-#### FILE core/osnap_ops.py | ENXUTO (sem comentarios/docstrings) | 104 linhas | sha1 bf917a75e3
+#### FILE core/osnap_ops.py | ENXUTO (sem comentarios/docstrings) | 104 linhas | sha1 41a51b4fad
 from __future__ import annotations
 import json
 MODES = [
@@ -11083,7 +11376,7 @@ def loads(text, default=DEFAULT):
     return tuple(default)
 #### END FILE core/osnap_ops.py
 
-#### FILE core/pedit_cmd.py | ENXUTO (sem comentarios/docstrings) | 699 linhas | sha1 8c60a2c4e3
+#### FILE core/pedit_cmd.py | ENXUTO (sem comentarios/docstrings) | 699 linhas | sha1 dffc0b3661
 from __future__ import annotations
 import math
 import sys
@@ -11700,7 +11993,7 @@ def install(win, canon=None, defer=None):
         print("VitaCAD: PEDIT/MULTIPLE indisponivel:", exc)
 #### END FILE core/pedit_cmd.py
 
-#### FILE core/pedit_ops.py | ENXUTO (sem comentarios/docstrings) | 173 linhas | sha1 d2bfa748d1
+#### FILE core/pedit_ops.py | ENXUTO (sem comentarios/docstrings) | 173 linhas | sha1 361a761073
 from __future__ import annotations
 import math
 ARC_SEGMENTS = 48
@@ -11825,7 +12118,7 @@ def summary(pts, closed):
     return s
 #### END FILE core/pedit_ops.py
 
-#### FILE core/plot_setup.py | ENXUTO (sem comentarios/docstrings) | 100 linhas | sha1 5a4c29b6d0
+#### FILE core/plot_setup.py | ENXUTO (sem comentarios/docstrings) | 100 linhas | sha1 6c89bb7422
 from __future__ import annotations
 from dataclasses import dataclass
 PAPERS = {"A0": (841.0, 1189.0), "A1": (594.0, 841.0), "A2": (420.0, 594.0), "A3": (297.0, 420.0),
@@ -11904,7 +12197,7 @@ def scale_label(n):
     return "1:%g" % (round(n, 2) if n < 100 else round(n))
 #### END FILE core/plot_setup.py
 
-#### FILE core/plotting.py | ENXUTO (sem comentarios/docstrings) | 46 linhas | sha1 06bd8e32fd
+#### FILE core/plotting.py | ENXUTO (sem comentarios/docstrings) | 46 linhas | sha1 7caa392701
 from __future__ import annotations
 from PySide6.QtCore import QRectF, Qt
 from PySide6.QtGui import QColor, QImage, QPainter, QPdfWriter, QPageSize
@@ -12319,7 +12612,7 @@ def model_style(model):
     return normalize({k: v for k, v in st.items() if k in DEFAULTS}), name
 #### END FILE core/point_style.py
 
-#### FILE core/polygon_cmd.py | ENXUTO (sem comentarios/docstrings) | 363 linhas | sha1 810b841a7b
+#### FILE core/polygon_cmd.py | ENXUTO (sem comentarios/docstrings) | 366 linhas | sha1 4bc1fe5125
 from __future__ import annotations
 import math
 import sys
@@ -12542,7 +12835,10 @@ class PolygonSession:
             self._finish()
             return
         cm.push_undo()
-        aid = cm.model.polyline(points, closed=True, layer="0")
+        aid = cm.model.polyline(points, closed=True)
+        e = cm.model.entities.get(aid)
+        if e:
+            e.layer = "0"
         cm.adapter.add(aid)
         area = P.polygon_area(points)
         perim = P.polygon_perimeter(points)
@@ -12623,7 +12919,7 @@ def install(win):
         print("VitaCAD: comando POLYGON indisponivel:", exc)
 #### END FILE core/polygon_cmd.py
 
-#### FILE core/polygon_ops.py | ENXUTO (sem comentarios/docstrings) | 123 linhas | sha1 bc5607f499
+#### FILE core/polygon_ops.py | ENXUTO (sem comentarios/docstrings) | 123 linhas | sha1 cfb2116f03
 from __future__ import annotations
 import math
 def polygon_regular(center, num_sides, radius, inscribed=True, rotation=0):
@@ -12693,7 +12989,7 @@ def polygon_perimeter(points):
     return perim
 #### END FILE core/polygon_ops.py
 
-#### FILE core/pos_import.py | ENXUTO (sem comentarios/docstrings) | 221 linhas | sha1 2eb0488540
+#### FILE core/pos_import.py | ENXUTO (sem comentarios/docstrings) | 221 linhas | sha1 52a797e273
 from __future__ import annotations
 import datetime as dt
 import math
@@ -12882,7 +13178,7 @@ def parse_options(tokens):
     return o
 #### END FILE core/pos_import.py
 
-#### FILE core/preview_shapes.py | ENXUTO (sem comentarios/docstrings) | 105 linhas | sha1 afe2cf4537
+#### FILE core/preview_shapes.py | ENXUTO (sem comentarios/docstrings) | 105 linhas | sha1 9b06cbdf32
 from __future__ import annotations
 import math
 from model import geom
@@ -13059,7 +13355,7 @@ def _reapply_project_mode(win):
     apply_mode(win.model, cfg)
 #### END FILE core/project_mode.py
 
-#### FILE core/propsinfo.py | ENXUTO (sem comentarios/docstrings) | 364 linhas | sha1 9530f79ba3
+#### FILE core/propsinfo.py | ENXUTO (sem comentarios/docstrings) | 364 linhas | sha1 42e86976c6
 from __future__ import annotations
 import math
 QLABEL = {1: "Fixa", 2: "Flutuante", 3: "SBAS", 4: "DGPS", 5: "Single", 6: "PPP"}
@@ -13371,7 +13667,7 @@ def sections_text(sections):
     return "\n".join(lines)
 #### END FILE core/propsinfo.py
 
-#### FILE core/provenance.py | ENXUTO (sem comentarios/docstrings) | 75 linhas | sha1 e03c88f8b8
+#### FILE core/provenance.py | ENXUTO (sem comentarios/docstrings) | 75 linhas | sha1 b7c5eafa41
 from __future__ import annotations
 import datetime
 import hashlib
@@ -13425,7 +13721,7 @@ def describe(rec) -> str:
     return " | ".join(p for p in parts if p)
 #### END FILE core/provenance.py
 
-#### FILE core/qsave_ops.py | ENXUTO (sem comentarios/docstrings) | 68 linhas | sha1 2c1ba1ec4d
+#### FILE core/qsave_ops.py | ENXUTO (sem comentarios/docstrings) | 68 linhas | sha1 93d625514f
 from __future__ import annotations
 import os
 import shutil
@@ -13488,7 +13784,7 @@ def qsave(win, hook=None):
     return True
 #### END FILE core/qsave_ops.py
 
-#### FILE core/raster.py | ENXUTO (sem comentarios/docstrings) | 44 linhas | sha1 5be662389f
+#### FILE core/raster.py | ENXUTO (sem comentarios/docstrings) | 44 linhas | sha1 fbff5ac24b
 from __future__ import annotations
 import os
 WORLD_EXT = {".tif": ".tfw", ".tiff": ".tfw", ".jpg": ".jgw", ".jpeg": ".jgw",
@@ -13519,7 +13815,7 @@ def footprint(w, ncols, nrows):
     return [mp(0, 0), mp(ncols, 0), mp(ncols, nrows), mp(0, nrows)]
 #### END FILE core/raster.py
 
-#### FILE core/reports.py | ENXUTO (sem comentarios/docstrings) | 143 linhas | sha1 5ba6ff876d
+#### FILE core/reports.py | ENXUTO (sem comentarios/docstrings) | 143 linhas | sha1 12d9529ca4
 from __future__ import annotations
 from model import survey
 NL = chr(10)
@@ -13642,7 +13938,7 @@ def save_text(path, text):
     return len(text)
 #### END FILE core/reports.py
 
-#### FILE core/rtk_async.py | ENXUTO (sem comentarios/docstrings) | 318 linhas | sha1 d02787cf3b
+#### FILE core/rtk_async.py | ENXUTO (sem comentarios/docstrings) | 318 linhas | sha1 ee8934bc6d
 from __future__ import annotations
 import datetime as dt
 import os
@@ -13913,7 +14209,7 @@ def install(win, scheduler=None, handlers=None):
     return True
 #### END FILE core/rtk_async.py
 
-#### FILE core/rtk_dedup.py | ENXUTO (sem comentarios/docstrings) | 336 linhas | sha1 da6a66692e
+#### FILE core/rtk_dedup.py | ENXUTO (sem comentarios/docstrings) | 336 linhas | sha1 2e394d1db3
 from __future__ import annotations
 import math
 import os
@@ -14201,7 +14497,7 @@ def preprocess_args(sub, args, log=print):
     return args
 #### END FILE core/rtk_dedup.py
 
-#### FILE core/rtk_ntrip.py | ENXUTO (sem comentarios/docstrings) | 519 linhas | sha1 d347a5804c
+#### FILE core/rtk_ntrip.py | ENXUTO (sem comentarios/docstrings) | 530 linhas | sha1 87d4849019
 from __future__ import annotations
 import base64
 import os
@@ -14210,6 +14506,7 @@ import re
 import select
 import socket
 import sys
+import subprocess
 import threading
 import time
 import traceback
@@ -14292,6 +14589,7 @@ class NtripClient:
         self._last_gga = 0
         self._position: Optional[Tuple[float, float, float]] = None
         self._buffer = bytearray()
+        self._buffer_size = NTRIP_DEFAULTS["buffer_size"]
         self._stats = {
             "bytes_rx": 0,
             "msgs_rx": 0,
@@ -14306,35 +14604,39 @@ class NtripClient:
         return (
             f"GET /{self.mountpoint} HTTP/1.1\r\n"
             f"User-Agent: {self.user_agent}\r\n"
-            f"Authorization: Basic {self.auth}\r\n"
+            f"Authorization: Basic {auth}\r\n"
             f"Ntrip-Version: Ntrip/2.0\r\n"
             f"Ntrip-GGA: {self.nmea}\r\n"
             f"Connection: close\r\n"
             f"\r\n"
         ).encode()
-    def _send_gga(self, sock: socket.socket):
-        if not self._position:
-            return
-        lat, lon, alt = self._position
-        gga = self._make_gga()
-        try:
-            sock.sendall(gga.encode() + b"\r\n")
-        except Exception:
-            pass
     def _make_gga(self) -> str:
         if not self._position:
             return ""
         lat, lon, alt = self._position
-        lat_deg = int(abs(self._position[0]))
-        lat_min = (abs(self._position[0]) - lat_deg) * 60
-        ns = "N" if self._position[0] >= 0 else "S"
-        lon_deg = int(abs(self._position[1]))
-        lon_min = (abs(self._position[1]) - lon_deg) * 60
-        ew = "E" if self._position[1] >= 0 else "W"
+        lat_deg = int(abs(lat))
+        lat_min = (abs(lat) - lat_deg) * 60
+        ns = "N" if lat >= 0 else "S"
+        lon_deg = int(abs(lon))
+        lon_min = (abs(lon) - lon_deg) * 60
+        ew = "E" if lon >= 0 else "W"
         now = datetime.utcnow()
-        alt = self._position[2] if len(self._position) > 2 else 0.0
         return f"$GPGGA,{now.hour:02d}{now.minute:02d}{now.second:02d}.00," \
                f"{lat_deg:02d}{lat_min:07.4f},{ns},{lon_deg:03d}{lon_min:07.4f},{ew},1,12,1.0,{alt:.1f},M,,M,,*00"
+    def _send_gga(self, sock: Optional[socket.socket] = None):
+        if not self._position:
+            return
+        gga = self._make_gga()
+        if not gga:
+            return
+        target = sock if sock is not None else self._sock
+        if target is None:
+            return
+        try:
+            target.sendall(gga.encode() + b"\r\n")
+            self._last_gga = time.time()
+        except Exception:
+            pass
     def connect(self) -> bool:
         try:
             sock = socket.create_connection((self.host, self.port), timeout=self.timeout)
@@ -14342,7 +14644,7 @@ class NtripClient:
             sock.sendall(self._make_request())
             resp = b""
             while b"\r\n\r\n" not in self._buffer:
-                chunk = self._sock.recv(4096)
+                chunk = sock.recv(4096)
                 if not chunk:
                     return False
                 self._buffer += chunk
@@ -14351,6 +14653,7 @@ class NtripClient:
             header_str = header.decode(errors="replace")
             if not header_str.startswith("HTTP/1.") or "200" not in header_str.split("\n")[0]:
                 raise NtripError(f"NTRIP connection failed: {header_str.splitlines()[0]}")
+            self._sock = sock
             return True
         except Exception as e:
             raise NtripError(f"Falha ao conectar: {e}")
@@ -14359,10 +14662,10 @@ class NtripClient:
             while not self._stop_event.is_set():
                 ready, _, _ = select.select([self._sock], [], [], 1.0)
                 if not ready:
-                    if self._gga_interval and self._position and time.time() - self._last_gga >= self._gga_interval:
+                    if self.gga_interval and self._position and time.time() - self._last_gga >= self.gga_interval:
                         self._send_gga()
                     continue
-                data = self._sock.recv(self.buffer_size)
+                data = self._sock.recv(self._buffer_size)
                 if not data:
                     raise NtripError("Conexao fechada pelo servidor")
                 self._buffer += data
@@ -14397,15 +14700,10 @@ class NtripClient:
             length = ((self._buffer[1] & 0x03) << 8) | self._buffer[2]
             if len(self._buffer) < 3 + length + 3:
                 break
-            msg = bytes(self._buffer[:3 + length + 3])
-            del self._buffer[:3 + length + 3]
             msg_type = ((self._buffer[3] << 4) & 0xF0) | (self._buffer[4] >> 4)
             payload = bytes(self._buffer[3:3+length])
+            del self._buffer[:3 + length + 3]
             yield msg_type, payload
-    def _send_gga(self):
-        if not self._position:
-            return
-        pass
     def start(self, lat: float = None, lon: float = None, alt: float = 0.0):
         if lat is not None and lon is not None:
             self.set_position(lat, lon, alt)
@@ -14413,6 +14711,17 @@ class NtripClient:
         self._reconnect_count = 0
         self._thread = threading.Thread(target=self._run, daemon=True)
         self._thread.start()
+    def _reconnect(self):
+        if self._sock:
+            try:
+                self._sock.close()
+            except Exception:
+                pass
+        self._sock = None
+        self._buffer = bytearray()
+        self.connect()
+        if self.on_status:
+            self.on_status(f"Reconectado a {self.host}:{self.port}/{self.mountpoint}")
     def _run(self):
         while not self._stop_event.is_set():
             try:
@@ -14462,11 +14771,9 @@ class RtcmProcessor:
         1007: "Antenna Descriptor",
         1008: "Antenna Descriptor & Serial Number",
         1009: "L1-only GLONASS",
-        1007: "Extended L1-only GLONASS",
-        1009: "L1&L2 GLONASS",
-        1010: "Extended L1&L2 GLONASS",
-        1011: "L1-only SBAS",
-        1012: "Extended L1-only SBAS",
+        1010: "Extended L1-only GLONASS",
+        1011: "L1&L2 GLONASS",
+        1012: "Extended L1&L2 GLONASS",
         1013: "System Parameters",
         1033: "Receiver and Antenna Descriptor",
         4076_0: "Reference Station Parameters (Trimble)",
@@ -14622,7 +14929,7 @@ def install(win):
     win.cli.log("RTK TEMPOREAL: comandos de tempo real disponiveis (RTK TEMPOREAL AJUDA).")
 #### END FILE core/rtk_ntrip.py
 
-#### FILE core/rtk_proc.py | ENXUTO (sem comentarios/docstrings) | 494 linhas | sha1 e70bf81ec4
+#### FILE core/rtk_proc.py | ENXUTO (sem comentarios/docstrings) | 494 linhas | sha1 05def83ca3
 from __future__ import annotations
 import glob
 import gzip
@@ -15049,7 +15356,7 @@ def summary_lines(path):
     return out
 #### END FILE core/rtk_proc.py
 
-#### FILE core/rtk_proc_cmd.py | ENXUTO (sem comentarios/docstrings) | 108 linhas | sha1 5272e5ae20
+#### FILE core/rtk_proc_cmd.py | ENXUTO (sem comentarios/docstrings) | 108 linhas | sha1 22ffb88dc2
 from __future__ import annotations
 import os
 import shlex
@@ -15139,7 +15446,7 @@ def install(win, run=T.default_run):
     return True
 #### END FILE core/rtk_proc_cmd.py
 
-#### FILE core/rtk_tools.py | ENXUTO (sem comentarios/docstrings) | 290 linhas | sha1 3c3e6f55f2
+#### FILE core/rtk_tools.py | ENXUTO (sem comentarios/docstrings) | 290 linhas | sha1 b7af179b38
 from __future__ import annotations
 import gzip
 import json
@@ -15381,7 +15688,7 @@ def convert(path, cfg=None, opts=None, run=default_run):
     return {"files": files, "format": fmt, "how": how, "cmd": cmd, "log": text, "notes": notes, "out_dir": out_dir}
 #### END FILE core/rtk_tools.py
 
-#### FILE core/rtk_tools_cmd.py | ENXUTO (sem comentarios/docstrings) | 122 linhas | sha1 2a54e747d4
+#### FILE core/rtk_tools_cmd.py | ENXUTO (sem comentarios/docstrings) | 122 linhas | sha1 193776668f
 from __future__ import annotations
 import os
 import shlex
@@ -15485,7 +15792,7 @@ def install(win, run=R.default_run):
     return True
 #### END FILE core/rtk_tools_cmd.py
 
-#### FILE core/seed.py | ENXUTO (sem comentarios/docstrings) | 103 linhas | sha1 11d9d0e145
+#### FILE core/seed.py | ENXUTO (sem comentarios/docstrings) | 103 linhas | sha1 592405f052
 from __future__ import annotations
 import random
 from model.cad_model_ext import BlockDef, EntityEx
@@ -15580,7 +15887,7 @@ def seed_project(model, variant: int = 0):
     return W, H
 #### END FILE core/seed.py
 
-#### FILE core/selection_tools.py | ENXUTO (sem comentarios/docstrings) | 521 linhas | sha1 d985ecbd8b
+#### FILE core/selection_tools.py | ENXUTO (sem comentarios/docstrings) | 521 linhas | sha1 42d8564c82
 import sys
 import traceback
 ORDEM_FRENTE, ORDEM_FUNDO = 10000.0, -10000.0
@@ -16024,7 +16331,7 @@ def install(win):
         print("VitaCAD: selection_tools indisponivel:", exc)
 #### END FILE core/selection_tools.py
 
-#### FILE core/serial_link.py | ENXUTO (sem comentarios/docstrings) | 129 linhas | sha1 4510d137aa
+#### FILE core/serial_link.py | ENXUTO (sem comentarios/docstrings) | 129 linhas | sha1 46e486641b
 from __future__ import annotations
 import time
 PROFILES = {
@@ -16127,7 +16434,7 @@ def download(port, profile="GENERIC", baud=None, timeout=2.0, link=None):
     return text, prof["fmt"]
 #### END FILE core/serial_link.py
 
-#### FILE core/shp.py | ENXUTO (sem comentarios/docstrings) | 202 linhas | sha1 fcf169e922
+#### FILE core/shp.py | ENXUTO (sem comentarios/docstrings) | 202 linhas | sha1 e41300cb1b
 from __future__ import annotations
 import os
 import struct
@@ -16311,7 +16618,7 @@ def read_shp(path):
     return {"type": stype, "geoms": geoms, "attrs": attrs}
 #### END FILE core/shp.py
 
-#### FILE core/sigef_client.py | ENXUTO (sem comentarios/docstrings) | 191 linhas | sha1 d8cd23ca60
+#### FILE core/sigef_client.py | ENXUTO (sem comentarios/docstrings) | 191 linhas | sha1 1a46275002
 from __future__ import annotations
 import json
 import os
@@ -16473,7 +16780,7 @@ class OnlineClient:
             return r.read().decode("utf-8", "replace")
 #### END FILE core/sigef_client.py
 
-#### FILE core/space_rules.py | ENXUTO (sem comentarios/docstrings) | 51 linhas | sha1 be7328bb15
+#### FILE core/space_rules.py | ENXUTO (sem comentarios/docstrings) | 51 linhas | sha1 eaf7866e4a
 from __future__ import annotations
 MODES = ("smart", "texto", "enter")
 ARG_COMMANDS = {"MULTIPLE", "MULT", "MULTIPLO", "DSTYLE", "ESTILOSCOTA", "BASEMAP", "MAP", "MAPA", "OSNAP", "OSMODE",
@@ -16507,7 +16814,7 @@ def decide(text, mode="smart", idle=True, cmd=None, join_stage=False):
     return "enter"
 #### END FILE core/space_rules.py
 
-#### FILE core/survey_commands.py | ENXUTO (sem comentarios/docstrings) | 231 linhas | sha1 2cfd5766db
+#### FILE core/survey_commands.py | ENXUTO (sem comentarios/docstrings) | 231 linhas | sha1 4189355583
 from __future__ import annotations
 import math
 from PySide6.QtCore import QPointF, Signal
@@ -16719,7 +17026,7 @@ class CommandManagerTopo(CommandManagerEx):
         super().on_selection(rect, crossing)
 #### END FILE core/survey_commands.py
 
-#### FILE core/tiles.py | ENXUTO (sem comentarios/docstrings) | 127 linhas | sha1 e6619b37ee
+#### FILE core/tiles.py | ENXUTO (sem comentarios/docstrings) | 127 linhas | sha1 3e8381085f
 from __future__ import annotations
 import math
 import os
@@ -16819,7 +17126,7 @@ def fetch_tile(url_template, x, y, z, timeout=8.0, allow_network=False):
         return resp.read()
 #### END FILE core/tiles.py
 
-#### FILE core/topo2_commands.py | ENXUTO (sem comentarios/docstrings) | 256 linhas | sha1 1e45bd4011
+#### FILE core/topo2_commands.py | ENXUTO (sem comentarios/docstrings) | 256 linhas | sha1 63dfc4a812
 from __future__ import annotations
 import math
 from PySide6.QtCore import QPointF, Signal
@@ -17058,7 +17365,7 @@ class CommandManagerTopo2(_Base):
         super()._confirm_command()
 #### END FILE core/topo2_commands.py
 
-#### FILE core/trafego_cmd.py | ENXUTO (sem comentarios/docstrings) | 516 linhas | sha1 5532f60a12
+#### FILE core/trafego_cmd.py | ENXUTO (sem comentarios/docstrings) | 516 linhas | sha1 b4af6a4645
 import sys
 import traceback
 import json
@@ -17488,7 +17795,7 @@ def install(win):
         print("VitaCAD: TRAFEGO indisponível:", exc)
 #### END FILE core/trafego_cmd.py
 
-#### FILE core/trafego_diag.py | ENXUTO (sem comentarios/docstrings) | 117 linhas | sha1 eef5c10d31
+#### FILE core/trafego_diag.py | ENXUTO (sem comentarios/docstrings) | 117 linhas | sha1 bac844fd6c
 import sys
 import traceback
 from typing import Any, Callable, Optional
@@ -17585,7 +17892,7 @@ def install(win):
         print("VitaCAD: trafego_diag indisponível:", exc)
 #### END FILE core/trafego_diag.py
 
-#### FILE core/uid_ops.py | ENXUTO (sem comentarios/docstrings) | 358 linhas | sha1 dd7169a17d
+#### FILE core/uid_ops.py | ENXUTO (sem comentarios/docstrings) | 358 linhas | sha1 b9fb09ec78
 from __future__ import annotations
 import csv
 import hashlib
@@ -17860,7 +18167,7 @@ def apply_meta(model, ents: dict) -> int:
     return n
 #### END FILE core/uid_ops.py
 
-#### FILE core/undo_named.py | ENXUTO (sem comentarios/docstrings) | 98 linhas | sha1 47431cd09c
+#### FILE core/undo_named.py | ENXUTO (sem comentarios/docstrings) | 98 linhas | sha1 0c707dd109
 from __future__ import annotations
 import time
 from dataclasses import dataclass, field
@@ -17942,7 +18249,7 @@ class NamedHistory:
         return chr(10).join(L) + chr(10)
 #### END FILE core/undo_named.py
 
-#### FILE core/via_cmd.py | ENXUTO (sem comentarios/docstrings) | 378 linhas | sha1 626e49c335
+#### FILE core/via_cmd.py | ENXUTO (sem comentarios/docstrings) | 378 linhas | sha1 1c6cd43ade
 from __future__ import annotations
 import csv
 import json
@@ -18288,7 +18595,7 @@ def install(win):
         sys.stderr.write(traceback.format_exc())
 #### END FILE core/via_cmd.py
 
-#### FILE core/via_eixo_cmd.py | ENXUTO (sem comentarios/docstrings) | 292 linhas | sha1 74ee85a0e0
+#### FILE core/via_eixo_cmd.py | ENXUTO (sem comentarios/docstrings) | 292 linhas | sha1 ea33dc51dc
 from __future__ import annotations
 import math
 import sys
@@ -18525,7 +18832,7 @@ def install(win):
         print("VitaCAD: VIAEIXO indisponivel:", exc)
 #### END FILE core/via_eixo_cmd.py
 
-#### FILE core/via_hatch_faixas.py | ENXUTO (sem comentarios/docstrings) | 131 linhas | sha1 7afc37bbe6
+#### FILE core/via_hatch_faixas.py | ENXUTO (sem comentarios/docstrings) | 131 linhas | sha1 de45df1ddc
 import sys
 import traceback
 FAIXAS = (("MEIOFIO", "MEIOFIO_HACH", "#FF3B30"), ("SARJETA", "SARJETA_HACH", "#00D3E0"))
@@ -18635,7 +18942,7 @@ def install(verbose=True):
     return done
 #### END FILE core/via_hatch_faixas.py
 
-#### FILE core/via_placas_cmd.py | ENXUTO (sem comentarios/docstrings) | 331 linhas | sha1 6a6b011c24
+#### FILE core/via_placas_cmd.py | ENXUTO (sem comentarios/docstrings) | 331 linhas | sha1 bfa5c4e422
 from __future__ import annotations
 import csv
 import math
@@ -18922,7 +19229,7 @@ def install(win):
         print("VitaCAD: VIA PLACA indisponivel:", exc)
 #### END FILE core/via_placas_cmd.py
 
-#### FILE core/via_sinal_cmd.py | ENXUTO (sem comentarios/docstrings) | 234 linhas | sha1 8fe669974f
+#### FILE core/via_sinal_cmd.py | ENXUTO (sem comentarios/docstrings) | 234 linhas | sha1 cc0dab252d
 import sys
 import traceback
 from core import via_cmd as C
@@ -19088,7 +19395,7 @@ def install(win):
         print("VitaCAD: VIA SINAL indisponivel:", exc)
 #### END FILE core/via_sinal_cmd.py
 
-#### FILE core/via_sinal_diag.py | ENXUTO (sem comentarios/docstrings) | 105 linhas | sha1 3139086ee7
+#### FILE core/via_sinal_diag.py | ENXUTO (sem comentarios/docstrings) | 105 linhas | sha1 941f39457f
 import math
 import sys
 import traceback
@@ -19179,7 +19486,7 @@ def install(win):
         print("VitaCAD: via_sinal_diag indisponivel:", exc)
 #### END FILE core/via_sinal_diag.py
 
-#### FILE core/via_sinal_persist.py | ENXUTO (sem comentarios/docstrings) | 174 linhas | sha1 d77c45468a
+#### FILE core/via_sinal_persist.py | ENXUTO (sem comentarios/docstrings) | 174 linhas | sha1 c6a8527921
 import sys
 import traceback
 def _hook_reaplicar_sinal(win, path, kind="open"):
@@ -19306,26 +19613,7 @@ if __name__ == "__main__":
     print("via_sinal_persist: módulo de hook para reaplicação de VIA SINAL após import.")
 #### END FILE core/via_sinal_persist.py
 
-#### FILE diag_qtfont.py | ENXUTO (sem comentarios/docstrings) | 29 linhas | sha1 e56dc318a5
-import os
-import runpy
-import sys
-import traceback
-os.environ.setdefault("VITACAD_QT_VERBOSE", "1")
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from PySide6.QtCore import qInstallMessageHandler
-def handler(mode, ctx, msg):
-    print("[Qt]", msg, flush=True)
-    if "setPointSize" in msg or "Point size" in msg:
-        print("---- pilha Python (mais recente por ultimo) ----", flush=True)
-        traceback.print_stack(limit=14)
-        print("------------------------------------------------", flush=True)
-qInstallMessageHandler(handler)
-sys.argv = ["main.py"]
-runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), "main.py"), run_name="__main__")
-#### END FILE diag_qtfont.py
-
-#### FILE dxf_hatch_diag.py | ENXUTO (sem comentarios/docstrings) | 288 linhas | sha1 e0649bf4f6
+#### FILE dxf_hatch_diag.py | ENXUTO (sem comentarios/docstrings) | 288 linhas | sha1 a93f329b2f
 import math
 import sys
 from collections import Counter
@@ -19585,7 +19873,7 @@ if __name__ == "__main__":
     sys.exit(main(sys.argv))
 #### END FILE dxf_hatch_diag.py
 
-#### FILE extensions/exemplos/linha_medida.py | ENXUTO (sem comentarios/docstrings) | 20 linhas | sha1 2627674f41
+#### FILE extensions/exemplos/linha_medida.py | ENXUTO (sem comentarios/docstrings) | 20 linhas | sha1 de75d7cbf1
 def register(ext):
     @ext.command("LM", alias="LINHAMED")
     def linha_medida(api):
@@ -19603,7 +19891,7 @@ def register(ext):
     ext.menu_item("Linha com medida (LM)", "LM", "Exemplos")
 #### END FILE extensions/exemplos/linha_medida.py
 
-#### FILE extensions/exemplos/retangulo_centro.py | ENXUTO (sem comentarios/docstrings) | 22 linhas | sha1 b369891c90
+#### FILE extensions/exemplos/retangulo_centro.py | ENXUTO (sem comentarios/docstrings) | 22 linhas | sha1 7cf5b52502
 def register(ext):
     @ext.command("RCENTRO")
     def rcentro(api):
@@ -19623,7 +19911,7 @@ def register(ext):
     ext.menu_item("Retangulo pelo centro (RCENTRO)", "RCENTRO", "Exemplos")
 #### END FILE extensions/exemplos/retangulo_centro.py
 
-#### FILE extensions/exemplos/soma_comprimentos.py | ENXUTO (sem comentarios/docstrings) | 32 linhas | sha1 118abd0ffc
+#### FILE extensions/exemplos/soma_comprimentos.py | ENXUTO (sem comentarios/docstrings) | 32 linhas | sha1 54120a71df
 def _len(ent):
     pts = ent["points"]
     total = 0.0

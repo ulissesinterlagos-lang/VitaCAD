@@ -1,9 +1,6 @@
 # SIMBOLOS (classes, metodos, funcoes, constantes) - nomes e assinaturas reais
 
 
-## `add_install.py`  (13 linhas)
-- const `new_content` L5 = content.replace('}', '}\n\ndef install(win):\n """Instala o comando CERTIFICACAO no ger...
-
 ## `aplicar_ajuste_janelas.py`  (98 linhas)
 - def `transform`(text) L31-44
 - def `wr`(path, data) L47-50
@@ -14,492 +11,10 @@
 - const `PLAIN` L15 = ((' self.resize(980, 720)\n', ' self.setMinimumSize(560, 360)\n self._ajustar_tamanho()...
 - const `SECTION` L28 = re.compile('^ # -+ aba secoes\\r?\\n', re.M)
 
-## `aplicar_assistente_fix.py`  (67 linhas)
-- def `_p`(rel) L14-15
-- def `_read`(rel) L18-19
-- def `main`() L22-63
-- const `ROOT` L7 = os.path.dirname(os.path.abspath(__file__))
-- const `NEW_FILES` L8 = ['assistant/boot.py', 'assistant/llm_safety.py', 'assistant/tools_draw.py']
-- const `PROMPTS` L9 = [('["call_" + t.name for t in tools]', '["call-" + t.name.replace("_", "-") for t in to...
-- const `TEST_EDIT` L10 = [('assert ("call_" + t.name + " ::=") in g', 'assert ("call-" + t.name.replace("_", "-"...
-- const `HOOK` L11 = '\n\n# extensoes do assistente: desenho por coordenadas, procedencia e protecao do back...
-
-## `aplicar_basemap_menu.py`  (138 linhas)
-- def `_p`(rel) L21-22
-- def `_read`(rel) L25-30
-- def `log`(msg) L33-39
-- def `plan`() L42-80
-- def `reverter`() L83-96
-- def `main`() L99-134
-- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L14 = 'basemap_menu'
-- const `NEW_FILES` L15 = ['core/basemap_ops.py', 'ui/basemap_menu.py', 'tests/test_basemap_ops.py', 'tests/test_...
-- const `REQUIRES` L16 = ['core/basemaps.py', 'ui/basemap_ui.py']
-- const `EDITS` L18 = [('main.py', True, [('basemap_menu', ' basemap_ui.install(win)\n', ' basemap_ui.install...
-
-## `aplicar_bloco1.py`  (172 linhas)
-- def `prel`(rel) L51-52
-- def `log`(msg) L55-61
-- def `read`(rel) L64-72
-- def `plan`() L75-106
-- def `encode`(bom, eol, tx) L109-111
-- def `reverter`() L114-126
-- def `main`() L129-168
-- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L14 = 'bloco1'
-- const `NEWFILES` L15 = ['core/qsave_ops.py', 'ui/qsave.py', 'core/cmd_catalog_extra.py', 'tests/test_bloco1_al...
-- const `EDITS` L18 = [('core/topo2_commands.py', '"F": "FILLET"', '"FI": "FILLET", ', '"F": "FILLET", '), ('...
-
-## `aplicar_bloco1_fixes.py`  (175 linhas)
-- def `_p`(rel: str) -> str L46-47
-- def `_log`(msg: str) -> None L50-56
-- def `_read`(rel: str) L59-68
-- def `_encode`(bom: bool, eol: str, tx: str) -> bytes L71-73
-- def `plan`() L76-113
-- def `reverter`() -> int L116-128
-- def `main`() -> int L131-171
-- const `ROOT` L7 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L8 = 'bloco1_fixes'
-- const `NEW_FILES` L9 = ['ui/form_labels.py', 'tests/test_bloco1_fixes.py']
-- const `EDITS` L14 = [('core/cogo_cmd.py', 'if pre not in used:', ' while "%s%d" % (pre, i) in used:', ' if ...
-
-## `aplicar_bloco2.py`  (159 linhas)
-- def `prel`(rel) L37-38
-- def `log`(msg) L41-47
-- def `read`(rel) L50-58
-- def `plan`() L61-93
-- def `encode`(bom, eol, tx) L96-98
-- def `reverter`() L101-113
-- def `main`() L116-155
-- const `ROOT` L15 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L16 = 'bloco2'
-- const `NEWFILES` L17 = ['core/area_fillet_ops.py', 'core/area_fillet_cmd.py', 'tests/test_area_fillet.py']
-- const `EDITS` L20 = [('cad_viewport.py', 'getattr(self.state, "pick_only", False)', 'for deg in self.state....
-
-## `aplicar_cmd_suggest.py`  (133 linhas)
-- def `_p`(rel) L20-21
-- def `_read`(rel) L24-29
-- def `log`(msg) L32-38
-- def `plan`() L41-75
-- def `reverter`() L78-91
-- def `main`() L94-129
-- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L14 = 'cmd_suggest'
-- const `NEW_FILES` L15 = ['core/cmd_suggest.py', 'ui/cmd_suggest_ui.py', 'tests/test_cmd_suggest.py', 'tests/tes...
-- const `EDITS` L17 = [('main.py', True, [('cmd_suggest_ui', ' win.show()\n return app.exec()\n', ' try: # su...
-
-## `aplicar_cogo_add.py`  (121 linhas)
-- def `_p`(rel) L16-17
-- def `_read`(rel) L20-25
-- def `log`(msg) L28-34
-- def `plan`() L37-69
-- def `main`() L72-117
-- const `ROOT` L10 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L11 = 'cogo_add'
-- const `NEW_FILES` L12 = ['tests/test_cogo_add.py']
-- const `EDITS` L13 = [('core/cogo.py', 'adder = call(model,', ' eid = model.add("point", [(float(x), float(y...
-
-## `aplicar_cogo_cpoint_fix.py`  (211 linhas)
-- def `read_file`(path) L12-14
-- def `write_file`(path, content) L16-18
-- def `apply_patch`(check_only=False, revert=False) L142-199
-- def `main`() L201-208
-- const `FILE` L8 = 'core/cogo_cmd.py'
-- const `BAK_SUF` L9 = '.bak.cpointfix'
-- const `ANCHORS` L22 = {'submit_old': ' def submit(self, text):\r\n t = (text or "").strip()\r\n if not t:\r\n...
-
-## `aplicar_cogo_d1.py`  (147 linhas)
-- def `_p`(rel) L21-22
-- def `_read`(rel) L25-30
-- def `log`(msg) L33-39
-- def `_norm`(n) L42-43
-- def `find_real`(rel) L46-57
-- def `plan`() L60-95
-- def `main`() L98-143
-- const `ROOT` L14 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L15 = 'cogo_d1'
-- const `NEW_FILES` L16 = ['core/cogo.py', 'ui/cogo_install.py', 'ui/posimport.py', 'tests/test_cogo.py', 'tests/...
-- const `EXPECT` L17 = ('model/cadmodeltopo.py', 'model/cadmodelext.py', 'model/cadmodel.py', 'adapters/scenea...
-- const `EDITS` L18 = [('main.py', 'cogo_install.install(win)', ' win.show()\n', ' try: # CogoPoints: pontos ...
-
-## `aplicar_cogo_d12.py`  (123 linhas)
-- def `_p`(rel) L18-19
-- def `_read`(rel) L22-27
-- def `log`(msg) L30-36
-- def `plan`() L39-71
-- def `main`() L74-119
-- const `ROOT` L12 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L13 = 'cogo_d12'
-- const `NEW_FILES` L14 = ['ui/cogo_extra.py', 'tests/test_cogo_extra.py']
-- const `EDITS` L15 = [('core/cogo.py', 'def resolve_layer(', 'def create(model, name, x, y, z=0.0, code="", ...
-
-## `aplicar_cogo_d2.py`  (147 linhas)
-- def `prel`(rel) L39-40
-- def `log`(msg) L41-47
-- def `read`(rel) L48-56
-- def `plan`() L57-89
-- def `encode`(bom, eol, tx) L90-92
-- def `reverter`() L93-105
-- def `main`() L106-145
-- const `ROOT` L15 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L16 = 'cogo_d2'
-- const `NEWFILES` L17 = ['core/cogo_table.py', 'core/cogo_cmd.py', 'ui/cogo_table_ui.py', 'tests/test_cogo_d2.py']
-- const `CAT` L18 = ' "QSAVE": "Salvar no arquivo atual (Ctrl+S)",\n "CPOINT": "CogoPoints: criar pontos (c...
-- const `EDITS` L25 = [('core/cmd_catalog_extra.py', '"CPGROUP"', ' "QSAVE": "Salvar no arquivo atual (Ctrl+S...
-
-## `aplicar_cogo_d3.py`  (141 linhas)
-- def `_tbl`(h) L7-8
-- def `_appid`(h) L9-16
-- def `prel`(rel) L33-34
-- def `log`(msg) L35-41
-- def `read`(rel) L42-50
-- def `plan`() L51-83
-- def `encode`(bom, eol, tx) L84-86
-- def `reverter`() L87-99
-- def `main`() L100-139
-- const `ROOT` L4 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L5 = 'cogo_d3'
-- const `NEWFILES` L6 = ['core/hnor_grid.py', 'core/hnor_cmd.py', 'core/cogo_d3.py', 'tests/test_cogo_d3.py']
-- const `EDITS` L17 = [('core/dxf2000.py', '_pt(w, 10, x, y, z)', '_pt(w, 10, x); _pt(w, 20, y); _pt(w, 30, z...
-
-## `aplicar_cogo_d3_fix1.py`  (119 linhas)
-- def `prel`(rel) L11-12
-- def `log`(msg) L13-19
-- def `read`(rel) L20-28
-- def `plan`() L29-61
-- def `encode`(bom, eol, tx) L62-64
-- def `reverter`() L65-77
-- def `main`() L78-117
-- const `ROOT` L4 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L5 = 'cogo_d3_fix1'
-- const `NEWFILES` L6 = ['core/cogo_d3.py', 'tests/test_cogo_d3_fix1.py']
-- const `EDITS` L7 = [('main.py', 'cogo_d3.patch_dxf2000', 'hnor_cmd.install(win)', 'hnor_cmd.install(win)\n...
-
-## `aplicar_cogo_fix2.py`  (118 linhas)
-- def `_p`(rel) L17-18
-- def `_read`(rel) L21-26
-- def `log`(msg) L29-35
-- def `plan`() L38-66
-- def `main`() L69-114
-- const `ROOT` L12 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L13 = 'cogo_fix2'
-- const `EDITS` L14 = [('tests/test_cogo.py', '"0\\nSECTION\\n2\\nENTITIES\\n0\\nPOINT\\n8\\nX\\n10\\nabc', '...
-
-## `aplicar_cogo_fix3.py`  (121 linhas)
-- def `_p`(rel) L16-17
-- def `_read`(rel) L20-25
-- def `log`(msg) L28-34
-- def `plan`() L37-69
-- def `main`() L72-117
-- const `ROOT` L10 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L11 = 'cogo_fix3'
-- const `NEW_FILES` L12 = ['tests/test_cogo_apply_name.py']
-- const `EDITS` L13 = [('ui/cogo_extra.py', 'C.find_attr(M, "apply", "applydrawing")', 'C.find_attr(M, "parse...
-
-## `aplicar_cogo_fix4.py`  (117 linhas)
-- def `_p`(rel) L16-17
-- def `_read`(rel) L20-25
-- def `log`(msg) L28-34
-- def `plan`() L37-65
-- def `main`() L68-113
-- const `ROOT` L11 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L12 = 'cogo_fix4'
-- const `EDITS` L13 = [('tests/test_cogo.py', 'def test_install_end_to_end_with_fakes(monkeypatch):', 'def te...
-
-## `aplicar_cogo_fix5.py`  (130 linhas)
-- def `_p`(rel) L18-19
-- def `_read`(rel) L22-27
-- def `log`(msg) L30-36
-- def `plan`() L39-78
-- def `main`() L81-126
-- const `ROOT` L12 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L13 = 'cogo_fix5'
-- const `NEW_FILES` L14 = ['ui/cogo_tools.py', 'tests/test_cogo_tools.py']
-- const `EDITS` L15 = [('ui/cogo_install.py', None, ' X.patch_dxf_read(report)\n X.patch_viewport(win, report...
-
-## `aplicar_cogo_fix6.py`  (124 linhas)
-- def `_p`(rel) L19-20
-- def `_read`(rel) L23-28
-- def `log`(msg) L31-37
-- def `plan`() L40-72
-- def `main`() L75-120
-- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L14 = 'cogo_fix6'
-- const `NEW_FILES` L15 = ['ui/cogo_view.py', 'tests/test_cogo_view.py']
-- const `EDITS` L16 = [('ui/cogo_tools.py', 'cogo_view as V', 'from core import cogo as C\n', 'from core impo...
-
-## `aplicar_cogo_fix7.py`  (121 linhas)
-- def `_p`(rel) L16-17
-- def `_read`(rel) L20-25
-- def `log`(msg) L28-34
-- def `plan`() L37-69
-- def `main`() L72-117
-- const `ROOT` L10 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L11 = 'cogo_fix7'
-- const `NEW_FILES` L12 = ['tests/test_cogo_view_missing.py']
-- const `EDITS` L13 = [('ui/cogo_view.py', 'aviso: sem win.viewport (zoom maximo', ' vp = win.viewport\n cls ...
-
-## `aplicar_cogo_osnap.py`  (122 linhas)
-- def `_p`(rel) L17-18
-- def `_read`(rel) L21-26
-- def `log`(msg) L29-35
-- def `plan`() L38-70
-- def `main`() L73-118
-- const `ROOT` L11 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L12 = 'cogo_osnap'
-- const `NEW_FILES` L13 = ['tests/test_cogo_osnap.py']
-- const `EDITS` L14 = [('ui/cogo_install.py', 'def _add_mode(', 'def _qt():\n', 'def _add_mode(st, name, mode...
-
-## `aplicar_dimstyle.py`  (132 linhas)
-- def `_p`(rel) L19-20
-- def `_read`(rel) L23-28
-- def `log`(msg) L31-37
-- def `plan`() L40-74
-- def `reverter`() L77-90
-- def `main`() L93-128
-- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L14 = 'dimstyle'
-- const `NEW_FILES` L15 = ['model/dimstyle_ext.py', 'model/dim_render.py', 'core/dimstyle_store.py', 'core/dimsty...
-- const `EDITS` L16 = [('model/dimstyle.py', True, [('arrow_first', ' force_text_inside: bool = False\n scale...
-
-## `aplicar_dimstyle_ui.py`  (132 linhas)
-- def `_p`(rel) L19-20
-- def `_read`(rel) L23-28
-- def `log`(msg) L31-37
-- def `plan`() L40-74
-- def `reverter`() L77-90
-- def `main`() L93-128
-- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L14 = 'dimstyle_ui'
-- const `NEW_FILES` L15 = ['core/space_rules.py', 'ui/space_key.py', 'core/dimstyle_mgr.py', 'ui/dimstyle_ui.py',...
-- const `EDITS` L16 = [('main.py', True, [('space_key', ' win.show()\n return app.exec()\n', ' try: # barra d...
-
-## `aplicar_dxf_appid.py`  (118 linhas)
-- def `prel`(rel) L11-12
-- def `log`(msg) L13-19
-- def `read`(rel) L20-28
-- def `plan`() L29-60
-- def `encode`(bom, eol, tx) L61-63
-- def `reverter`() L64-76
-- def `main`() L77-116
-- const `ROOT` L4 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L5 = 'dxf_appid'
-- const `NEWFILES` L6 = ['core/dxf_appid.py', 'tests/test_dxf_appid.py']
-- const `EDITS` L7 = [('main.py', 'dxf_appid.install', 'hnor_cmd.install(win)', 'hnor_cmd.install(win)\n fro...
-
-## `aplicar_dxf_hatch.py`  (118 linhas)
-- def `prel`(rel) L11-12
-- def `log`(msg) L13-19
-- def `read`(rel) L20-28
-- def `plan`() L29-60
-- def `encode`(bom, eol, tx) L61-63
-- def `reverter`() L64-76
-- def `main`() L77-116
-- const `ROOT` L4 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L5 = 'dxf_hatch'
-- const `NEWFILES` L6 = ['core/dxf_hatch.py', 'tests/test_dxf_hatch.py']
-- const `EDITS` L7 = [('main.py', 'dxf_hatch.install', 'dxf_check.install_command(win)', 'dxf_check.install_...
-
-## `aplicar_dxf_labels.py`  (118 linhas)
-- def `prel`(rel) L11-12
-- def `log`(msg) L13-19
-- def `read`(rel) L20-28
-- def `plan`() L29-60
-- def `encode`(bom, eol, tx) L61-63
-- def `reverter`() L64-76
-- def `main`() L77-116
-- const `ROOT` L4 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L5 = 'dxf_labels'
-- const `NEWFILES` L6 = ['core/dxf_labels.py', 'tests/test_dxf_labels.py']
-- const `EDITS` L7 = [('main.py', 'dxf_labels.install', 'dxf_appid.install()', 'dxf_appid.install()\n from c...
-
-## `aplicar_dxf_labels2000.py`  (118 linhas)
-- def `prel`(rel) L11-12
-- def `log`(msg) L13-19
-- def `read`(rel) L20-28
-- def `plan`() L29-60
-- def `encode`(bom, eol, tx) L61-63
-- def `reverter`() L64-76
-- def `main`() L77-116
-- const `ROOT` L4 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L5 = 'dxf_labels2000'
-- const `NEWFILES` L6 = ['core/dxf_labels2000.py', 'tests/test_dxf_labels2000.py']
-- const `EDITS` L7 = [('main.py', 'dxf_labels2000.install', 'dxf_hatch.install()', 'dxf_hatch.install()\n fr...
-
-## `aplicar_dxf_layer_fix2.py`  (133 linhas)
-- def `prel`(rel) L26-27
-- def `log`(msg) L28-34
-- def `read`(rel) L35-43
-- def `plan`() L44-75
-- def `encode`(bom, eol, tx) L76-78
-- def `reverter`() L79-91
-- def `main`() L92-131
-- const `ROOT` L4 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L5 = 'dxf_layer_fix2'
-- const `NEWFILES` L6 = ['tests/test_dxf_layer_fix2.py']
-- const `OBJECTS` L7 = 'w.p(0, "SECTION"); w.p(2, "OBJECTS")\n w.p(0, "DICTIONARY"); w.p(5, "C"); w.p(330, "0"...
-- const `EDITS` L18 = [('core/dxf2000.py', 'w.p(390, "F")', 'w.p(2, n); w.p(70, 0); w.p(62, 7); w.p(6, "CONTI...
-
-## `aplicar_dxf_tables.py`  (118 linhas)
-- def `prel`(rel) L11-12
-- def `log`(msg) L13-19
-- def `read`(rel) L20-28
-- def `plan`() L29-60
-- def `encode`(bom, eol, tx) L61-63
-- def `reverter`() L64-76
-- def `main`() L77-116
-- const `ROOT` L4 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L5 = 'dxf_tables'
-- const `NEWFILES` L6 = ['core/dxf_tables.py', 'core/dxf_check.py', 'tests/test_dxf_tables.py', 'tests/test_dxf...
-- const `EDITS` L7 = [('main.py', 'dxf_tables.install', 'dxf_labels.install_command(win)', 'dxf_labels.insta...
-
-## `aplicar_edit2d.py`  (177 linhas)
-- def `prel`(rel) L55-56
-- def `logmsg`(msg) L59-65
-- def `read`(rel) L68-76
-- def `encode`(bom, eol, tx) L79-81
-- def `plan`() L84-114
-- def `reverter`() L117-129
-- def `main`() L132-173
-- const `ROOT` L5 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L6 = 'edit2d'
-- const `NEW_FILES` L7 = ['ui/panel_names.py', 'ui/edit2d_menu.py', 'tests/test_edit2d_names.py']
-- const `REQUIRES` L8 = ['main.py', 'core/cmd_catalog_extra.py', 'ui/ui_groups.py', 'core/break_cmd.py', 'core/...
-- const `CAT_ANCHOR` L9 = ' "AP": "APPLOAD (carregar extensao .py)",'
-- const `CAT_NEW` L10 = CAT_ANCHOR + '\n' + ' "BREAK": "Quebrar objeto em 1 ou 2 pontos (edicao 2D)",\n "BR": "...
-- const `MAIN_ANCHOR` L37 = ' print("VitaCAD: JOIN indisponivel:", exc)'
-- const `MAIN_NEW` L38 = MAIN_ANCHOR + '\n try:\n from ui import edit2d_menu\n edit2d_menu.install(win)\n except...
-- const `EDITS` L49 = [('core/cmd_catalog_extra.py', '"EDIT2DDIAG"', CAT_ANCHOR, CAT_NEW), ('main.py', 'edit2...
-
-## `aplicar_escala.py`  (55 linhas)
-- def `main`() L15-51
-- const `ROOT` L8 = os.path.dirname(os.path.abspath(__file__))
-- const `LAYOUT_OPS_ADD` L10 = '\n\n# ---- escala por lista (v3.2) ----\nSCALE_LIST = [0.01, 0.1, 0.2, 0.5, 1, 2, 5, 1...
-- const `EDITS` L12 = {'ui/paper_space.py': [('QMessageBox, QStackedWidget, QTabBar, QToolBar, QVBoxLayout, Q...
-
-## `aplicar_exibicao.py`  (46 linhas)
-- def `main`() L14-42
-- const `ROOT` L8 = os.path.dirname(os.path.abspath(__file__))
-- const `TARGET` L9 = os.path.join(ROOT, 'main.py')
-- const `NEW_FILES` L10 = ['core/display_ops.py', 'ui/display_settings.py']
-- const `EDITS` L11 = [(' win = VitaCADMainWindow()\n win.show()\n', ' win = VitaCADMainWindow()\n try: # exi...
-
-## `aplicar_fantasma.py`  (137 linhas)
-- def `_p`(rel) L20-21
-- def `_read`(rel) L24-29
-- def `log`(msg) L32-38
-- def `plan`() L41-79
-- def `reverter`() L82-95
-- def `main`() L98-133
-- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L14 = 'fantasma'
-- const `NEW_FILES` L15 = ['core/preview_shapes.py', 'ui/preview_ui.py', 'ui/osnap_ui.py', 'tests/test_preview_sh...
-- const `REQUIRES` L16 = ['core/osnap_ops.py', 'core/osnap_ext.py']
-- const `EDITS` L17 = [('cad_viewport.py', True, [('foreground_hook', ' self._draw_tracking(painter)\n self._...
-
-## `aplicar_gpkg.py`  (132 linhas)
-- def `_p`(rel) L19-20
-- def `_read`(rel) L23-28
-- def `log`(msg) L31-37
-- def `plan`() L40-74
-- def `reverter`() L77-90
-- def `main`() L93-128
-- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L14 = 'gpkg'
-- const `NEW_FILES` L15 = ['core/gpkg_crs.py', 'core/gpkg.py', 'core/gpkg_cmd.py', 'tests/test_gpkg_crs.py', 'tes...
-- const `EDITS` L16 = [('main.py', True, [('gpkg_cmd', ' win.show()\n return app.exec()\n', ' try: # GeoPacka...
-
-## `aplicar_gpkg_1e.py`  (129 linhas)
-- def `_p`(rel) L20-21
-- def `_read`(rel) L24-29
-- def `log`(msg) L32-38
-- def `plan`() L41-77
-- def `main`() L80-125
-- const `ROOT` L14 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L15 = 'gpkg_1e'
-- const `NEW_FILES` L16 = ['core/gpkg_generic.py', 'core/gpkg_generic_cmd.py', 'tests/test_gpkg_generic.py']
-- const `EDITS` L17 = [('main.py', 'gpkg_generic_cmd.install(win)', ' win.show()\n', ' try: # GeoPackage 1E: ...
-
-## `aplicar_gpkg_blocks.py`  (123 linhas)
-- def `_p`(rel) L18-19
-- def `_read`(rel) L22-27
-- def `log`(msg) L30-36
-- def `plan`() L39-71
-- def `main`() L74-119
-- const `ROOT` L12 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L13 = 'gpkg_blocks'
-- const `NEW_FILES` L14 = ['core/gpkg_blocks.py', 'tests/test_gpkg_blocks.py']
-- const `EDITS` L15 = [('core/gpkg_bridge.py', 'gpkg_blocks.insert_features', ' rep.skip({"hatch": "hachura",...
-
-## `aplicar_gpkg_bridge.py`  (132 linhas)
-- def `_p`(rel) L19-20
-- def `_read`(rel) L23-28
-- def `log`(msg) L31-37
-- def `plan`() L40-74
-- def `reverter`() L77-90
-- def `main`() L93-128
-- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L14 = 'gpkg_bridge'
-- const `NEW_FILES` L15 = ['core/gpkg_bridge.py', 'core/gpkg_bridge_cmd.py', 'tests/test_gpkg_bridge.py', 'tests/...
-- const `EDITS` L16 = [('main.py', True, [('gpkg_bridge_cmd', ' print("VitaCAD: GPKG indisponivel:", exc)\n',...
-
-## `aplicar_hatch2.py`  (103 linhas)
-- def `p`(rel) L14-15
-- def `log`(msg) L18-24
-- def `plan`() L27-52
-- def `reverter`() L55-64
-- def `main`() L67-99
-- const `ROOT` L5 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L6 = 'hatch2'
-- const `NEWFILES` L7 = ['core/dxf_hatch2.py', 'tests/test_dxf_hatch2.py']
-- const `OLD` L8 = 'win.show()'
-- const `NEW` L9 = 'try:\n from core import dxf_hatch2\n dxf_hatch2.install()\n except Exception as exc:\n...
-- const `MARK` L11 = 'dxf_hatch2.install()'
-
 ## `aplicar_hatch3.py`  (67 linhas)
 - def `main`(argv) L13-63
 - const `TAG` L8 = '# hatch3'
 - const `BLOCK` L9 = '{i}try: ' + TAG + '\n{i} from core import dxf_hatch3\n{i} dxf_hatch3.install()\n{i}exc...
-
-## `aplicar_ivf.py`  (295 linhas)
-- def `log`(msg: str) L94-97
-- def `sha256_file`(path: Path) -> str L100-105
-- def `backup_file`(path: Path) -> Path L108-112
-- def `restore_backup`(path: Path) -> bool L115-122
-- def `check_anchor`(filepath: Path, anchor_old: str) -> bool L125-128
-- def `apply_patch`(filepath: Path, anchor_old: str, anchor_new: str) -> bool L131-144
-- def `revert_patch`(filepath: Path) -> bool L147-149
-- def `create_new_files`(dry_run: bool=False) -> bool L152-162
-- def `check_all`() -> bool L165-192
-- def `apply_all`(dry_run: bool=False) -> bool L195-217
-- def `revert_all`() -> bool L220-237
-- def `compile_check`() -> bool L240-262
-- def `main`() L265-291
-- const `ROOT` L16 = Path(__file__).parent.resolve()
-- const `BACKUP_SUFFIX` L17 = '.bak.ivf'
-- const `LOG_FILE` L18 = ROOT / 'aplicar_ivf.log'
-- const `NOVOS_ARQUIVOS` L24 = [('model/trafego.py', 'model/trafego.py'), ('core/trafego_cmd.py', 'core/trafego_cmd.py...
-- const `ALTERACOES` L36 = [('main.py', ' try: # viaplacas\n from core import via_placas_cmd\n via_placas_cmd.inst...
-
-## `aplicar_ivg.py`  (259 linhas)
-- def `log`(msg: str) L65-68
-- def `sha256_file`(path: Path) -> str L71-76
-- def `backup_file`(path: Path) -> Path L79-83
-- def `restore_backup`(path: Path) -> bool L86-93
-- def `check_anchor`(filepath: Path, anchor_old: str) -> bool L96-99
-- def `apply_patch`(filepath: Path, anchor_old: str, anchor_new: str) -> bool L102-115
-- def `revert_patch`(filepath: Path) -> bool L118-120
-- def `create_new_files`(dry_run: bool=False) -> bool L123-133
-- def `check_all`() -> bool L136-161
-- def `apply_all`(dry_run: bool=False) -> bool L164-184
-- def `revert_all`() -> bool L187-202
-- def `compile_check`() -> bool L205-227
-- def `main`() L230-255
-- const `ROOT` L16 = Path(__file__).parent.resolve()
-- const `BACKUP_SUFFIX` L17 = '.bak.ivg'
-- const `LOG_FILE` L18 = ROOT / 'aplicar_ivg.log'
-- const `NOVOS_ARQUIVOS` L24 = [('model/via_persist.py', 'model/via_persist.py'), ('core/via_sinal_persist.py', 'core/...
-- const `ALTERACOES` L34 = [('main.py', ' try: # viaquant\n from ui import via_quant_ui\n via_quant_ui.install(win...
 
 ## `aplicar_limpeza_testes.py`  (138 linhas)
 - def `stub_guard`(text) L20-28
@@ -514,264 +29,10 @@
 - const `TAG` L17 = '_REAL_QT'
 - const `STEPS` L74 = (('tests/test_break.py', stub_guard), ('tests/test_cogo_cpoint_fix.py', stub_guard), ('...
 
-## `aplicar_list.py`  (72 linhas)
-- def `_read`(rel) L15-17
-- def `main`() L20-68
-- const `ROOT` L9 = os.path.dirname(os.path.abspath(__file__))
-- const `NEW_FILES` L10 = ['core/list_ops.py', 'assistant/tools_list.py', 'ui/list_ui.py']
-- const `REQUIRED` L11 = [(' win._doc_clean_fp = win._fingerprint()\n', ' try: # comando LIST + ferramenta list_...
-- const `OPTIONAL` L12 = {'ui/file_ops.py': [(' from ui.print_dialog import PlotDialog\n self.commands.cancel(si...
-
-## `aplicar_live_basemap.py`  (138 linhas)
-- def `_p`(rel) L21-22
-- def `_read`(rel) L25-30
-- def `log`(msg) L33-39
-- def `plan`() L42-80
-- def `reverter`() L83-96
-- def `main`() L99-134
-- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L14 = 'live_basemap'
-- const `NEW_FILES` L15 = ['core/live_basemap.py', 'ui/live_basemap_ui.py', 'tests/test_live_basemap.py', 'tests/...
-- const `REQUIRES` L16 = ['core/basemaps.py', 'ui/basemap_ui.py', 'ui/basemap_menu.py']
-- const `EDITS` L18 = [('cad_viewport.py', True, [('background_hook', ' painter.save()\n painter.fillRect(rec...
-
-## `aplicar_memorial_coords.py`  (139 linhas)
-- def `_p`(rel) L26-27
-- def `_read`(rel) L30-35
-- def `log`(msg) L38-44
-- def `plan`() L47-81
-- def `reverter`() L84-97
-- def `main`() L100-135
-- const `ROOT` L19 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L20 = 'memorial_coords'
-- const `NEW_FILES` L21 = ['model/coordparse.py', 'tests/test_coordparse.py', 'tests/test_memoparse_br.py']
-- const `EDITS` L23 = [('model/memoparse.py', True, [('_info=None', 'def scan(text):\n', 'def scan(text, datu...
-
-## `aplicar_mmq.py`  (354 linhas)
-- def `log`(msg: str) L169-172
-- def `sha256_file`(path: Path) -> str L175-180
-- def `backup_file`(path: Path) -> Path L183-187
-- def `restore_backup`(path: Path) -> bool L190-197
-- def `check_anchor`(filepath: Path, anchor_old: str) -> bool L200-203
-- def `apply_patch`(filepath: Path, anchor_old: str, anchor_new: str) -> bool L206-219
-- def `revert_patch`(filepath: Path) -> bool L222-224
-- def `create_new_files`(dry_run: bool=False) -> bool L227-237
-- def `check_all`() -> bool L240-265
-- def `apply_all`(dry_run: bool=False) -> bool L268-288
-- def `revert_all`() -> bool L291-306
-- def `compile_check`() -> bool L309-322
-- def `main`() L325-350
-- const `ROOT` L16 = Path(__file__).parent.resolve()
-- const `BACKUP_SUFFIX` L17 = '.bak.mmq'
-- const `LOG_FILE` L18 = ROOT / 'aplicar_mmq.log'
-- const `ALTERACOES` L24 = [('model/mmq.py', ' def add_distance(self, from_idx: int, to_idx: int, distance: float,...
-- const `NOVOS_ARQUIVOS` L164 = [('tests/test_mmq.py', 'tests/test_mmq.py')]
-
-## `aplicar_mundo_utm.py`  (133 linhas)
-- def `_p`(rel) L20-21
-- def `_read`(rel) L24-29
-- def `log`(msg) L32-38
-- def `plan`() L41-75
-- def `reverter`() L78-91
-- def `main`() L94-129
-- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L14 = 'mundo_utm'
-- const `NEW_FILES` L15 = ['tests/test_mundo_utm.py']
-- const `EDITS` L17 = [('core/doc_ops.py', True, [('WORLD_HALF =', '_DOC_ATTRS = ("dxf_units",)\n', '_DOC_ATT...
-
-## `aplicar_osnap.py`  (133 linhas)
-- def `_p`(rel) L20-21
-- def `_read`(rel) L24-29
-- def `log`(msg) L32-38
-- def `plan`() L41-75
-- def `reverter`() L78-91
-- def `main`() L94-129
-- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L14 = 'osnap'
-- const `NEW_FILES` L15 = ['core/osnap_ops.py', 'core/osnap_ext.py', 'ui/osnap_ui.py', 'tests/test_osnap_ops.py',...
-- const `EDITS` L17 = [('main.py', True, [('osnap_ui', ' win.show()\n return app.exec()\n', ' try: # controle...
-
-## `aplicar_pedit.py`  (132 linhas)
-- def `_p`(rel) L19-20
-- def `_read`(rel) L23-28
-- def `log`(msg) L31-37
-- def `plan`() L40-74
-- def `reverter`() L77-90
-- def `main`() L93-128
-- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L14 = 'pedit'
-- const `NEW_FILES` L15 = ['core/pedit_ops.py', 'core/pedit_cmd.py', 'tests/test_pedit_ops.py', 'tests/test_pedit...
-- const `EDITS` L16 = [('main.py', True, [('pedit_cmd', ' win.show()\n return app.exec()\n', ' try: # PEDIT e...
-
-## `aplicar_pointstyle.py`  (140 linhas)
-- def `prel`(rel) L32-33
-- def `log`(msg) L34-40
-- def `read`(rel) L41-49
-- def `plan`() L50-82
-- def `encode`(bom, eol, tx) L83-85
-- def `reverter`() L86-98
-- def `main`() L99-138
-- const `ROOT` L12 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L13 = 'pointstyle'
-- const `NEWFILES` L14 = ['core/point_style.py', 'ui/point_style_ui.py', 'tests/test_point_style.py']
-- const `CAT` L15 = ' "CPTABLE": "CogoPoints: tabela de pontos editavel",\n "POINTSTYLE": "Estilo dos ponto...
-- const `EDITS` L20 = [('core/cmd_catalog_extra.py', '"POINTSTYLE"', ' "CPTABLE": "CogoPoints: tabela de pont...
-
-## `aplicar_pointstyle_fix1.py`  (129 linhas)
-- def `prel`(rel) L21-22
-- def `log`(msg) L23-29
-- def `read`(rel) L30-38
-- def `plan`() L39-71
-- def `encode`(bom, eol, tx) L72-74
-- def `reverter`() L75-87
-- def `main`() L88-127
-- const `ROOT` L12 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L13 = 'pointstyle_fix1'
-- const `NEWFILES` L14 = ['core/point_style.py', 'ui/point_style_ui.py', 'tests/test_point_style.py']
-- const `EDITS` L15 = [('ui/cogo_table_ui.py', '_vc_props_panel', 'panel = propsboard.find_panel(win)', 'pane...
-
-## `aplicar_pointstyle_fix2.py`  (133 linhas)
-- def `prel`(rel) L25-26
-- def `log`(msg) L27-33
-- def `read`(rel) L34-42
-- def `plan`() L43-75
-- def `encode`(bom, eol, tx) L76-78
-- def `reverter`() L79-91
-- def `main`() L92-131
-- const `ROOT` L11 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L12 = 'pointstyle_fix2'
-- const `NEWFILES` L13 = ['ui/point_style_layers.py', 'tests/test_point_style_layers.py']
-- const `EDITS` L14 = [('main.py', 'point_style_layers.install(win)', 'print("VitaCAD: Point Style indisponiv...
-
-## `aplicar_polish_1d.py`  (118 linhas)
-- def `_p`(rel) L16-17
-- def `_read`(rel) L20-25
-- def `log`(msg) L28-34
-- def `plan`() L37-66
-- def `main`() L69-114
-- const `ROOT` L11 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L12 = 'polish_1d'
-- const `EDITS` L13 = [('ui/qt_messages.py', '"QFont::setPointSize', ' "QWindowsWindow::setGeometry: Unable t...
-
-## `aplicar_prompt_basemaps_pdf.py`  (184 linhas)
-- def `_p`(rel) L66-67
-- def `_read`(rel) L70-75
-- def `log`(msg) L78-84
-- def `plan`() L87-126
-- def `reverter`() L129-142
-- def `main`() L145-180
-- const `ROOT` L18 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L19 = 'prompt_basemaps_pdf'
-- const `NEW_FILES` L20 = ['core/basemaps.py', 'assistant/prompt_examples.py', 'ui/basemap_ui.py', 'tests/test_ba...
-- const `EDITS` L25 = [('core/list_ops.py', True, [('_DRAW_VERBS', ' t = strip_accents(text).lower()\n if _EX...
-- const `REQ_LINE` L63 = '# Opcional: imagens de fundo (BASEMAP)\nPillow>=10.0\nnumpy>=1.24\n'
-
-## `aplicar_qt_msgs.py`  (37 linhas)
-- def `main`() L11-33
-- const `ROOT` L6 = os.path.dirname(os.path.abspath(__file__))
-- const `TARGET` L7 = os.path.join(ROOT, 'main.py')
-- const `EDITS` L8 = [(' app = QApplication(sys.argv)\n', ' try: # silencia avisos inofensivos do Qt (ui/qt_...
-
-## `aplicar_quadro_props.py`  (129 linhas)
-- def `_p`(rel) L20-21
-- def `_read`(rel) L24-29
-- def `log`(msg) L32-38
-- def `plan`() L41-77
-- def `main`() L80-125
-- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L14 = 'quadro_props'
-- const `NEW_FILES` L15 = ['core/propsinfo.py', 'ui/propsboard.py', 'tests/test_propsinfo.py', 'tests/test_propsb...
-- const `NEED` L16 = ('ui/panels.py',)
-- const `EDITS` L17 = [('main.py', 'propsboard.install(win)', ' win.show()\n', ' try: # quadro de propriedade...
-
-## `aplicar_rtk_2g1.py`  (125 linhas)
-- def `_p`(rel) L20-21
-- def `_read`(rel) L24-29
-- def `log`(msg) L32-38
-- def `plan`() L41-73
-- def `main`() L76-121
-- const `ROOT` L14 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L15 = 'rtk_2g1'
-- const `NEW_FILES` L16 = ['core/rtk_tools.py', 'core/rtk_tools_cmd.py', 'tests/test_rtk_tools.py']
-- const `EDITS` L17 = [('main.py', 'rtk_tools_cmd.install(win)', ' win.show()\n', ' try: # RTKLIB 2G-1: confi...
-
-## `aplicar_rtk_2g2.py`  (129 linhas)
-- def `_p`(rel) L20-21
-- def `_read`(rel) L24-29
-- def `log`(msg) L32-38
-- def `plan`() L41-77
-- def `main`() L80-125
-- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L14 = 'rtk_2g2'
-- const `NEW_FILES` L15 = ['core/rtk_proc.py', 'core/rtk_proc_cmd.py', 'tests/test_rtk_proc.py']
-- const `NEED` L16 = ('core/rtk_tools.py', 'core/rtk_tools_cmd.py')
-- const `EDITS` L17 = [('main.py', 'rtk_proc_cmd.install(win)', ' win.show()\n', ' try: # RTKLIB 2G-2: PPK/PP...
-
-## `aplicar_rtk_2g2b.py`  (129 linhas)
-- def `_p`(rel) L20-21
-- def `_read`(rel) L24-29
-- def `log`(msg) L32-38
-- def `plan`() L41-77
-- def `main`() L80-125
-- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L14 = 'rtk_2g2b'
-- const `NEW_FILES` L15 = ['core/rtk_async.py', 'tests/test_rtk_async.py']
-- const `NEED` L16 = ('core/rtk_tools.py', 'core/rtk_tools_cmd.py', 'core/rtk_proc.py', 'core/rtk_proc_cmd.py')
-- const `EDITS` L17 = [('main.py', 'rtk_async.install(win)', ' win.show()\n', ' try: # RTK 2G-2b: processamen...
-
-## `aplicar_rtk_dedup.py`  (129 linhas)
-- def `_p`(rel) L20-21
-- def `_read`(rel) L24-29
-- def `log`(msg) L32-38
-- def `plan`() L41-77
-- def `main`() L80-125
-- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L14 = 'rtk_dedup'
-- const `NEW_FILES` L15 = ['core/rtk_dedup.py', 'tests/test_rtk_dedup.py', 'PENDENCIAS_VitaCAD.md']
-- const `NEED` L16 = ('core/rtk_async.py', 'core/rtk_proc_cmd.py', 'core/rtk_tools_cmd.py')
-- const `EDITS` L17 = [('core/rtk_async.py', '"LACUNAS", "DEDUP")', 'ASYNC_SUBS = ("PPK", "PPP", "CONVERT", "...
-
-## `aplicar_rtk_posimp.py`  (129 linhas)
-- def `_p`(rel) L20-21
-- def `_read`(rel) L24-29
-- def `log`(msg) L32-38
-- def `plan`() L41-77
-- def `main`() L80-125
-- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L14 = 'rtk_posimp'
-- const `NEW_FILES` L15 = ['core/pos_import.py', 'ui/posimport.py', 'tests/test_pos_import.py', 'tests/test_pos_p...
-- const `NEED` L16 = ('core/propsinfo.py', 'ui/propsboard.py', 'core/rtk_async.py')
-- const `EDITS` L17 = [('main.py', 'posimport.install(win)', ' win.show()\n', ' try: # RTK POSIMP: importar ....
-
 ## `aplicar_selecao.py`  (64 linhas)
 - def `main`(argv) L12-60
 - const `TAG` L7 = '# selecao'
 - const `BLOCK` L8 = '{i}try: ' + TAG + '\n{i} from core import selection_tools\n{i} selection_tools.install...
-
-## `aplicar_space_v2.py`  (100 linhas)
-- def `_p`(rel, base=ROOT) L17-18
-- def `log`(msg) L21-27
-- def `_rb`(path) L30-32
-- def `main`() L35-96
-- const `ROOT` L12 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L13 = 'space_v2'
-- const `FILES` L14 = ['ui/space_key.py', 'tests/test_space_key.py']
-
-## `aplicar_traceback_fix.py`  (250 linhas)
-- def `log`(msg) L91-96
-- def `atomic_write`(path, text) L99-110
-- def `backup`(path) L113-117
-- def `compila`(arquivos) L120-130
-- def `conteudo_arquivo`(path) L133-134
-- def `ja_aplicado`(texto, ancora_depois) L137-138
-- def `aplicar_um`(arquivo_rel, ancora_antes, ancora_depois, acao, conteudo_inserir, check) L141-190
-- def `reverter`() L193-206
-- def `_arquivos_patch`() L209-214
-- def `main`(argv) L217-246
-- const `TAG` L25 = 'traceback_fix'
-- const `ROOT` L26 = Path(__file__).resolve().parent
-- const `LOG_PATH` L27 = ROOT / ('aplicar_%s.log' % TAG)
-- const `PATCHES` L32 = [('model/trafego.py', 'return [f"Veículo inválido. Use: {\', \'.join([v.value for v in ...
 
 ## `aplicar_tudo.py`  (115 linhas)
 - def `fix_selection`(text) L24-29
@@ -786,68 +47,6 @@
 - const `TAG` L19 = '# sync'
 - const `BLOCK` L20 = '{i}try: ' + TAG + '\n{i} from core import command_sync\n{i} command_sync.install(win)\...
 - const `STEPS` L52 = (('core/selection_tools.py', fix_selection, False), ('tests/test_via_cmd.py', fix_test,...
-
-## `aplicar_uid.py`  (47 linhas)
-- def `main`() L16-43
-- const `ROOT` L9 = os.path.dirname(os.path.abspath(__file__))
-- const `TARGET` L10 = os.path.join(ROOT, 'ui', 'file_ops.py')
-- const `NEW_FILES` L11 = ['core/provenance.py', 'core/uid_ops.py', 'ui/uid_ui.py']
-- const `EDITS` L13 = [('NEW_ALIASES = {"NEW", "QNEW", "NOVO"}\n', 'NEW_ALIASES = {"NEW", "QNEW", "NOVO"}\n\n...
-
-## `aplicar_v.py`  (309 linhas)
-- def `log`(msg: str) L98-101
-- def `sha256_file`(path: Path) -> str L104-109
-- def `sha256_dir`(path: Path) -> str L112-122
-- def `backup_file`(path: Path) -> Path L125-129
-- def `restore_backup`(path: Path) -> bool L132-139
-- def `check_anchor`(filepath: Path, anchor_old: str) -> bool L142-145
-- def `apply_patch`(filepath: Path, anchor_old: str, anchor_new: str) -> bool L148-161
-- def `revert_patch`(filepath: Path) -> bool L164-166
-- def `create_new_files`(dry_run: bool=False) -> bool L169-182
-- def `check_all`() -> bool L185-210
-- def `apply_all`(dry_run: bool=False) -> bool L213-233
-- def `revert_all`() -> bool L236-251
-- def `compile_check`() -> bool L254-277
-- def `main`() L280-305
-- const `ROOT` L16 = Path(__file__).parent.resolve()
-- const `BACKUP_SUFFIX` L17 = '.bak.v'
-- const `LOG_FILE` L18 = ROOT / 'aplicar_v.log'
-- const `NOVOS_ARQUIVOS` L24 = [('assistente/cad_suite/', 'assistente/cad_suite/'), ('assistente/integration.py', 'ass...
-- const `ALTERACOES` L36 = [('main.py', ' try: # trafego_diag (Bloco IV-F - diagnóstico, embrulho mais externo)\n ...
-
-## `aplicar_vi.py`  (323 linhas)
-- def `log`(msg: str) L129-132
-- def `sha256_file`(path: Path) -> str L135-140
-- def `backup_file`(path: Path) -> Path L143-147
-- def `restore_backup`(path: Path) -> bool L150-157
-- def `check_anchor`(filepath: Path, anchor_old: str) -> bool L160-163
-- def `apply_patch`(filepath: Path, anchor_old: str, anchor_new: str) -> bool L166-179
-- def `revert_patch`(filepath: Path) -> bool L182-184
-- def `create_new_files`(dry_run: bool=False) -> bool L187-197
-- def `check_all`() -> bool L200-225
-- def `apply_all`(dry_run: bool=False) -> bool L228-248
-- def `revert_all`() -> bool L251-266
-- def `compile_check`() -> bool L269-291
-- def `main`() L294-319
-- const `ROOT` L16 = Path(__file__).parent.resolve()
-- const `BACKUP_SUFFIX` L17 = '.bak.vi'
-- const `LOG_FILE` L18 = ROOT / 'aplicar_vi.log'
-- const `NOVOS_ARQUIVOS` L24 = [('tests/test_help_cobertura.py', 'tests/test_help_cobertura.py')]
-- const `ALTERACOES` L31 = [('core/help.py', '"""VitaCAD - dicionario centralizado de ajuda (AJUDA/HELP)."""\nfrom...
-
-## `aplicar_via.py`  (107 linhas)
-- def `p`(rel) L14-15
-- def `log`(msg) L18-24
-- def `encode`(bom, eol, tx) L27-29
-- def `plan`() L32-57
-- def `reverter`() L60-69
-- def `main`() L72-103
-- const `ROOT` L5 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L6 = 'via'
-- const `NEWFILES` L7 = ['model/via_param.py', 'core/via_cmd.py', 'tests/test_via_param.py', 'tests/test_via_cm...
-- const `OLD` L8 = 'win.show()'
-- const `NEW` L9 = 'try:\n from core import via_cmd\n via_cmd.install(win)\n except Exception as exc:\n pr...
-- const `MARK` L11 = 'via_cmd.install(win)'
 
 ## `aplicar_viadialog.py`  (63 linhas)
 - def `wr`(path, data) L12-15
@@ -879,24 +78,6 @@
 - const `TAG` L7 = '# viasinaldiag'
 - const `BLOCK` L8 = '{i}try: ' + TAG + '\n{i} from core import via_sinal_diag\n{i} via_sinal_diag.install(w...
 - const `NEEDED` L10 = ('core/via_sinal_diag.py',)
-
-## `aplicar_width_guard.py`  (40 linhas)
-- def `main`() L11-36
-- const `ROOT` L6 = os.path.dirname(os.path.abspath(__file__))
-- const `TARGET` L7 = os.path.join(ROOT, 'main.py')
-- const `EDITS` L8 = [(' win.show()\n', ' try: # largura dos paineis laterais (ui/width_guard.py)\n from ui ...
-
-## `aplicar_zoom_longe.py`  (133 linhas)
-- def `_p`(rel) L20-21
-- def `_read`(rel) L24-29
-- def `log`(msg) L32-38
-- def `plan`() L41-75
-- def `reverter`() L78-91
-- def `main`() L94-129
-- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
-- const `TAG` L14 = 'zoom_longe'
-- const `NEW_FILES` L15 = ['tests/test_zoom_longe.py']
-- const `EDITS` L17 = [('core/doc_ops.py', True, [('def scene_rect_covering', 'def display_name(path):\n', 'd...
 
 ## `cad_viewport.py`  (869 linhas)
 - class `IsoPlane`(Enum) L33-56
@@ -1030,9 +211,6 @@
 - const `ALIAS_EQUIV` L382 = {'MTEXT': {'TEXT', 'MTEXT'}, 'TEXT': {'TEXT', 'MTEXT'}, 'AREA': {'AREACALC', 'AREA'}, '...
 - const `AUTOCAD_KEYS` L389 = [('F1', 'Ajuda'), ('F2', 'Janela de texto'), ('F3', 'Object snap'), ('F4', '3D osnap'),...
 
-## `diag_qtfont.py`  (29 linhas)
-- def `handler`(mode, ctx, msg) L19-24
-
 ## `dxf_hatch_diag.py`  (288 linhas)
 - def `read_pairs`(text) L14-18
 - def `sections`(ps) L21-32
@@ -1047,15 +225,6 @@
 - def `main`(argv) L269-284
 - const `PATTERN_ONLY` L11 = {'52', '41', '77', '78', '79', '53', '43', '44', '45', '46'}
 
-## `fix_install.py`  (20 linhas)
-- const `new_content` L5 = content[:-1] + '\n\ndef install(win):\n """Instala o comando CERTIFICACAO no gerenciado...
-
-## `fix_install2.py`  (20 linhas)
-- const `new_content` L5 = content[:-1] + '\n\ndef install(win):\n """Instala o comando CERTIFICACAO no gerenciado...
-
-## `fix_install3.py`  (9 linhas)
-- const `new_content` L5 = content[:-1] + '\n\ndef install(win):\n """Instala o comando CERTIFICACAO no gerenciado...
-
 ## `hatch_variantes.py`  (95 linhas)
 - def `pairs_of`(text) L18-24
 - def `join`(ps, nl, trail) L27-29
@@ -1064,17 +233,8 @@
 - def `main`(argv) L74-91
 - const `NOTES` L9 = {'A': 'cauda: 75,76, 52,41,77,78 (padrao vazio), 47, 98', 'B': 'cauda: 75,76, 52,41,77,...
 
-## `main.py`  (341 linhas)
-- def `main`() -> int L9-337
-
-## `mapear_vitacad.py`  (182 linhas)
-- def `sha`(b) L21-22
-- def `outline`(text) L25-51
-- def `main`() L54-179
-- const `SKIP_DIRS` L14 = {'__pycache__', '.git', '.venv', 'venv', 'node_modules', '.pytest_cache', 'build', 'dis...
-- const `TEXT_EXT` L16 = {'.py', '.md', '.txt', '.json', '.toml', '.ini', '.cfg', '.qss', '.bat', '.ps1', '.csv'...
-- const `BIN_NOTE` L17 = {'.dxf', '.png', '.jpg', '.pdf', '.zip', '.gguf', '.pyc', '.exe', '.dll', '.ods', '.docx'}
-- const `MAX_FILE_KB` L18 = 600
+## `main.py`  (346 linhas)
+- def `main`() -> int L9-342
 
 ## `adapters/scene_adapter.py`  (170 linhas)
 - class `SceneAdapter`() L17-170
@@ -1093,6 +253,909 @@
   - def `set_selection`(self, ids) L151-157
   - def `sync`(self) L159-163
   - def `draw_order`(self, ids, front=True) L165-170
+
+## `archive/patches/aplicar_ajuste_janelas.py`  (98 linhas)
+- def `transform`(text) L31-44
+- def `wr`(path, data) L47-50
+- def `main`(argv) L53-94
+- const `TARGET` L10 = os.path.join('ui', 'via_dialog.py')
+- const `TAG` L11 = '_ajustar_tamanho'
+- const `METHODS` L13 = ' def _scroll(self, widget):\n sa = QScrollArea()\n sa.setWidgetResizable(True)\n sa.se...
+- const `PLAIN` L15 = ((' self.resize(980, 720)\n', ' self.setMinimumSize(560, 360)\n self._ajustar_tamanho()...
+- const `SECTION` L28 = re.compile('^ # -+ aba secoes\\r?\\n', re.M)
+
+## `archive/patches/aplicar_assistente_fix.py`  (67 linhas)
+- def `_p`(rel) L14-15
+- def `_read`(rel) L18-19
+- def `main`() L22-63
+- const `ROOT` L7 = os.path.dirname(os.path.abspath(__file__))
+- const `NEW_FILES` L8 = ['assistant/boot.py', 'assistant/llm_safety.py', 'assistant/tools_draw.py']
+- const `PROMPTS` L9 = [('["call_" + t.name for t in tools]', '["call-" + t.name.replace("_", "-") for t in to...
+- const `TEST_EDIT` L10 = [('assert ("call_" + t.name + " ::=") in g', 'assert ("call-" + t.name.replace("_", "-"...
+- const `HOOK` L11 = '\n\n# extensoes do assistente: desenho por coordenadas, procedencia e protecao do back...
+
+## `archive/patches/aplicar_basemap_menu.py`  (138 linhas)
+- def `_p`(rel) L21-22
+- def `_read`(rel) L25-30
+- def `log`(msg) L33-39
+- def `plan`() L42-80
+- def `reverter`() L83-96
+- def `main`() L99-134
+- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L14 = 'basemap_menu'
+- const `NEW_FILES` L15 = ['core/basemap_ops.py', 'ui/basemap_menu.py', 'tests/test_basemap_ops.py', 'tests/test_...
+- const `REQUIRES` L16 = ['core/basemaps.py', 'ui/basemap_ui.py']
+- const `EDITS` L18 = [('main.py', True, [('basemap_menu', ' basemap_ui.install(win)\n', ' basemap_ui.install...
+
+## `archive/patches/aplicar_bloco1.py`  (172 linhas)
+- def `prel`(rel) L51-52
+- def `log`(msg) L55-61
+- def `read`(rel) L64-72
+- def `plan`() L75-106
+- def `encode`(bom, eol, tx) L109-111
+- def `reverter`() L114-126
+- def `main`() L129-168
+- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L14 = 'bloco1'
+- const `NEWFILES` L15 = ['core/qsave_ops.py', 'ui/qsave.py', 'core/cmd_catalog_extra.py', 'tests/test_bloco1_al...
+- const `EDITS` L18 = [('core/topo2_commands.py', '"F": "FILLET"', '"FI": "FILLET", ', '"F": "FILLET", '), ('...
+
+## `archive/patches/aplicar_bloco1_fixes.py`  (175 linhas)
+- def `_p`(rel: str) -> str L46-47
+- def `_log`(msg: str) -> None L50-56
+- def `_read`(rel: str) L59-68
+- def `_encode`(bom: bool, eol: str, tx: str) -> bytes L71-73
+- def `plan`() L76-113
+- def `reverter`() -> int L116-128
+- def `main`() -> int L131-171
+- const `ROOT` L7 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L8 = 'bloco1_fixes'
+- const `NEW_FILES` L9 = ['ui/form_labels.py', 'tests/test_bloco1_fixes.py']
+- const `EDITS` L14 = [('core/cogo_cmd.py', 'if pre not in used:', ' while "%s%d" % (pre, i) in used:', ' if ...
+
+## `archive/patches/aplicar_bloco2.py`  (159 linhas)
+- def `prel`(rel) L37-38
+- def `log`(msg) L41-47
+- def `read`(rel) L50-58
+- def `plan`() L61-93
+- def `encode`(bom, eol, tx) L96-98
+- def `reverter`() L101-113
+- def `main`() L116-155
+- const `ROOT` L15 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L16 = 'bloco2'
+- const `NEWFILES` L17 = ['core/area_fillet_ops.py', 'core/area_fillet_cmd.py', 'tests/test_area_fillet.py']
+- const `EDITS` L20 = [('cad_viewport.py', 'getattr(self.state, "pick_only", False)', 'for deg in self.state....
+
+## `archive/patches/aplicar_cmd_suggest.py`  (133 linhas)
+- def `_p`(rel) L20-21
+- def `_read`(rel) L24-29
+- def `log`(msg) L32-38
+- def `plan`() L41-75
+- def `reverter`() L78-91
+- def `main`() L94-129
+- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L14 = 'cmd_suggest'
+- const `NEW_FILES` L15 = ['core/cmd_suggest.py', 'ui/cmd_suggest_ui.py', 'tests/test_cmd_suggest.py', 'tests/tes...
+- const `EDITS` L17 = [('main.py', True, [('cmd_suggest_ui', ' win.show()\n return app.exec()\n', ' try: # su...
+
+## `archive/patches/aplicar_cogo_add.py`  (121 linhas)
+- def `_p`(rel) L16-17
+- def `_read`(rel) L20-25
+- def `log`(msg) L28-34
+- def `plan`() L37-69
+- def `main`() L72-117
+- const `ROOT` L10 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L11 = 'cogo_add'
+- const `NEW_FILES` L12 = ['tests/test_cogo_add.py']
+- const `EDITS` L13 = [('core/cogo.py', 'adder = call(model,', ' eid = model.add("point", [(float(x), float(y...
+
+## `archive/patches/aplicar_cogo_cpoint_fix.py`  (211 linhas)
+- def `read_file`(path) L12-14
+- def `write_file`(path, content) L16-18
+- def `apply_patch`(check_only=False, revert=False) L142-199
+- def `main`() L201-208
+- const `FILE` L8 = 'core/cogo_cmd.py'
+- const `BAK_SUF` L9 = '.bak.cpointfix'
+- const `ANCHORS` L22 = {'submit_old': ' def submit(self, text):\r\n t = (text or "").strip()\r\n if not t:\r\n...
+
+## `archive/patches/aplicar_cogo_d1.py`  (147 linhas)
+- def `_p`(rel) L21-22
+- def `_read`(rel) L25-30
+- def `log`(msg) L33-39
+- def `_norm`(n) L42-43
+- def `find_real`(rel) L46-57
+- def `plan`() L60-95
+- def `main`() L98-143
+- const `ROOT` L14 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L15 = 'cogo_d1'
+- const `NEW_FILES` L16 = ['core/cogo.py', 'ui/cogo_install.py', 'ui/posimport.py', 'tests/test_cogo.py', 'tests/...
+- const `EXPECT` L17 = ('model/cadmodeltopo.py', 'model/cadmodelext.py', 'model/cadmodel.py', 'adapters/scenea...
+- const `EDITS` L18 = [('main.py', 'cogo_install.install(win)', ' win.show()\n', ' try: # CogoPoints: pontos ...
+
+## `archive/patches/aplicar_cogo_d12.py`  (123 linhas)
+- def `_p`(rel) L18-19
+- def `_read`(rel) L22-27
+- def `log`(msg) L30-36
+- def `plan`() L39-71
+- def `main`() L74-119
+- const `ROOT` L12 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L13 = 'cogo_d12'
+- const `NEW_FILES` L14 = ['ui/cogo_extra.py', 'tests/test_cogo_extra.py']
+- const `EDITS` L15 = [('core/cogo.py', 'def resolve_layer(', 'def create(model, name, x, y, z=0.0, code="", ...
+
+## `archive/patches/aplicar_cogo_d2.py`  (147 linhas)
+- def `prel`(rel) L39-40
+- def `log`(msg) L41-47
+- def `read`(rel) L48-56
+- def `plan`() L57-89
+- def `encode`(bom, eol, tx) L90-92
+- def `reverter`() L93-105
+- def `main`() L106-145
+- const `ROOT` L15 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L16 = 'cogo_d2'
+- const `NEWFILES` L17 = ['core/cogo_table.py', 'core/cogo_cmd.py', 'ui/cogo_table_ui.py', 'tests/test_cogo_d2.py']
+- const `CAT` L18 = ' "QSAVE": "Salvar no arquivo atual (Ctrl+S)",\n "CPOINT": "CogoPoints: criar pontos (c...
+- const `EDITS` L25 = [('core/cmd_catalog_extra.py', '"CPGROUP"', ' "QSAVE": "Salvar no arquivo atual (Ctrl+S...
+
+## `archive/patches/aplicar_cogo_d3.py`  (141 linhas)
+- def `_tbl`(h) L7-8
+- def `_appid`(h) L9-16
+- def `prel`(rel) L33-34
+- def `log`(msg) L35-41
+- def `read`(rel) L42-50
+- def `plan`() L51-83
+- def `encode`(bom, eol, tx) L84-86
+- def `reverter`() L87-99
+- def `main`() L100-139
+- const `ROOT` L4 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L5 = 'cogo_d3'
+- const `NEWFILES` L6 = ['core/hnor_grid.py', 'core/hnor_cmd.py', 'core/cogo_d3.py', 'tests/test_cogo_d3.py']
+- const `EDITS` L17 = [('core/dxf2000.py', '_pt(w, 10, x, y, z)', '_pt(w, 10, x); _pt(w, 20, y); _pt(w, 30, z...
+
+## `archive/patches/aplicar_cogo_d3_fix1.py`  (119 linhas)
+- def `prel`(rel) L11-12
+- def `log`(msg) L13-19
+- def `read`(rel) L20-28
+- def `plan`() L29-61
+- def `encode`(bom, eol, tx) L62-64
+- def `reverter`() L65-77
+- def `main`() L78-117
+- const `ROOT` L4 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L5 = 'cogo_d3_fix1'
+- const `NEWFILES` L6 = ['core/cogo_d3.py', 'tests/test_cogo_d3_fix1.py']
+- const `EDITS` L7 = [('main.py', 'cogo_d3.patch_dxf2000', 'hnor_cmd.install(win)', 'hnor_cmd.install(win)\n...
+
+## `archive/patches/aplicar_cogo_fix2.py`  (118 linhas)
+- def `_p`(rel) L17-18
+- def `_read`(rel) L21-26
+- def `log`(msg) L29-35
+- def `plan`() L38-66
+- def `main`() L69-114
+- const `ROOT` L12 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L13 = 'cogo_fix2'
+- const `EDITS` L14 = [('tests/test_cogo.py', '"0\\nSECTION\\n2\\nENTITIES\\n0\\nPOINT\\n8\\nX\\n10\\nabc', '...
+
+## `archive/patches/aplicar_cogo_fix3.py`  (121 linhas)
+- def `_p`(rel) L16-17
+- def `_read`(rel) L20-25
+- def `log`(msg) L28-34
+- def `plan`() L37-69
+- def `main`() L72-117
+- const `ROOT` L10 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L11 = 'cogo_fix3'
+- const `NEW_FILES` L12 = ['tests/test_cogo_apply_name.py']
+- const `EDITS` L13 = [('ui/cogo_extra.py', 'C.find_attr(M, "apply", "applydrawing")', 'C.find_attr(M, "parse...
+
+## `archive/patches/aplicar_cogo_fix4.py`  (117 linhas)
+- def `_p`(rel) L16-17
+- def `_read`(rel) L20-25
+- def `log`(msg) L28-34
+- def `plan`() L37-65
+- def `main`() L68-113
+- const `ROOT` L11 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L12 = 'cogo_fix4'
+- const `EDITS` L13 = [('tests/test_cogo.py', 'def test_install_end_to_end_with_fakes(monkeypatch):', 'def te...
+
+## `archive/patches/aplicar_cogo_fix5.py`  (130 linhas)
+- def `_p`(rel) L18-19
+- def `_read`(rel) L22-27
+- def `log`(msg) L30-36
+- def `plan`() L39-78
+- def `main`() L81-126
+- const `ROOT` L12 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L13 = 'cogo_fix5'
+- const `NEW_FILES` L14 = ['ui/cogo_tools.py', 'tests/test_cogo_tools.py']
+- const `EDITS` L15 = [('ui/cogo_install.py', None, ' X.patch_dxf_read(report)\n X.patch_viewport(win, report...
+
+## `archive/patches/aplicar_cogo_fix6.py`  (124 linhas)
+- def `_p`(rel) L19-20
+- def `_read`(rel) L23-28
+- def `log`(msg) L31-37
+- def `plan`() L40-72
+- def `main`() L75-120
+- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L14 = 'cogo_fix6'
+- const `NEW_FILES` L15 = ['ui/cogo_view.py', 'tests/test_cogo_view.py']
+- const `EDITS` L16 = [('ui/cogo_tools.py', 'cogo_view as V', 'from core import cogo as C\n', 'from core impo...
+
+## `archive/patches/aplicar_cogo_fix7.py`  (121 linhas)
+- def `_p`(rel) L16-17
+- def `_read`(rel) L20-25
+- def `log`(msg) L28-34
+- def `plan`() L37-69
+- def `main`() L72-117
+- const `ROOT` L10 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L11 = 'cogo_fix7'
+- const `NEW_FILES` L12 = ['tests/test_cogo_view_missing.py']
+- const `EDITS` L13 = [('ui/cogo_view.py', 'aviso: sem win.viewport (zoom maximo', ' vp = win.viewport\n cls ...
+
+## `archive/patches/aplicar_cogo_osnap.py`  (122 linhas)
+- def `_p`(rel) L17-18
+- def `_read`(rel) L21-26
+- def `log`(msg) L29-35
+- def `plan`() L38-70
+- def `main`() L73-118
+- const `ROOT` L11 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L12 = 'cogo_osnap'
+- const `NEW_FILES` L13 = ['tests/test_cogo_osnap.py']
+- const `EDITS` L14 = [('ui/cogo_install.py', 'def _add_mode(', 'def _qt():\n', 'def _add_mode(st, name, mode...
+
+## `archive/patches/aplicar_dimstyle.py`  (132 linhas)
+- def `_p`(rel) L19-20
+- def `_read`(rel) L23-28
+- def `log`(msg) L31-37
+- def `plan`() L40-74
+- def `reverter`() L77-90
+- def `main`() L93-128
+- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L14 = 'dimstyle'
+- const `NEW_FILES` L15 = ['model/dimstyle_ext.py', 'model/dim_render.py', 'core/dimstyle_store.py', 'core/dimsty...
+- const `EDITS` L16 = [('model/dimstyle.py', True, [('arrow_first', ' force_text_inside: bool = False\n scale...
+
+## `archive/patches/aplicar_dimstyle_ui.py`  (132 linhas)
+- def `_p`(rel) L19-20
+- def `_read`(rel) L23-28
+- def `log`(msg) L31-37
+- def `plan`() L40-74
+- def `reverter`() L77-90
+- def `main`() L93-128
+- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L14 = 'dimstyle_ui'
+- const `NEW_FILES` L15 = ['core/space_rules.py', 'ui/space_key.py', 'core/dimstyle_mgr.py', 'ui/dimstyle_ui.py',...
+- const `EDITS` L16 = [('main.py', True, [('space_key', ' win.show()\n return app.exec()\n', ' try: # barra d...
+
+## `archive/patches/aplicar_dxf_appid.py`  (118 linhas)
+- def `prel`(rel) L11-12
+- def `log`(msg) L13-19
+- def `read`(rel) L20-28
+- def `plan`() L29-60
+- def `encode`(bom, eol, tx) L61-63
+- def `reverter`() L64-76
+- def `main`() L77-116
+- const `ROOT` L4 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L5 = 'dxf_appid'
+- const `NEWFILES` L6 = ['core/dxf_appid.py', 'tests/test_dxf_appid.py']
+- const `EDITS` L7 = [('main.py', 'dxf_appid.install', 'hnor_cmd.install(win)', 'hnor_cmd.install(win)\n fro...
+
+## `archive/patches/aplicar_dxf_hatch.py`  (118 linhas)
+- def `prel`(rel) L11-12
+- def `log`(msg) L13-19
+- def `read`(rel) L20-28
+- def `plan`() L29-60
+- def `encode`(bom, eol, tx) L61-63
+- def `reverter`() L64-76
+- def `main`() L77-116
+- const `ROOT` L4 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L5 = 'dxf_hatch'
+- const `NEWFILES` L6 = ['core/dxf_hatch.py', 'tests/test_dxf_hatch.py']
+- const `EDITS` L7 = [('main.py', 'dxf_hatch.install', 'dxf_check.install_command(win)', 'dxf_check.install_...
+
+## `archive/patches/aplicar_dxf_labels.py`  (118 linhas)
+- def `prel`(rel) L11-12
+- def `log`(msg) L13-19
+- def `read`(rel) L20-28
+- def `plan`() L29-60
+- def `encode`(bom, eol, tx) L61-63
+- def `reverter`() L64-76
+- def `main`() L77-116
+- const `ROOT` L4 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L5 = 'dxf_labels'
+- const `NEWFILES` L6 = ['core/dxf_labels.py', 'tests/test_dxf_labels.py']
+- const `EDITS` L7 = [('main.py', 'dxf_labels.install', 'dxf_appid.install()', 'dxf_appid.install()\n from c...
+
+## `archive/patches/aplicar_dxf_labels2000.py`  (118 linhas)
+- def `prel`(rel) L11-12
+- def `log`(msg) L13-19
+- def `read`(rel) L20-28
+- def `plan`() L29-60
+- def `encode`(bom, eol, tx) L61-63
+- def `reverter`() L64-76
+- def `main`() L77-116
+- const `ROOT` L4 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L5 = 'dxf_labels2000'
+- const `NEWFILES` L6 = ['core/dxf_labels2000.py', 'tests/test_dxf_labels2000.py']
+- const `EDITS` L7 = [('main.py', 'dxf_labels2000.install', 'dxf_hatch.install()', 'dxf_hatch.install()\n fr...
+
+## `archive/patches/aplicar_dxf_layer_fix2.py`  (133 linhas)
+- def `prel`(rel) L26-27
+- def `log`(msg) L28-34
+- def `read`(rel) L35-43
+- def `plan`() L44-75
+- def `encode`(bom, eol, tx) L76-78
+- def `reverter`() L79-91
+- def `main`() L92-131
+- const `ROOT` L4 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L5 = 'dxf_layer_fix2'
+- const `NEWFILES` L6 = ['tests/test_dxf_layer_fix2.py']
+- const `OBJECTS` L7 = 'w.p(0, "SECTION"); w.p(2, "OBJECTS")\n w.p(0, "DICTIONARY"); w.p(5, "C"); w.p(330, "0"...
+- const `EDITS` L18 = [('core/dxf2000.py', 'w.p(390, "F")', 'w.p(2, n); w.p(70, 0); w.p(62, 7); w.p(6, "CONTI...
+
+## `archive/patches/aplicar_dxf_tables.py`  (118 linhas)
+- def `prel`(rel) L11-12
+- def `log`(msg) L13-19
+- def `read`(rel) L20-28
+- def `plan`() L29-60
+- def `encode`(bom, eol, tx) L61-63
+- def `reverter`() L64-76
+- def `main`() L77-116
+- const `ROOT` L4 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L5 = 'dxf_tables'
+- const `NEWFILES` L6 = ['core/dxf_tables.py', 'core/dxf_check.py', 'tests/test_dxf_tables.py', 'tests/test_dxf...
+- const `EDITS` L7 = [('main.py', 'dxf_tables.install', 'dxf_labels.install_command(win)', 'dxf_labels.insta...
+
+## `archive/patches/aplicar_edit2d.py`  (177 linhas)
+- def `prel`(rel) L55-56
+- def `logmsg`(msg) L59-65
+- def `read`(rel) L68-76
+- def `encode`(bom, eol, tx) L79-81
+- def `plan`() L84-114
+- def `reverter`() L117-129
+- def `main`() L132-173
+- const `ROOT` L5 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L6 = 'edit2d'
+- const `NEW_FILES` L7 = ['ui/panel_names.py', 'ui/edit2d_menu.py', 'tests/test_edit2d_names.py']
+- const `REQUIRES` L8 = ['main.py', 'core/cmd_catalog_extra.py', 'ui/ui_groups.py', 'core/break_cmd.py', 'core/...
+- const `CAT_ANCHOR` L9 = ' "AP": "APPLOAD (carregar extensao .py)",'
+- const `CAT_NEW` L10 = CAT_ANCHOR + '\n' + ' "BREAK": "Quebrar objeto em 1 ou 2 pontos (edicao 2D)",\n "BR": "...
+- const `MAIN_ANCHOR` L37 = ' print("VitaCAD: JOIN indisponivel:", exc)'
+- const `MAIN_NEW` L38 = MAIN_ANCHOR + '\n try:\n from ui import edit2d_menu\n edit2d_menu.install(win)\n except...
+- const `EDITS` L49 = [('core/cmd_catalog_extra.py', '"EDIT2DDIAG"', CAT_ANCHOR, CAT_NEW), ('main.py', 'edit2...
+
+## `archive/patches/aplicar_escala.py`  (55 linhas)
+- def `main`() L15-51
+- const `ROOT` L8 = os.path.dirname(os.path.abspath(__file__))
+- const `LAYOUT_OPS_ADD` L10 = '\n\n# ---- escala por lista (v3.2) ----\nSCALE_LIST = [0.01, 0.1, 0.2, 0.5, 1, 2, 5, 1...
+- const `EDITS` L12 = {'ui/paper_space.py': [('QMessageBox, QStackedWidget, QTabBar, QToolBar, QVBoxLayout, Q...
+
+## `archive/patches/aplicar_exibicao.py`  (46 linhas)
+- def `main`() L14-42
+- const `ROOT` L8 = os.path.dirname(os.path.abspath(__file__))
+- const `TARGET` L9 = os.path.join(ROOT, 'main.py')
+- const `NEW_FILES` L10 = ['core/display_ops.py', 'ui/display_settings.py']
+- const `EDITS` L11 = [(' win = VitaCADMainWindow()\n win.show()\n', ' win = VitaCADMainWindow()\n try: # exi...
+
+## `archive/patches/aplicar_fantasma.py`  (137 linhas)
+- def `_p`(rel) L20-21
+- def `_read`(rel) L24-29
+- def `log`(msg) L32-38
+- def `plan`() L41-79
+- def `reverter`() L82-95
+- def `main`() L98-133
+- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L14 = 'fantasma'
+- const `NEW_FILES` L15 = ['core/preview_shapes.py', 'ui/preview_ui.py', 'ui/osnap_ui.py', 'tests/test_preview_sh...
+- const `REQUIRES` L16 = ['core/osnap_ops.py', 'core/osnap_ext.py']
+- const `EDITS` L17 = [('cad_viewport.py', True, [('foreground_hook', ' self._draw_tracking(painter)\n self._...
+
+## `archive/patches/aplicar_gpkg.py`  (132 linhas)
+- def `_p`(rel) L19-20
+- def `_read`(rel) L23-28
+- def `log`(msg) L31-37
+- def `plan`() L40-74
+- def `reverter`() L77-90
+- def `main`() L93-128
+- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L14 = 'gpkg'
+- const `NEW_FILES` L15 = ['core/gpkg_crs.py', 'core/gpkg.py', 'core/gpkg_cmd.py', 'tests/test_gpkg_crs.py', 'tes...
+- const `EDITS` L16 = [('main.py', True, [('gpkg_cmd', ' win.show()\n return app.exec()\n', ' try: # GeoPacka...
+
+## `archive/patches/aplicar_gpkg_1e.py`  (129 linhas)
+- def `_p`(rel) L20-21
+- def `_read`(rel) L24-29
+- def `log`(msg) L32-38
+- def `plan`() L41-77
+- def `main`() L80-125
+- const `ROOT` L14 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L15 = 'gpkg_1e'
+- const `NEW_FILES` L16 = ['core/gpkg_generic.py', 'core/gpkg_generic_cmd.py', 'tests/test_gpkg_generic.py']
+- const `EDITS` L17 = [('main.py', 'gpkg_generic_cmd.install(win)', ' win.show()\n', ' try: # GeoPackage 1E: ...
+
+## `archive/patches/aplicar_gpkg_blocks.py`  (123 linhas)
+- def `_p`(rel) L18-19
+- def `_read`(rel) L22-27
+- def `log`(msg) L30-36
+- def `plan`() L39-71
+- def `main`() L74-119
+- const `ROOT` L12 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L13 = 'gpkg_blocks'
+- const `NEW_FILES` L14 = ['core/gpkg_blocks.py', 'tests/test_gpkg_blocks.py']
+- const `EDITS` L15 = [('core/gpkg_bridge.py', 'gpkg_blocks.insert_features', ' rep.skip({"hatch": "hachura",...
+
+## `archive/patches/aplicar_gpkg_bridge.py`  (132 linhas)
+- def `_p`(rel) L19-20
+- def `_read`(rel) L23-28
+- def `log`(msg) L31-37
+- def `plan`() L40-74
+- def `reverter`() L77-90
+- def `main`() L93-128
+- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L14 = 'gpkg_bridge'
+- const `NEW_FILES` L15 = ['core/gpkg_bridge.py', 'core/gpkg_bridge_cmd.py', 'tests/test_gpkg_bridge.py', 'tests/...
+- const `EDITS` L16 = [('main.py', True, [('gpkg_bridge_cmd', ' print("VitaCAD: GPKG indisponivel:", exc)\n',...
+
+## `archive/patches/aplicar_hatch2.py`  (103 linhas)
+- def `p`(rel) L14-15
+- def `log`(msg) L18-24
+- def `plan`() L27-52
+- def `reverter`() L55-64
+- def `main`() L67-99
+- const `ROOT` L5 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L6 = 'hatch2'
+- const `NEWFILES` L7 = ['core/dxf_hatch2.py', 'tests/test_dxf_hatch2.py']
+- const `OLD` L8 = 'win.show()'
+- const `NEW` L9 = 'try:\n from core import dxf_hatch2\n dxf_hatch2.install()\n except Exception as exc:\n...
+- const `MARK` L11 = 'dxf_hatch2.install()'
+
+## `archive/patches/aplicar_hatch3.py`  (67 linhas)
+- def `main`(argv) L13-63
+- const `TAG` L8 = '# hatch3'
+- const `BLOCK` L9 = '{i}try: ' + TAG + '\n{i} from core import dxf_hatch3\n{i} dxf_hatch3.install()\n{i}exc...
+
+## `archive/patches/aplicar_ivf.py`  (295 linhas)
+- def `log`(msg: str) L94-97
+- def `sha256_file`(path: Path) -> str L100-105
+- def `backup_file`(path: Path) -> Path L108-112
+- def `restore_backup`(path: Path) -> bool L115-122
+- def `check_anchor`(filepath: Path, anchor_old: str) -> bool L125-128
+- def `apply_patch`(filepath: Path, anchor_old: str, anchor_new: str) -> bool L131-144
+- def `revert_patch`(filepath: Path) -> bool L147-149
+- def `create_new_files`(dry_run: bool=False) -> bool L152-162
+- def `check_all`() -> bool L165-192
+- def `apply_all`(dry_run: bool=False) -> bool L195-217
+- def `revert_all`() -> bool L220-237
+- def `compile_check`() -> bool L240-262
+- def `main`() L265-291
+- const `ROOT` L16 = Path(__file__).parent.resolve()
+- const `BACKUP_SUFFIX` L17 = '.bak.ivf'
+- const `LOG_FILE` L18 = ROOT / 'aplicar_ivf.log'
+- const `NOVOS_ARQUIVOS` L24 = [('model/trafego.py', 'model/trafego.py'), ('core/trafego_cmd.py', 'core/trafego_cmd.py...
+- const `ALTERACOES` L36 = [('main.py', ' try: # viaplacas\n from core import via_placas_cmd\n via_placas_cmd.inst...
+
+## `archive/patches/aplicar_ivg.py`  (259 linhas)
+- def `log`(msg: str) L65-68
+- def `sha256_file`(path: Path) -> str L71-76
+- def `backup_file`(path: Path) -> Path L79-83
+- def `restore_backup`(path: Path) -> bool L86-93
+- def `check_anchor`(filepath: Path, anchor_old: str) -> bool L96-99
+- def `apply_patch`(filepath: Path, anchor_old: str, anchor_new: str) -> bool L102-115
+- def `revert_patch`(filepath: Path) -> bool L118-120
+- def `create_new_files`(dry_run: bool=False) -> bool L123-133
+- def `check_all`() -> bool L136-161
+- def `apply_all`(dry_run: bool=False) -> bool L164-184
+- def `revert_all`() -> bool L187-202
+- def `compile_check`() -> bool L205-227
+- def `main`() L230-255
+- const `ROOT` L16 = Path(__file__).parent.resolve()
+- const `BACKUP_SUFFIX` L17 = '.bak.ivg'
+- const `LOG_FILE` L18 = ROOT / 'aplicar_ivg.log'
+- const `NOVOS_ARQUIVOS` L24 = [('model/via_persist.py', 'model/via_persist.py'), ('core/via_sinal_persist.py', 'core/...
+- const `ALTERACOES` L34 = [('main.py', ' try: # viaquant\n from ui import via_quant_ui\n via_quant_ui.install(win...
+
+## `archive/patches/aplicar_limpeza_testes.py`  (138 linhas)
+- def `stub_guard`(text) L20-28
+- def `_sub`(text, pares, marca) L31-38
+- def `hgeo_test`(text) L41-61
+- def `hgeo_core`(text) L64-65
+- def `sync_test`(text) L68-71
+- def `wr`(path, data) L78-81
+- def `main`(argv) L84-134
+- const `BLOCO` L14 = re.compile('(?m)^(for mod in \\[[^\\n]*\\]:\\n sys\\.modules\\[mod\\] = types\\.ModuleT...
+- const `GUARDA` L15 = 'try: # usa o PySide6 real quando instalado; os modulos falsos so entram se nao houver ...
+- const `TAG` L17 = '_REAL_QT'
+- const `STEPS` L74 = (('tests/test_break.py', stub_guard), ('tests/test_cogo_cpoint_fix.py', stub_guard), ('...
+
+## `archive/patches/aplicar_list.py`  (72 linhas)
+- def `_read`(rel) L15-17
+- def `main`() L20-68
+- const `ROOT` L9 = os.path.dirname(os.path.abspath(__file__))
+- const `NEW_FILES` L10 = ['core/list_ops.py', 'assistant/tools_list.py', 'ui/list_ui.py']
+- const `REQUIRED` L11 = [(' win._doc_clean_fp = win._fingerprint()\n', ' try: # comando LIST + ferramenta list_...
+- const `OPTIONAL` L12 = {'ui/file_ops.py': [(' from ui.print_dialog import PlotDialog\n self.commands.cancel(si...
+
+## `archive/patches/aplicar_live_basemap.py`  (138 linhas)
+- def `_p`(rel) L21-22
+- def `_read`(rel) L25-30
+- def `log`(msg) L33-39
+- def `plan`() L42-80
+- def `reverter`() L83-96
+- def `main`() L99-134
+- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L14 = 'live_basemap'
+- const `NEW_FILES` L15 = ['core/live_basemap.py', 'ui/live_basemap_ui.py', 'tests/test_live_basemap.py', 'tests/...
+- const `REQUIRES` L16 = ['core/basemaps.py', 'ui/basemap_ui.py', 'ui/basemap_menu.py']
+- const `EDITS` L18 = [('cad_viewport.py', True, [('background_hook', ' painter.save()\n painter.fillRect(rec...
+
+## `archive/patches/aplicar_memorial_coords.py`  (139 linhas)
+- def `_p`(rel) L26-27
+- def `_read`(rel) L30-35
+- def `log`(msg) L38-44
+- def `plan`() L47-81
+- def `reverter`() L84-97
+- def `main`() L100-135
+- const `ROOT` L19 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L20 = 'memorial_coords'
+- const `NEW_FILES` L21 = ['model/coordparse.py', 'tests/test_coordparse.py', 'tests/test_memoparse_br.py']
+- const `EDITS` L23 = [('model/memoparse.py', True, [('_info=None', 'def scan(text):\n', 'def scan(text, datu...
+
+## `archive/patches/aplicar_mmq.py`  (354 linhas)
+- def `log`(msg: str) L169-172
+- def `sha256_file`(path: Path) -> str L175-180
+- def `backup_file`(path: Path) -> Path L183-187
+- def `restore_backup`(path: Path) -> bool L190-197
+- def `check_anchor`(filepath: Path, anchor_old: str) -> bool L200-203
+- def `apply_patch`(filepath: Path, anchor_old: str, anchor_new: str) -> bool L206-219
+- def `revert_patch`(filepath: Path) -> bool L222-224
+- def `create_new_files`(dry_run: bool=False) -> bool L227-237
+- def `check_all`() -> bool L240-265
+- def `apply_all`(dry_run: bool=False) -> bool L268-288
+- def `revert_all`() -> bool L291-306
+- def `compile_check`() -> bool L309-322
+- def `main`() L325-350
+- const `ROOT` L16 = Path(__file__).parent.resolve()
+- const `BACKUP_SUFFIX` L17 = '.bak.mmq'
+- const `LOG_FILE` L18 = ROOT / 'aplicar_mmq.log'
+- const `ALTERACOES` L24 = [('model/mmq.py', ' def add_distance(self, from_idx: int, to_idx: int, distance: float,...
+- const `NOVOS_ARQUIVOS` L164 = [('tests/test_mmq.py', 'tests/test_mmq.py')]
+
+## `archive/patches/aplicar_mundo_utm.py`  (133 linhas)
+- def `_p`(rel) L20-21
+- def `_read`(rel) L24-29
+- def `log`(msg) L32-38
+- def `plan`() L41-75
+- def `reverter`() L78-91
+- def `main`() L94-129
+- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L14 = 'mundo_utm'
+- const `NEW_FILES` L15 = ['tests/test_mundo_utm.py']
+- const `EDITS` L17 = [('core/doc_ops.py', True, [('WORLD_HALF =', '_DOC_ATTRS = ("dxf_units",)\n', '_DOC_ATT...
+
+## `archive/patches/aplicar_osnap.py`  (133 linhas)
+- def `_p`(rel) L20-21
+- def `_read`(rel) L24-29
+- def `log`(msg) L32-38
+- def `plan`() L41-75
+- def `reverter`() L78-91
+- def `main`() L94-129
+- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L14 = 'osnap'
+- const `NEW_FILES` L15 = ['core/osnap_ops.py', 'core/osnap_ext.py', 'ui/osnap_ui.py', 'tests/test_osnap_ops.py',...
+- const `EDITS` L17 = [('main.py', True, [('osnap_ui', ' win.show()\n return app.exec()\n', ' try: # controle...
+
+## `archive/patches/aplicar_pedit.py`  (132 linhas)
+- def `_p`(rel) L19-20
+- def `_read`(rel) L23-28
+- def `log`(msg) L31-37
+- def `plan`() L40-74
+- def `reverter`() L77-90
+- def `main`() L93-128
+- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L14 = 'pedit'
+- const `NEW_FILES` L15 = ['core/pedit_ops.py', 'core/pedit_cmd.py', 'tests/test_pedit_ops.py', 'tests/test_pedit...
+- const `EDITS` L16 = [('main.py', True, [('pedit_cmd', ' win.show()\n return app.exec()\n', ' try: # PEDIT e...
+
+## `archive/patches/aplicar_pointstyle.py`  (140 linhas)
+- def `prel`(rel) L32-33
+- def `log`(msg) L34-40
+- def `read`(rel) L41-49
+- def `plan`() L50-82
+- def `encode`(bom, eol, tx) L83-85
+- def `reverter`() L86-98
+- def `main`() L99-138
+- const `ROOT` L12 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L13 = 'pointstyle'
+- const `NEWFILES` L14 = ['core/point_style.py', 'ui/point_style_ui.py', 'tests/test_point_style.py']
+- const `CAT` L15 = ' "CPTABLE": "CogoPoints: tabela de pontos editavel",\n "POINTSTYLE": "Estilo dos ponto...
+- const `EDITS` L20 = [('core/cmd_catalog_extra.py', '"POINTSTYLE"', ' "CPTABLE": "CogoPoints: tabela de pont...
+
+## `archive/patches/aplicar_pointstyle_fix1.py`  (129 linhas)
+- def `prel`(rel) L21-22
+- def `log`(msg) L23-29
+- def `read`(rel) L30-38
+- def `plan`() L39-71
+- def `encode`(bom, eol, tx) L72-74
+- def `reverter`() L75-87
+- def `main`() L88-127
+- const `ROOT` L12 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L13 = 'pointstyle_fix1'
+- const `NEWFILES` L14 = ['core/point_style.py', 'ui/point_style_ui.py', 'tests/test_point_style.py']
+- const `EDITS` L15 = [('ui/cogo_table_ui.py', '_vc_props_panel', 'panel = propsboard.find_panel(win)', 'pane...
+
+## `archive/patches/aplicar_pointstyle_fix2.py`  (133 linhas)
+- def `prel`(rel) L25-26
+- def `log`(msg) L27-33
+- def `read`(rel) L34-42
+- def `plan`() L43-75
+- def `encode`(bom, eol, tx) L76-78
+- def `reverter`() L79-91
+- def `main`() L92-131
+- const `ROOT` L11 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L12 = 'pointstyle_fix2'
+- const `NEWFILES` L13 = ['ui/point_style_layers.py', 'tests/test_point_style_layers.py']
+- const `EDITS` L14 = [('main.py', 'point_style_layers.install(win)', 'print("VitaCAD: Point Style indisponiv...
+
+## `archive/patches/aplicar_polish_1d.py`  (118 linhas)
+- def `_p`(rel) L16-17
+- def `_read`(rel) L20-25
+- def `log`(msg) L28-34
+- def `plan`() L37-66
+- def `main`() L69-114
+- const `ROOT` L11 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L12 = 'polish_1d'
+- const `EDITS` L13 = [('ui/qt_messages.py', '"QFont::setPointSize', ' "QWindowsWindow::setGeometry: Unable t...
+
+## `archive/patches/aplicar_prompt_basemaps_pdf.py`  (184 linhas)
+- def `_p`(rel) L66-67
+- def `_read`(rel) L70-75
+- def `log`(msg) L78-84
+- def `plan`() L87-126
+- def `reverter`() L129-142
+- def `main`() L145-180
+- const `ROOT` L18 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L19 = 'prompt_basemaps_pdf'
+- const `NEW_FILES` L20 = ['core/basemaps.py', 'assistant/prompt_examples.py', 'ui/basemap_ui.py', 'tests/test_ba...
+- const `EDITS` L25 = [('core/list_ops.py', True, [('_DRAW_VERBS', ' t = strip_accents(text).lower()\n if _EX...
+- const `REQ_LINE` L63 = '# Opcional: imagens de fundo (BASEMAP)\nPillow>=10.0\nnumpy>=1.24\n'
+
+## `archive/patches/aplicar_qt_msgs.py`  (37 linhas)
+- def `main`() L11-33
+- const `ROOT` L6 = os.path.dirname(os.path.abspath(__file__))
+- const `TARGET` L7 = os.path.join(ROOT, 'main.py')
+- const `EDITS` L8 = [(' app = QApplication(sys.argv)\n', ' try: # silencia avisos inofensivos do Qt (ui/qt_...
+
+## `archive/patches/aplicar_quadro_props.py`  (129 linhas)
+- def `_p`(rel) L20-21
+- def `_read`(rel) L24-29
+- def `log`(msg) L32-38
+- def `plan`() L41-77
+- def `main`() L80-125
+- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L14 = 'quadro_props'
+- const `NEW_FILES` L15 = ['core/propsinfo.py', 'ui/propsboard.py', 'tests/test_propsinfo.py', 'tests/test_propsb...
+- const `NEED` L16 = ('ui/panels.py',)
+- const `EDITS` L17 = [('main.py', 'propsboard.install(win)', ' win.show()\n', ' try: # quadro de propriedade...
+
+## `archive/patches/aplicar_rtk_2g1.py`  (125 linhas)
+- def `_p`(rel) L20-21
+- def `_read`(rel) L24-29
+- def `log`(msg) L32-38
+- def `plan`() L41-73
+- def `main`() L76-121
+- const `ROOT` L14 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L15 = 'rtk_2g1'
+- const `NEW_FILES` L16 = ['core/rtk_tools.py', 'core/rtk_tools_cmd.py', 'tests/test_rtk_tools.py']
+- const `EDITS` L17 = [('main.py', 'rtk_tools_cmd.install(win)', ' win.show()\n', ' try: # RTKLIB 2G-1: confi...
+
+## `archive/patches/aplicar_rtk_2g2.py`  (129 linhas)
+- def `_p`(rel) L20-21
+- def `_read`(rel) L24-29
+- def `log`(msg) L32-38
+- def `plan`() L41-77
+- def `main`() L80-125
+- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L14 = 'rtk_2g2'
+- const `NEW_FILES` L15 = ['core/rtk_proc.py', 'core/rtk_proc_cmd.py', 'tests/test_rtk_proc.py']
+- const `NEED` L16 = ('core/rtk_tools.py', 'core/rtk_tools_cmd.py')
+- const `EDITS` L17 = [('main.py', 'rtk_proc_cmd.install(win)', ' win.show()\n', ' try: # RTKLIB 2G-2: PPK/PP...
+
+## `archive/patches/aplicar_rtk_2g2b.py`  (129 linhas)
+- def `_p`(rel) L20-21
+- def `_read`(rel) L24-29
+- def `log`(msg) L32-38
+- def `plan`() L41-77
+- def `main`() L80-125
+- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L14 = 'rtk_2g2b'
+- const `NEW_FILES` L15 = ['core/rtk_async.py', 'tests/test_rtk_async.py']
+- const `NEED` L16 = ('core/rtk_tools.py', 'core/rtk_tools_cmd.py', 'core/rtk_proc.py', 'core/rtk_proc_cmd.py')
+- const `EDITS` L17 = [('main.py', 'rtk_async.install(win)', ' win.show()\n', ' try: # RTK 2G-2b: processamen...
+
+## `archive/patches/aplicar_rtk_dedup.py`  (129 linhas)
+- def `_p`(rel) L20-21
+- def `_read`(rel) L24-29
+- def `log`(msg) L32-38
+- def `plan`() L41-77
+- def `main`() L80-125
+- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L14 = 'rtk_dedup'
+- const `NEW_FILES` L15 = ['core/rtk_dedup.py', 'tests/test_rtk_dedup.py', 'PENDENCIAS_VitaCAD.md']
+- const `NEED` L16 = ('core/rtk_async.py', 'core/rtk_proc_cmd.py', 'core/rtk_tools_cmd.py')
+- const `EDITS` L17 = [('core/rtk_async.py', '"LACUNAS", "DEDUP")', 'ASYNC_SUBS = ("PPK", "PPP", "CONVERT", "...
+
+## `archive/patches/aplicar_rtk_posimp.py`  (129 linhas)
+- def `_p`(rel) L20-21
+- def `_read`(rel) L24-29
+- def `log`(msg) L32-38
+- def `plan`() L41-77
+- def `main`() L80-125
+- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L14 = 'rtk_posimp'
+- const `NEW_FILES` L15 = ['core/pos_import.py', 'ui/posimport.py', 'tests/test_pos_import.py', 'tests/test_pos_p...
+- const `NEED` L16 = ('core/propsinfo.py', 'ui/propsboard.py', 'core/rtk_async.py')
+- const `EDITS` L17 = [('main.py', 'posimport.install(win)', ' win.show()\n', ' try: # RTK POSIMP: importar ....
+
+## `archive/patches/aplicar_selecao.py`  (64 linhas)
+- def `main`(argv) L12-60
+- const `TAG` L7 = '# selecao'
+- const `BLOCK` L8 = '{i}try: ' + TAG + '\n{i} from core import selection_tools\n{i} selection_tools.install...
+
+## `archive/patches/aplicar_space_v2.py`  (100 linhas)
+- def `_p`(rel, base=ROOT) L17-18
+- def `log`(msg) L21-27
+- def `_rb`(path) L30-32
+- def `main`() L35-96
+- const `ROOT` L12 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L13 = 'space_v2'
+- const `FILES` L14 = ['ui/space_key.py', 'tests/test_space_key.py']
+
+## `archive/patches/aplicar_traceback_fix.py`  (250 linhas)
+- def `log`(msg) L91-96
+- def `atomic_write`(path, text) L99-110
+- def `backup`(path) L113-117
+- def `compila`(arquivos) L120-130
+- def `conteudo_arquivo`(path) L133-134
+- def `ja_aplicado`(texto, ancora_depois) L137-138
+- def `aplicar_um`(arquivo_rel, ancora_antes, ancora_depois, acao, conteudo_inserir, check) L141-190
+- def `reverter`() L193-206
+- def `_arquivos_patch`() L209-214
+- def `main`(argv) L217-246
+- const `TAG` L25 = 'traceback_fix'
+- const `ROOT` L26 = Path(__file__).resolve().parent
+- const `LOG_PATH` L27 = ROOT / ('aplicar_%s.log' % TAG)
+- const `PATCHES` L32 = [('model/trafego.py', 'return [f"Veículo inválido. Use: {\', \'.join([v.value for v in ...
+
+## `archive/patches/aplicar_tudo.py`  (115 linhas)
+- def `fix_selection`(text) L24-29
+- def `fix_test`(text) L32-39
+- def `fix_main`(text) L42-49
+- def `wr`(path, data) L55-58
+- def `main`(argv) L61-111
+- const `OLD_CB` L11 = 'r = antigo(*a, **k) if callable(antigo) else None'
+- const `NEW_CB` L12 = 'r = antigo(*a, **k) if (callable(antigo) and (a or k)) else None'
+- const `TEST_BODY` L13 = 'def test_command_manager_names_exist_in_real_source():\n import pathlib\n src = (pathl...
+- const `TEST_RE` L18 = re.compile('^def test_command_manager_names_exist_in_real_source\\(\\):\\r?\\n(?:(?:[ \...
+- const `TAG` L19 = '# sync'
+- const `BLOCK` L20 = '{i}try: ' + TAG + '\n{i} from core import command_sync\n{i} command_sync.install(win)\...
+- const `STEPS` L52 = (('core/selection_tools.py', fix_selection, False), ('tests/test_via_cmd.py', fix_test,...
+
+## `archive/patches/aplicar_uid.py`  (47 linhas)
+- def `main`() L16-43
+- const `ROOT` L9 = os.path.dirname(os.path.abspath(__file__))
+- const `TARGET` L10 = os.path.join(ROOT, 'ui', 'file_ops.py')
+- const `NEW_FILES` L11 = ['core/provenance.py', 'core/uid_ops.py', 'ui/uid_ui.py']
+- const `EDITS` L13 = [('NEW_ALIASES = {"NEW", "QNEW", "NOVO"}\n', 'NEW_ALIASES = {"NEW", "QNEW", "NOVO"}\n\n...
+
+## `archive/patches/aplicar_v.py`  (309 linhas)
+- def `log`(msg: str) L98-101
+- def `sha256_file`(path: Path) -> str L104-109
+- def `sha256_dir`(path: Path) -> str L112-122
+- def `backup_file`(path: Path) -> Path L125-129
+- def `restore_backup`(path: Path) -> bool L132-139
+- def `check_anchor`(filepath: Path, anchor_old: str) -> bool L142-145
+- def `apply_patch`(filepath: Path, anchor_old: str, anchor_new: str) -> bool L148-161
+- def `revert_patch`(filepath: Path) -> bool L164-166
+- def `create_new_files`(dry_run: bool=False) -> bool L169-182
+- def `check_all`() -> bool L185-210
+- def `apply_all`(dry_run: bool=False) -> bool L213-233
+- def `revert_all`() -> bool L236-251
+- def `compile_check`() -> bool L254-277
+- def `main`() L280-305
+- const `ROOT` L16 = Path(__file__).parent.resolve()
+- const `BACKUP_SUFFIX` L17 = '.bak.v'
+- const `LOG_FILE` L18 = ROOT / 'aplicar_v.log'
+- const `NOVOS_ARQUIVOS` L24 = [('assistente/cad_suite/', 'assistente/cad_suite/'), ('assistente/integration.py', 'ass...
+- const `ALTERACOES` L36 = [('main.py', ' try: # trafego_diag (Bloco IV-F - diagnóstico, embrulho mais externo)\n ...
+
+## `archive/patches/aplicar_vi.py`  (323 linhas)
+- def `log`(msg: str) L129-132
+- def `sha256_file`(path: Path) -> str L135-140
+- def `backup_file`(path: Path) -> Path L143-147
+- def `restore_backup`(path: Path) -> bool L150-157
+- def `check_anchor`(filepath: Path, anchor_old: str) -> bool L160-163
+- def `apply_patch`(filepath: Path, anchor_old: str, anchor_new: str) -> bool L166-179
+- def `revert_patch`(filepath: Path) -> bool L182-184
+- def `create_new_files`(dry_run: bool=False) -> bool L187-197
+- def `check_all`() -> bool L200-225
+- def `apply_all`(dry_run: bool=False) -> bool L228-248
+- def `revert_all`() -> bool L251-266
+- def `compile_check`() -> bool L269-291
+- def `main`() L294-319
+- const `ROOT` L16 = Path(__file__).parent.resolve()
+- const `BACKUP_SUFFIX` L17 = '.bak.vi'
+- const `LOG_FILE` L18 = ROOT / 'aplicar_vi.log'
+- const `NOVOS_ARQUIVOS` L24 = [('tests/test_help_cobertura.py', 'tests/test_help_cobertura.py')]
+- const `ALTERACOES` L31 = [('core/help.py', '"""VitaCAD - dicionario centralizado de ajuda (AJUDA/HELP)."""\nfrom...
+
+## `archive/patches/aplicar_via.py`  (107 linhas)
+- def `p`(rel) L14-15
+- def `log`(msg) L18-24
+- def `encode`(bom, eol, tx) L27-29
+- def `plan`() L32-57
+- def `reverter`() L60-69
+- def `main`() L72-103
+- const `ROOT` L5 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L6 = 'via'
+- const `NEWFILES` L7 = ['model/via_param.py', 'core/via_cmd.py', 'tests/test_via_param.py', 'tests/test_via_cm...
+- const `OLD` L8 = 'win.show()'
+- const `NEW` L9 = 'try:\n from core import via_cmd\n via_cmd.install(win)\n except Exception as exc:\n pr...
+- const `MARK` L11 = 'via_cmd.install(win)'
+
+## `archive/patches/aplicar_viadialog.py`  (63 linhas)
+- def `wr`(path, data) L12-15
+- def `main`(argv) L18-59
+- const `TAG` L7 = '# viadialog'
+- const `BLOCK` L8 = '{i}try: ' + TAG + '\n{i} from ui import via_dialog\n{i} via_dialog.install(win)\n{i}ex...
+
+## `archive/patches/aplicar_viahatch.py`  (63 linhas)
+- def `main`(argv) L11-59
+- const `TAG` L6 = '# viahatch'
+- const `BLOCK` L7 = '{i}try: ' + TAG + '\n{i} from core import via_hatch_faixas\n{i} via_hatch_faixas.insta...
+
+## `archive/patches/aplicar_viaquant.py`  (64 linhas)
+- def `wr`(path, data) L12-15
+- def `main`(argv) L18-60
+- const `TAG` L7 = '# viaquant'
+- const `BLOCK` L8 = '{i}try: ' + TAG + '\n{i} from ui import via_quant_ui\n{i} via_quant_ui.install(win)\n{...
+
+## `archive/patches/aplicar_viasinal.py`  (65 linhas)
+- def `wr`(path, data) L13-16
+- def `main`(argv) L19-61
+- const `TAG` L7 = '# viasinal'
+- const `BLOCK` L8 = '{i}try: ' + TAG + '\n{i} from core import via_sinal_cmd\n{i} via_sinal_cmd.install(win...
+- const `NEEDED` L10 = ('core/via_sinal_cmd.py', 'model/via_sinal.py', 'model/via_quant.py', 'core/via_cmd.py')
+
+## `archive/patches/aplicar_viasinal_diag.py`  (65 linhas)
+- def `wr`(path, data) L13-16
+- def `main`(argv) L19-61
+- const `TAG` L7 = '# viasinaldiag'
+- const `BLOCK` L8 = '{i}try: ' + TAG + '\n{i} from core import via_sinal_diag\n{i} via_sinal_diag.install(w...
+- const `NEEDED` L10 = ('core/via_sinal_diag.py',)
+
+## `archive/patches/aplicar_width_guard.py`  (40 linhas)
+- def `main`() L11-36
+- const `ROOT` L6 = os.path.dirname(os.path.abspath(__file__))
+- const `TARGET` L7 = os.path.join(ROOT, 'main.py')
+- const `EDITS` L8 = [(' win.show()\n', ' try: # largura dos paineis laterais (ui/width_guard.py)\n from ui ...
+
+## `archive/patches/aplicar_zoom_longe.py`  (133 linhas)
+- def `_p`(rel) L20-21
+- def `_read`(rel) L24-29
+- def `log`(msg) L32-38
+- def `plan`() L41-75
+- def `reverter`() L78-91
+- def `main`() L94-129
+- const `ROOT` L13 = os.path.dirname(os.path.abspath(__file__))
+- const `TAG` L14 = 'zoom_longe'
+- const `NEW_FILES` L15 = ['tests/test_zoom_longe.py']
+- const `EDITS` L17 = [('core/doc_ops.py', True, [('def scene_rect_covering', 'def display_name(path):\n', 'd...
+
+## `archive/patches/fix_install.py`  (20 linhas)
+- const `new_content` L5 = content[:-1] + '\n\ndef install(win):\n """Instala o comando CERTIFICACAO no gerenciado...
+
+## `archive/patches/fix_install2.py`  (20 linhas)
+- const `new_content` L5 = content[:-1] + '\n\ndef install(win):\n """Instala o comando CERTIFICACAO no gerenciado...
+
+## `archive/patches/fix_install3.py`  (9 linhas)
+- const `new_content` L5 = content[:-1] + '\n\ndef install(win):\n """Instala o comando CERTIFICACAO no gerenciado...
 
 ## `assistant/backend.py`  (304 linhas)
 - class `LlamaBackend`() L104-172
@@ -1569,12 +1632,12 @@
 - def `fillet_lines`(l1, q1, l2, q2, radius) L74-102
 - const `EPS` L4 = 1e-09
 
-## `core/array_cmd.py`  (471 linhas)
+## `core/array_cmd.py`  (474 linhas)
 - class `_Pt`() L17-25
   - def `__init__`(self, x, y) L18-19
   - def `x`(self) L21-22
   - def `y`(self) L24-25
-- class `ArraySession`() L68-388
+- class `ArraySession`() L68-391
   - self.* no __init__: `cm`, `array_type`, `path_count`, `align_path`
   - def `__init__`(self, cm) L69-77
   - def `_sync`(self) L79-83
@@ -1582,16 +1645,16 @@
   - def `begin`(self) L95-101
   - def `on_point`(self, p) L103-139
   - def `submit`(self, text) L141-332
-  - def `execute`(self) L334-385
-  - def `_finish`(self) L387-388
+  - def `execute`(self) L334-388
+  - def `_finish`(self) L390-391
 - def `mkpt`(x, y) L28-33
 - def `xy`(p) L36-39
 - def `num`(text) L42-46
 - def `fmt`(v) L49-50
 - def `set_pick`(cm, on) L53-61
 - def `_log`(cm, msg) L64-65
-- def `_patch_shapes`() L391-403
-- def `install`(win) L406-471
+- def `_patch_shapes`() L394-406
+- def `install`(win) L409-474
 - const `ARRAY_NAMES` L11 = {'ARRAY', 'AR'}
 - const `RECT_WORDS` L12 = {'R', 'RECTANGULAR', 'RETANGULAR'}
 - const `POLAR_WORDS` L13 = {'P', 'POLAR'}
@@ -1665,12 +1728,12 @@
 - const `CRS_BRASIL` L55 = {'SIRGAS2000': {'geographic': 4674, 'utm_s': {z: 31960 + z for z in _ZONES_S}, 'note': ...
 - const `VERTICAL_DATUMS` L63 = {'IMBITUBA': 'Datum vertical do SGB (maregrafo de Imbituba-SC); referencia ortometrica ...
 
-## `core/break_cmd.py`  (322 linhas)
+## `core/break_cmd.py`  (325 linhas)
 - class `_Pt`() L15-23
   - def `__init__`(self, x, y) L16-17
   - def `x`(self) L19-20
   - def `y`(self) L22-23
-- class `BreakSession`() L66-236
+- class `BreakSession`() L66-239
   - self.* no __init__: `cm`
   - def `__init__`(self, cm) L67-69
   - def `_sync`(self) L71-82
@@ -1678,16 +1741,16 @@
   - def `begin`(self) L92-98
   - def `on_point`(self, p) L100-134
   - def `submit`(self, text) L136-171
-  - def `execute`(self) L173-233
-  - def `_finish`(self) L235-236
+  - def `execute`(self) L173-236
+  - def `_finish`(self) L238-239
 - def `mkpt`(x, y) L26-31
 - def `xy`(p) L34-37
 - def `num`(text) L40-44
 - def `fmt`(v) L47-48
 - def `set_pick`(cm, on) L51-59
 - def `_log`(cm, msg) L62-63
-- def `_patch_shapes`() L239-254
-- def `install`(win) L257-322
+- def `_patch_shapes`() L242-257
+- def `install`(win) L260-325
 - const `BREAK_NAMES` L11 = {'BREAK', 'BR'}
 - const `ALL_WORDS` L12 = {'ALL', 'TODOS'}
 
@@ -1739,31 +1802,31 @@
 - const `VARS` L18 = ('A', 'B', 'C', 'D', 'E', 'F', 'X', 'Y', 'M')
 - const `_FUNC_NAMES` L80 = {'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'sinh', 'cosh', 'tanh', 'asinh', 'acosh',...
 
-## `core/chamfer_cmd.py`  (379 linhas)
+## `core/chamfer_cmd.py`  (389 linhas)
 - class `_Pt`() L19-27
   - def `__init__`(self, x, y) L20-21
   - def `x`(self) L23-24
   - def `y`(self) L26-27
-- class `ChamferSession`() L70-296
+- class `ChamferSession`() L72-306
   - self.* no __init__: `cm`, `trim_mode`, `multiple`
-  - def `__init__`(self, cm) L71-76
-  - def `_sync`(self) L78-83
-  - def `prompt`(self) L85-91
-  - def `begin`(self) L93-99
-  - def `on_point`(self, p) L101-131
-  - def `submit`(self, text) L133-202
-  - def `execute`(self) L204-275
-  - def `replace_polyline_segment`(self, poly_entity, new_seg) L277-290
-  - def `confirm`(self) L292-293
-  - def `_finish`(self) L295-296
+  - def `__init__`(self, cm) L73-78
+  - def `_sync`(self) L80-85
+  - def `prompt`(self) L87-95
+  - def `begin`(self) L97-103
+  - def `on_point`(self, p) L105-135
+  - def `submit`(self, text) L137-207
+  - def `execute`(self) L209-285
+  - def `replace_polyline_segment`(self, poly_entity, new_seg) L287-300
+  - def `confirm`(self) L302-303
+  - def `_finish`(self) L305-306
 - def `mkpt`(x, y) L30-35
 - def `xy`(p) L38-41
 - def `num`(text) L44-48
-- def `fmt`(v) L51-52
-- def `set_pick`(cm, on) L55-63
-- def `_log`(cm, msg) L66-67
-- def `_patch_shapes`() L299-311
-- def `install`(win) L314-379
+- def `fmt`(v) L51-54
+- def `set_pick`(cm, on) L57-65
+- def `_log`(cm, msg) L68-69
+- def `_patch_shapes`() L309-321
+- def `install`(win) L324-389
 - const `CHAMFER_NAMES` L11 = {'CHAMFER', 'CHA', 'CHANFRO'}
 - const `DIST_WORDS` L12 = {'D', 'DISTANCE', 'DISTANCIA', 'D1', 'D2'}
 - const `MULTIPLE_WORDS` L13 = {'M', 'MULTIPLE', 'MULTIPLO'}
@@ -1771,10 +1834,10 @@
 - const `TRIM_WORDS` L15 = {'T', 'TRIM', 'APARAR'}
 - const `UNDO_WORDS` L16 = {'U', 'UNDO', 'DESFAZER'}
 
-## `core/chamfer_ops.py`  (137 linhas)
-- def `chamfer_lines`(line1_pts, pick1, line2_pts, pick2, dist1, dist2=None) L8-96
-- def `chamfer_line_polyline`(line_pts, pick_line, poly_pts, pick_poly, dist1, dist2=None) L99-114
-- def `chamfer_polyline_polyline`(poly1_pts, pick1, poly2_pts, pick2, dist1, dist2=None) L117-137
+## `core/chamfer_ops.py`  (169 linhas)
+- def `chamfer_lines`(line1_pts, pick1, line2_pts, pick2, dist1, dist2=None) L8-128
+- def `chamfer_line_polyline`(line_pts, pick_line, poly_pts, pick_poly, dist1, dist2=None) L131-146
+- def `chamfer_polyline_polyline`(poly1_pts, pick1, poly2_pts, pick2, dist1, dist2=None) L149-169
 
 ## `core/cmd_catalog_extra.py`  (104 linhas)
 - const `EXTRA_COMMANDS` L3 = {'COGO': 'CogoPoints: COGO ON/OFF (desenho nativo dos pontos)', 'COGOSTYLE': 'CogoPoint...
@@ -1830,22 +1893,22 @@
 - const `FIELDS` L20 = ('numero', 'nome', 'cota', 'desc', 'cod')
 - const `DEFAULT_STYLE` L21 = {'marker': 'cruz', 'size': 10.0, 'labels': 'auto', 'fields': ['nome', 'cota'], 'auto_li...
 
-## `core/cogo_cmd.py`  (542 linhas)
-- class `PointSession`() L251-390
+## `core/cogo_cmd.py`  (562 linhas)
+- class `PointSession`() L251-410
   - def `__init__`(self, cm, win) L252-254
   - def `prompt`(self) L256-258
   - def `begin`(self) L260-265
-  - def `_next_name`(self) L267-278
-  - def `create`(self, x, y, z=None) L280-294
-  - def `on_point`(self, p) L296-298
-  - def `submit`(self, text) L300-387
-  - def `confirm`(self) L389-390
-- class `PickSession`() L393-443
-  - def `__init__`(self, cm, win) L394-395
-  - def `begin`(self) L397-407
-  - def `on_point`(self, p) L409-431
-  - def `submit`(self, text) L433-440
-  - def `confirm`(self) L442-443
+  - def `_next_name`(self) L267-291
+  - def `create`(self, x, y, z=None) L293-307
+  - def `on_point`(self, p) L309-311
+  - def `submit`(self, text) L313-407
+  - def `confirm`(self) L409-410
+- class `PickSession`() L413-463
+  - def `__init__`(self, cm, win) L414-415
+  - def `begin`(self) L417-427
+  - def `on_point`(self, p) L429-451
+  - def `submit`(self, text) L453-460
+  - def `confirm`(self) L462-463
 - def `_rect`(x, y, w, h) L26-31
 - def `_selected_points`(win) L34-36
 - def `_ids_for`(win, tokens) L39-46
@@ -1858,14 +1921,14 @@
 - def `cmd_group`(win, args) L173-211
 - def `cmd_conv`(win, args) L214-237
 - def `cmd_table`(win, args) L240-245
-- def `register_names`() L446-451
-- def `install`(win) L454-542
+- def `register_names`() L466-471
+- def `install`(win) L474-562
 - const `NAMES` L10 = {'CPOINT', 'CPEDIT', 'CPLIST', 'CPGROUP', 'CPCONV', 'CPTABLE'}
 - const `ARG_NAMES` L11 = {'CPOINT', 'CPEDIT', 'CPLIST', 'CPGROUP', 'CPCONV', 'CPTABLE'}
 - const `OPT_RX` L12 = re.compile('^(z|cota|cod|codigo|desc|descricao|nome|prefixo)\\s*=\\s*(.*?)$', re.I)
 - const `NUM_SPLIT` L13 = re.compile('[;,\\s]+')
 - const `PURE_NUM_RX` L15 = re.compile('^[+-]?\\d+(\\.\\d+)?$')
-- const `HELP` L16 = {'CPOINT': 'CPOINT [Z=cota] [COD=codigo] [DESC=texto] [NOME=prefixo] - clique ou digite...
+- const `HELP` L16 = {'CPOINT': 'CPOINT [Z=cota] [COD=codigo] [DESC=texto] [NOME=exato] [PREFIXO=prefixo] - ...
 - const `HANDLERS` L248 = {'CPLIST': cmd_list, 'CPEDIT': cmd_edit, 'CPGROUP': cmd_group, 'CPCONV': cmd_conv, 'CPT...
 
 ## `core/cogo_d3.py`  (123 linhas)
@@ -1999,6 +2062,14 @@
 - const `_RE_APOL` L11 = re.compile(f'^(?P<d>{NUM})\\s*<\\s*(?P<a>{NUM})$')
 - const `_RE_ABS` L12 = re.compile(f'^#\\s*(?P<x>{NUM})\\s*,\\s*(?P<y>{NUM})$')
 - const `_RE_DDE` L13 = re.compile(f'^(?P<d>{NUM})$')
+
+## `core/diag_sistema.py`  (223 linhas)
+- def `try_import`(module_name: str) -> Tuple[bool, str] L103-109
+- def `run_diagnostics`(verbose: bool=False) -> Dict[str, any] L112-145
+- def `format_diagnostics`(results: Dict[str, any], show_ok: bool=False) -> List[str] L148-190
+- def `install`(win) L193-223
+- const `MODULES_TO_CHECK` L13 = [('ui.qt_messages', 'Filtro mensagens Qt', False), ('ui.display_settings', 'Exibição ad...
+- const `CORE_MODULES` L92 = [('ui.main_window_ext', 'Janela principal'), ('cad_viewport', 'Viewport'), ('core.comma...
 
 ## `core/dimensor2_commands.py`  (40 linhas)
 - class `CommandManagerDim2`(_Base) L31-40
@@ -2159,7 +2230,7 @@
 - def `load`(path, model) -> dict L247-249
 - const `NL` L10 = chr(10)
 
-## `core/dxf2000.py`  (663 linhas)
+## `core/dxf2000.py`  (795 linhas)
 - class `_W`() L17-31
   - self.* no __init__: `out`, `h`
   - def `__init__`(self) L18-20
@@ -2177,9 +2248,10 @@
 - def `_entity`(w, e, owner, blocks, block_handles) L391-472
 - def `_hatch`(w, e, owner) L475-517
 - def `save`(path, model) L520-523
-- def `_pairs`(text) L526-533
-- def `loads`(text, model) L536-658
-- def `load`(path, model) L661-663
+- def `_apply_dimstyle_terminators`(model, name, terminators) L526-564
+- def `_pairs`(text) L567-574
+- def `loads`(text, model) L577-790
+- def `load`(path, model) L793-795
 - const `NL` L14 = chr(10)
 
 ## `core/dxf_appid.py`  (143 linhas)
@@ -3247,12 +3319,12 @@
 - const `MARKER_TO_PDMODE` L35 = {'cruz': 2, 'x': 3, 'ponto': 0, 'circulo': 4, 'quadrado': 64, 'cruzcirculo': 35, 'cruzq...
 - const `MARKER_DEFAULT_PDSIZE` L52 = {'cruz': 1.0, 'x': 1.0, 'ponto': 0.0, 'circulo': 1.0, 'quadrado': 1.0, 'cruzcirculo': 1...
 
-## `core/polygon_cmd.py`  (363 linhas)
+## `core/polygon_cmd.py`  (366 linhas)
 - class `_Pt`() L17-25
   - def `__init__`(self, x, y) L18-19
   - def `x`(self) L21-22
   - def `y`(self) L24-25
-- class `PolygonSession`() L68-280
+- class `PolygonSession`() L68-283
   - self.* no __init__: `cm`, `mode`, `inscribed`, `radius`
   - def `__init__`(self, cm) L69-74
   - def `_sync`(self) L76-79
@@ -3260,16 +3332,16 @@
   - def `begin`(self) L100-106
   - def `on_point`(self, p) L108-130
   - def `submit`(self, text) L132-229
-  - def `execute`(self) L231-277
-  - def `_finish`(self) L279-280
+  - def `execute`(self) L231-280
+  - def `_finish`(self) L282-283
 - def `mkpt`(x, y) L28-33
 - def `xy`(p) L36-39
 - def `num`(text) L42-46
 - def `fmt`(v) L49-50
 - def `set_pick`(cm, on) L53-61
 - def `_log`(cm, msg) L64-65
-- def `_patch_shapes`() L283-295
-- def `install`(win) L298-363
+- def `_patch_shapes`() L286-298
+- def `install`(win) L301-366
 - const `POLYGON_NAMES` L11 = {'POLYGON', 'POL', 'POLIGONO'}
 - const `INSCRIBED_WORDS` L12 = {'I', 'INSCRIBED', 'INSCRITO'}
 - const `CIRCUMSCRIBED_WORDS` L13 = {'C', 'CIRCUMSCRIBED', 'CIRCUNSCRITO'}
@@ -3438,44 +3510,44 @@
 - const `V3_REBUILD` L19 = re.compile('^(>\\s+\\d{4}(?:\\s+\\d+){4}\\s+[\\d.]+\\s+\\d)(\\s*\\d+)(.*)$', re.S)
 - const `COMMENT` L20 = 'VitaCAD dedup: registros repetidos por epoca mesclados'
 
-## `core/rtk_ntrip.py`  (519 linhas)
-- class `NtripError`(Exception) L38-39
-- class `NtripClient`() L85-297
-  - self.* no __init__: `host`, `port`, `mountpoint`, `user`, `password`, `nmea`, `gga_interval`, `timeout`, `reconnect_delay`, `max_reconnect`, `user_agent`, `on_rtcm`, `on_status`, `_sock`, `_running`, `_thread`, `_stop_event`, `_reconnect_count`, `_last_gga`, `_position`, `_buffer`, `_stats`
-  - def `__init__`(self, host: str, port: int, mountpoint: str, user: str, password: str, nmea: str='GPGGA', gga_interval: int=5, timeout: int=10, reconnect: int=5, max_reconnect: int=5, user_agent: str='NTRIP VitaCAD/1.0', on_rtcm: Optional[Callable[[bytes], None]]=None, on_status: Optional[Callable[[str], None]]=None) L88-121
-  - def `set_position`(self, lat: float, lon: float, alt: float=0.0) L123-125
-  - def `_make_request`(self) -> bytes L127-137
-  - def `_send_gga`(self, sock: socket.socket) L139-147
-  - def `_make_gga`(self) -> str L149-162
-  - def `connect`(self) -> bool L164-183
-  - def `_read_loop`(self) L185-221
-  - def `_parse_rtcm_buffer`(self) -> list L223-241
-  - def `_send_gga`(self) L243-247
+## `core/rtk_ntrip.py`  (530 linhas)
+- class `NtripError`(Exception) L39-40
+- class `NtripClient`() L86-310
+  - self.* no __init__: `host`, `port`, `mountpoint`, `user`, `password`, `nmea`, `gga_interval`, `timeout`, `reconnect_delay`, `max_reconnect`, `user_agent`, `on_rtcm`, `on_status`, `_sock`, `_running`, `_thread`, `_stop_event`, `_reconnect_count`, `_last_gga`, `_position`, `_buffer`, `_buffer_size`, `_stats`
+  - def `__init__`(self, host: str, port: int, mountpoint: str, user: str, password: str, nmea: str='GPGGA', gga_interval: int=5, timeout: int=10, reconnect: int=5, max_reconnect: int=5, user_agent: str='NTRIP VitaCAD/1.0', on_rtcm: Optional[Callable[[bytes], None]]=None, on_status: Optional[Callable[[str], None]]=None) L89-123
+  - def `set_position`(self, lat: float, lon: float, alt: float=0.0) L125-127
+  - def `_make_request`(self) -> bytes L129-139
+  - def `_make_gga`(self) -> str L141-153
+  - def `_send_gga`(self, sock: Optional[socket.socket]=None) L155-169
+  - def `connect`(self) -> bool L171-191
+  - def `_read_loop`(self) L193-229
+  - def `_parse_rtcm_buffer`(self) -> list L231-247
   - def `start`(self, lat: float=None, lon: float=None, alt: float=0.0) L249-256
-  - def `_run`(self) L258-283
-  - def `stop`(self) L285-294
-  - def `get_stats`(self) -> dict L296-297
-- class `RtcmProcessor`() L300-328
+  - def `_reconnect`(self) L258-269
+  - def `_run`(self) L271-296
+  - def `stop`(self) L298-307
+  - def `get_stats`(self) -> dict L309-310
+- class `RtcmProcessor`() L313-339
   - atributos de classe: `MSMTYPES = {1001: 'L1-only GPS', 1002: 'Extended L1-only GPS', 1003:...`
-  - def `decode_msm`(payload: bytes, msg_type: int) -> dict L325-328  @staticmethod
-- class `RealTimeProcessor`() L331-426
+  - def `decode_msm`(payload: bytes, msg_type: int) -> dict L336-339  @staticmethod
+- class `RealTimeProcessor`() L342-437
   - self.* no __init__: `win`, `cfg`, `ntrip`, `rtklib_bin`, `process`, `_running`, `_thread`, `_stop_event`, `_queue`, `_position`
-  - def `__init__`(self, win, config: dict=None) L334-344
-  - def `setup`(self, opts: dict) -> bool L346-362
-  - def `start_ntrip`(self, opts: dict) L364-395
-  - def `_on_rtcm`(self, data: bytes) L397-398
-  - def `_on_status`(self, msg: str) L400-401
-  - def `start_streaming`(self, opts: dict) L403-411
-  - def `_run_streaming`(self, opts: dict) L413-419
-  - def `stop`(self) L421-426
-- def `parse_ntrip_url`(url: str) -> Tuple[str, int, str, str, str] L42-47
-- def `parse_gga`(lat: float, lon: float, alt: float=0.0) -> str L50-62
-- def `parse_rtcm3`(stream: bytes) -> List[Tuple[int, bytes]] L65-82
-- def `run_rtk_rt`(win, sub, args) L433-483
-- def `install`(win) L486-519
-- const `NTRIP_DEFAULTS` L25 = {'port': 2101, 'timeout': 10, 'reconnect': 5, 'max_reconnect': 5, 'nmea': 'GPGGA', 'gga...
-- const `RTCM3_PREAMBLE` L36 = 211
-- const `RTK_RT_SUBS` L431 = ('INICIAR', 'PARAR', 'STATUS', 'POSICAO', 'CONFIG')
+  - def `__init__`(self, win, config: dict=None) L345-355
+  - def `setup`(self, opts: dict) -> bool L357-373
+  - def `start_ntrip`(self, opts: dict) L375-406
+  - def `_on_rtcm`(self, data: bytes) L408-409
+  - def `_on_status`(self, msg: str) L411-412
+  - def `start_streaming`(self, opts: dict) L414-422
+  - def `_run_streaming`(self, opts: dict) L424-430
+  - def `stop`(self) L432-437
+- def `parse_ntrip_url`(url: str) -> Tuple[str, int, str, str, str] L43-48
+- def `parse_gga`(lat: float, lon: float, alt: float=0.0) -> str L51-63
+- def `parse_rtcm3`(stream: bytes) -> List[Tuple[int, bytes]] L66-83
+- def `run_rtk_rt`(win, sub, args) L444-494
+- def `install`(win) L497-530
+- const `NTRIP_DEFAULTS` L26 = {'port': 2101, 'timeout': 10, 'reconnect': 5, 'max_reconnect': 5, 'nmea': 'GPGGA', 'gga...
+- const `RTCM3_PREAMBLE` L37 = 211
+- const `RTK_RT_SUBS` L442 = ('INICIAR', 'PARAR', 'STATUS', 'POSICAO', 'CONFIG')
 
 ## `core/rtk_proc.py`  (494 linhas)
 - def `parse_conf`(text) L35-43
@@ -4954,6 +5026,10 @@
 - const `MARCAS_ESTACIONAMENTO` L87 = ('LPP', 'MVE', 'MER')
 - const `MARCAS_SETAS` L88 = ('PEM', 'MOF', 'IMC')
 
+## `tests/conftest.py`  (9 linhas)
+- const `TESTS_DIR` L4 = Path(__file__).resolve().parent
+- const `ROOT_DIR` L5 = TESTS_DIR.parent
+
 ## `tests/test_aplicar_ajuste_janelas.py`  (26 linhas)
 - def `test_transform_applies_every_anchor_once_and_is_idempotent`() L8-13
 - def `test_missing_or_duplicated_anchor_changes_nothing`() L16-20
@@ -5563,7 +5639,7 @@
 - def `test_hook_installs_on_a_function_named_apply`() L19-24
 - def `test_old_name_still_accepted`() L27-30
 
-## `tests/test_cogo_cpoint_fix.py`  (147 linhas)
+## `tests/test_cogo_cpoint_fix.py`  (148 linhas)
 - class `_Qt`() L6-10
   - atributos de classe: `Key_Escape = 16777216`; `Key_Space = 32`; `Key_Up = 16777235`; `Key_Down = 16777237`
 - class `_QLineEdit`() L12-12
@@ -5582,11 +5658,11 @@
   - self.* no __init__: `model`, `adapter`
   - def `__init__`(self) L59-63
 - def `test_opt_rx_not_greedy`() L65-76
-- def `test_submit_multiple_options_and_coords`() L78-99
-- def `test_submit_options_then_coords_separate`() L101-121
-- def `test_submit_case_insensitive_options`() L123-140
+- def `test_submit_multiple_options_and_coords`() L78-100
+- def `test_submit_options_then_coords_separate`() L102-122
+- def `test_submit_case_insensitive_options`() L124-141
 
-## `tests/test_cogo_d2.py`  (453 linhas)
+## `tests/test_cogo_d2.py`  (454 linhas)
 - class `Sig`() L154-164
   - self.* no __init__: `fns`
   - def `__init__`(self) L155-156
@@ -5632,15 +5708,15 @@
 - def `test_cpedit_without_arguments_picks_a_point_and_clears_pick_state`() L297-306
 - def `test_cpgroup_flows`() L309-324
 - def `test_cpconv_check_convert_and_report`() L327-334
-- def `test_cpoint_session_clicks_options_and_typed_coordinates`() L337-358
-- def `test_install_idempotent_passthrough_and_space_rules`() L361-372
-- def `test_install_survives_broken_window`(capsys) L375-377
-- def `ctrl_win`() L381-384
-- def `test_controller_filter_sort_edit_select_zoom_group_csv`(tmp_path) L387-406
-- def `m_z`(win, eid) L409-410
-- def `test_controller_converts_legacy_points`() L413-418
-- def `test_ui_module_has_no_undefined_names_and_install_sets_opener`() L421-444
-- def `test_patch_files_are_wired`() L447-453
+- def `test_cpoint_session_clicks_options_and_typed_coordinates`() L337-359
+- def `test_install_idempotent_passthrough_and_space_rules`() L362-373
+- def `test_install_survives_broken_window`(capsys) L376-378
+- def `ctrl_win`() L382-385
+- def `test_controller_filter_sort_edit_select_zoom_group_csv`(tmp_path) L388-407
+- def `m_z`(win, eid) L410-411
+- def `test_controller_converts_legacy_points`() L414-419
+- def `test_ui_module_has_no_undefined_names_and_install_sets_opener`() L422-445
+- def `test_patch_files_are_wired`() L448-454
 
 ## `tests/test_cogo_d3.py`  (306 linhas)
 - class `FakeCli`() L199-204
@@ -8032,6 +8108,157 @@
 - def `test_scene_rect_degenerate`() L29-31
 - def `test_viewport_zoom_window_uses_helper`() L34-41
 - const `HERE` L9 = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+## `tools/add_install.py`  (13 linhas)
+- const `new_content` L5 = content.replace('}', '}\n\ndef install(win):\n """Instala o comando CERTIFICACAO no ger...
+
+## `tools/condensar_vitacad.py`  (762 linhas)
+- class `Parts`() L493-511
+  - def `__init__`(self, out: pathlib.Path, prefix: str, max_kb: int) L494-495
+  - def `add`(self, block: str) L497-502
+  - def `flush`(self) L504-511
+- def `norm`(n: str) -> str L76-77
+- def `sha1_bytes`(b: bytes) -> str L80-81
+- def `decode`(raw: bytes) -> str L84-90
+- def `is_backup`(rel: str) -> bool L93-94
+- def `matches`(rel: str, patterns) -> bool L97-98
+- def `scan`(root: pathlib.Path) L102-125
+- def `module_name`(rel: str) -> str L128-129
+- def `_sig`(node) -> str L133-144
+- def `_dec`(node) -> list L147-154
+- def `_preview`(v, n=90) -> str L157-163
+- def `_left_info`(node) L166-183
+- def `_base_name`(node) L186-187
+- def `_str_values`(c) L190-195
+- def `_good_cmd`(v: str) -> bool L198-199
+- def `analyze`(rel: str, text: str) -> dict L202-306
+- def `strip_code`(text: str) -> str L310-346
+- def `_norm_key`(k: str) -> str L402-403
+- def `equivalent`(target: str, cmd: str) -> bool L406-407
+- def `collect_evidence`(results: dict, excluded) -> dict L410-425
+- def `compat_report`(ev: dict) -> tuple L428-470
+- def `commands_rows`(ev: dict) -> list L473-489
+- def `build`(root: pathlib.Path, args) -> int L514-737
+- def `main`(argv=None) -> int L740-758
+- const `VERSAO` L53 = '2.1'
+- const `SKIP_DIRS` L54 = {'__pycache__', '.git', '.venv', 'venv', 'node_modules', '.pytest_cache', 'build', 'dis...
+- const `SKIP_SUFFIX` L55 = ('.pyc', '.bak', '.tmp', '.log', '.zip', '.dxf', '.dwg', '.png', '.jpg', '.pdf', '.gguf...
+- const `SKIP_PREFIX` L56 = ('VITACAD_REF', 'VitaCAD_mapa', 'VitaCAD_compactado')
+- const `TEXT_EXT` L57 = {'.py', '.md', '.txt', '.json', '.toml', '.ini', '.cfg', '.qss', '.bat', '.ps1', '.csv'...
+- const `MAX_FILE_KB` L58 = 600
+- const `BACKUP_RX` L59 = re.compile('(^|/)(_backup[^/]*|space_v2)/')
+- const `EVID_EXCLUDE` L60 = ['condensar_vitacad.py', 'mapear_vitacad.py', 'aplicar_*.py', 'diag_*.py', 'tests/*', '...
+- const `STRONG_VARS` L61 = {'name', 'cmd', 'command', 'token', 'cmdname', 'tok', 'h', 'head', 'first'}
+- const `SEQ_VARS` L62 = {'parts', 'words', 'toks', 'tokens', 'argv', 'args'}
+- const `WEAK_VARS` L63 = {'up', 'op', 'sub', 't', 'verb', 'arg', 'rest', 'mode', 'kind', 'opt', 'word'}
+- const `STOP_NAMES` L64 = {'HEADER', 'ENDSEC', 'EOF', 'SECTION', 'ENTITIES', 'TABLES', 'VERTEX', 'SEQEND', 'CLASS...
+- const `SHORTCUT_RX` L65 = re.compile('^((Ctrl|Shift|Alt|Meta)\\+)+[A-Za-z0-9\\[\\]\\\\\\-]+$|^F\\d{1,2}$')
+- const `NAMES_RX` L66 = re.compile('ALIAS|NAMES$|COMMANDS?$|CMDS?$', re.I)
+- const `STRICT_ALIAS_RX` L67 = re.compile('ALIASES?$', re.I)
+- const `SUBS_RX` L68 = re.compile('SUBS$|SUBCOMMANDS?$', re.I)
+- const `CMD_RX` L69 = re.compile('^[A-Z][A-Z0-9_\\-]{0,30}$')
+- const `KEY_ATTR` L70 = {'Key_Escape': 'Esc'}
+- const `STD_KEYS` L71 = {'Save': 'Ctrl+S', 'Open': 'Ctrl+O', 'New': 'Ctrl+N', 'Print': 'Ctrl+P', 'Undo': 'Ctrl+...
+- const `_AC` L351 = '\nA ARC CAD2D|Z ZOOM CAD2D|W WBLOCK CAD2D|S STRETCH CAD2D|X EXPLODE CAD2D|E ERASE CAD2...
+- const `AUTOCAD_ALIASES` L375 = []
+- const `ALIAS_EQUIV` L382 = {'MTEXT': {'TEXT', 'MTEXT'}, 'TEXT': {'TEXT', 'MTEXT'}, 'AREA': {'AREACALC', 'AREA'}, '...
+- const `AUTOCAD_KEYS` L389 = [('F1', 'Ajuda'), ('F2', 'Janela de texto'), ('F3', 'Object snap'), ('F4', '3D osnap'),...
+
+## `tools/diag_qtfont.py`  (29 linhas)
+- def `handler`(mode, ctx, msg) L19-24
+
+## `tools/dxf_hatch_diag.py`  (288 linhas)
+- def `read_pairs`(text) L14-18
+- def `sections`(ps) L21-32
+- def `split_entities`(sec) L35-43
+- def `model_space_handle`(tables) L46-55
+- def `f`(x) L58-62
+- def `seg_cross`(a, b, c, d) L65-68
+- def `self_intersections`(pts, cap=2500) L71-95
+- def `area`(pts) L98-100
+- def `parse_hatch`(ent) L103-190
+- def `analyze`(text, detail=3) L193-266
+- def `main`(argv) L269-284
+- const `PATTERN_ONLY` L11 = {'52', '41', '77', '78', '79', '53', '43', '44', '45', '46'}
+
+## `tools/estabilizacao_a.py`  (1689 linhas)
+- class `StepResult`() L421-424
+  - atributos de classe: `details = ''`
+- class `Context`() L428-451
+  - atributos de classe: `backup_dir = None`; `results = field(default_factory=list)`; `candidates = field(default_factory=list)`
+  - def `record`(self, name: str, status: str, details: str='') -> None L440-451
+- def `run`(args: Sequence[str], *, cwd: Path, check: bool=True, capture: bool=True) -> subprocess.CompletedProcess[str] L454-479
+- def `git`(ctx: Context, *args: str, check: bool=True) -> subprocess.CompletedProcess[str] L482-483
+- def `has_expected_files`(path: Path) -> bool L486-487
+- def `detect_repo_root`(start: Path) -> Path L490-522
+- def `ensure_expected_repository`(ctx: Context) -> None L525-536
+- def `ensure_git_available`(ctx: Context) -> None L539-541
+- def `current_branch`(ctx: Context) -> str L544-546
+- def `working_tree_changes`(ctx: Context) -> list[str] L549-551
+- def `ensure_working_tree_policy`(ctx: Context) -> None L554-574
+- def `ensure_branch_and_tag`(ctx: Context) -> None L577-609
+- def `create_backup`(ctx: Context) -> None L612-658
+- def `write_if_changed`(ctx: Context, relative: str, content: str) -> bool L661-673
+- def `update_configuration_files`(ctx: Context) -> None L676-698
+- def `tracked_files`(ctx: Context) -> list[str] L701-703
+- def `is_cleanup_candidate`(relative: str) -> bool L706-710
+- def `inventory_artifacts`(ctx: Context) -> None L713-746
+- def `clean_git_index`(ctx: Context) -> None L749-801
+- def `replace_exact`(text: str, old: str, new: str, label: str) -> str L804-811
+- def `replace_regex`(text: str, pattern: str, replacement: str, label: str, *, flags: int=0) -> str L814-828
+- def `stabilize_ntrip_source`(source: str) -> str L831-1186
+- def `update_ntrip`(ctx: Context) -> None L1189-1209
+- def `create_tests`(ctx: Context) -> None L1212-1226
+- def `validate_python_syntax`(ctx: Context) -> None L1229-1255
+- def `module_available`(module_name: str) -> bool L1258-1272
+- def `run_specific_tests`(ctx: Context) -> None L1275-1309
+- def `run_full_test_suite`(ctx: Context) -> None L1312-1347
+- def `run_ruff_check`(ctx: Context) -> None L1350-1397
+- def `create_commits`(ctx: Context) -> None L1400-1479
+- def `build_report`(ctx: Context, error: str | None=None) -> str L1482-1555
+- def `write_report`(ctx: Context, error: str | None=None) -> None L1558-1567
+- def `parse_args`() -> argparse.Namespace L1570-1613
+- def `main`() -> int L1616-1685
+- const `BRANCH_NAME` L42 = 'estabilizacao-a'
+- const `TAG_NAME` L43 = 'pre-estabilizacao-a'
+- const `REPORT_NAME` L44 = 'relatorio_estabilizacao_a.md'
+- const `EXPECTED_FILES` L46 = ('main.py', 'core/rtk_ntrip.py', 'requirements.txt')
+- const `ARTIFACT_PATTERNS` L52 = (re.compile('(^|/)aplicar_.*\\.py$', re.IGNORECASE), re.compile('(^|/)fix_install\\d*\\...
+- const `PROTECTED_PREFIXES` L64 = ('tests/fixtures/', 'ui/resources/', 'docs/assets/')
+- const `GITIGNORE_CONTENT` L71 = '\n# Python\n__pycache__/\n*.py[cod]\n*$py.class\n.pytest_cache/\n.mypy_cache/\n.ruff_c...
+- const `REQUIREMENTS_MINIMAL` L220 = 'PySide6>=6.6\n'
+- const `REQUIREMENTS_OPTIONAL` L225 = '# Porta serial/USB para estação total e receptores GNSS.\npyserial>=3.5\n\n# Imagens d...
+- const `REQUIREMENTS_ASSISTANT` L235 = '# Inferência local com modelos GGUF.\n# Sem esta dependência, o assistente deve contin...
+- const `REQUIREMENTS_DEV` L242 = '-r requirements.txt\n-r requirements-optional.txt\n\npytest>=8.0\npytest-cov>=5.0\npyt...
+- const `REQUIREMENTS_ALL` L253 = '-r requirements.txt\n-r requirements-optional.txt\n-r requirements-assistant.txt\n'
+- const `NTRIP_TESTS` L260 = '\nimport base64\nimport re\nfrom unittest.mock import patch\n\nfrom core.rtk_ntrip imp...
+
+## `tools/hatch_variantes.py`  (95 linhas)
+- def `pairs_of`(text) L18-24
+- def `join`(ps, nl, trail) L27-29
+- def `tail`(var, seed, hascmds) L32-39
+- def `rewrite`(ps, var) L42-71
+- def `main`(argv) L74-91
+- const `NOTES` L9 = {'A': 'cauda: 75,76, 52,41,77,78 (padrao vazio), 47, 98', 'B': 'cauda: 75,76, 52,41,77,...
+
+## `tools/healthcheck.py`  (210 linhas)
+- def `run_cmd`(cmd: List[str], cwd: Path=None) -> Tuple[int, str, str] L23-33
+- def `check_python_version`() -> Tuple[bool, str] L36-43
+- def `check_imports`(modules: List[str]) -> List[Tuple[str, bool, str]] L46-55
+- def `check_pytest`() -> Tuple[bool, str] L58-68
+- def `check_ruff`() -> Tuple[bool, str] L71-77
+- def `check_git_status`() -> Tuple[bool, str] L80-87
+- def `main`() L90-206
+- const `REPO_ROOT` L19 = Path(__file__).parent.parent
+
+## `tools/mapear_vitacad.py`  (182 linhas)
+- def `sha`(b) L21-22
+- def `outline`(text) L25-51
+- def `main`() L54-179
+- const `SKIP_DIRS` L14 = {'__pycache__', '.git', '.venv', 'venv', 'node_modules', '.pytest_cache', 'build', 'dis...
+- const `TEXT_EXT` L16 = {'.py', '.md', '.txt', '.json', '.toml', '.ini', '.cfg', '.qss', '.bat', '.ps1', '.csv'...
+- const `BIN_NOTE` L17 = {'.dxf', '.png', '.jpg', '.pdf', '.zip', '.gguf', '.pyc', '.exe', '.dll', '.ods', '.docx'}
+- const `MAX_FILE_KB` L18 = 600
 
 ## `ui/assistant_panels.py`  (457 linhas)
 - class `AssistantPanel`(QWidget) L58-457
