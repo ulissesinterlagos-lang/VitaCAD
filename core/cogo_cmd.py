@@ -14,7 +14,7 @@ NUM_SPLIT = re.compile(r"[;,\s]+")
 # Número puro: dígitos, opcional sinal, opcional ponto decimal; NÃO vírgula nem ponto-e-vírgula
 PURE_NUM_RX = re.compile(r"^[+-]?\d+(\.\d+)?$")
 HELP = {
-    "CPOINT": "CPOINT [Z=cota] [COD=codigo] [DESC=texto] [NOME=prefixo] - clique ou digite x,y[,z]; ENTER termina",
+    "CPOINT": "CPOINT [Z=cota] [COD=codigo] [DESC=texto] [NOME=exato] [PREFIXO=prefixo] - clique ou digite x,y[,z]; ENTER termina",
     "CPEDIT": "CPEDIT <nome|#numero|SEL> campo=valor ... (nome numero e n z zorto cod desc grupos) | sem argumentos: clique no ponto",
     "CPLIST": "CPLIST [filtro] [ORD=campo[-]] [CSV=arq [SEP=;] [DEC=,]] [MAX=n] [SEL] [ZOOM]  filtros: texto, cod=POSTE, cota>=590, numero=1:50, grupo=A",
     "CPGROUP": "CPGROUP LIST | ADD <grupo> [filtro|SEL] | REMOVE <grupo> [filtro|SEL] | DELETE <grupo> | SEL <grupo> [ZOOM] | SHOW <grupo>",
@@ -251,11 +251,11 @@ HANDLERS = {"CPLIST": cmd_list, "CPEDIT": cmd_edit, "CPGROUP": cmd_group, "CPCON
 class PointSession:
     def __init__(self, cm, win):
         self.cm, self.win = cm, win
-        self.opts, self.n = {"z": 0.0, "code": "", "desc": "", "prefix": ""}, 0
+        self.opts, self.n = {"z": 0.0, "code": "", "desc": "", "prefix": "", "exact_name": ""}, 0
 
     def prompt(self):
         o = self.opts
-        self.cm.cli.prompt("Specify point (clique ou x,y[,z]) or [Z=cota COD=codigo DESC=texto NOME=prefixo] <Z=%s COD=%s>:" % ("%g" % o["z"], o["code"] or "-"))
+        self.cm.cli.prompt("Specify point (clique ou x,y[,z]) or [Z=cota COD=codigo DESC=texto NOME=exato PREFIXO=prefixo] <Z=%s COD=%s>:" % ("%g" % o["z"], o["code"] or "-"))
 
     def begin(self):
         cm = self.cm
@@ -267,7 +267,20 @@ class PointSession:
     def _next_name(self):
         sp = C.sp_dict(self.win.model)
         used = set(sp) | {str(p.cp.get("name")) for p in C.point_entities(self.win.model)}
-        pre = self.opts["prefix"]
+        # Se NOME=exato foi dado, usa o nome exato (sem auto-numeração se disponível)
+        exact = self.opts.get("exact_name", "")
+        if exact:
+            if exact in used:
+                # Nome já existe: avisa e auto-numera o nome exato
+                self.cm.cli.log("CPOINT: nome '%s' ja existe; auto-numerando." % exact)
+                i = 1
+                while "%s%d" % (exact, i) in used:
+                    i += 1
+                return "%s%d" % (exact, i)
+            else:
+                return exact
+        # Senão usa PREFIXO com auto-numeração
+        pre = self.opts.get("prefix", "")
         if not pre:
             return ""
         i = 1
@@ -348,7 +361,14 @@ class PointSession:
                     self.opts["code"] = v[:200]
                 elif k in ("desc", "descricao"):
                     self.opts["desc"] = v[:200]
-                else:
+                elif k in ("nome",):
+                    # NOME=exato: usa o nome exato sem auto-numeração
+                    if v and not T._NAME_RX.match(v):
+                        self.cm.cli.log("CPOINT: nome invalido.")
+                    else:
+                        self.opts["exact_name"] = v
+                elif k in ("prefixo",):
+                    # PREFIXO=prefixo: usa como prefixo com auto-numeração
                     if v and not T._NAME_RX.match(v):
                         self.cm.cli.log("CPOINT: prefixo invalido.")
                     else:

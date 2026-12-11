@@ -80,7 +80,7 @@ def test_submit_multiple_options_and_coords():
     cm = FakeCM()
     win = FakeWin()
     s = PointSession(cm, win)
-    s.opts = {"z": 0.0, "code": "", "desc": "", "prefix": ""}
+    s.opts = {"z": 0.0, "code": "", "desc": "", "prefix": "", "exact_name": ""}
     s.n = 0
     
     created = []
@@ -88,7 +88,8 @@ def test_submit_multiple_options_and_coords():
         created.append((x, y, s.opts["z"] if z is None else z))
     s.create = fake_create
     
-    result = s.submit("Z=100 COD=POSTE DESC=teste NOME=P1 511000 7926000")
+    # Usa PREFIXO= para prefixo com auto-numeração
+    result = s.submit("Z=100 COD=POSTE DESC=teste PREFIXO=P1 511000 7926000")
     assert result is True
     assert s.opts["z"] == 100.0
     assert s.opts["code"] == "POSTE"

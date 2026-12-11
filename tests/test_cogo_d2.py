@@ -336,7 +336,8 @@ def test_cpconv_check_convert_and_report():
 
 def test_cpoint_session_clicks_options_and_typed_coordinates():
     win, cm = make(fresh())
-    run(win, "CPOINT z=590 cod=POSTE nome=PT")
+    # Usa PREFIXO= para comportamento de prefixo com auto-numeração
+    run(win, "CPOINT z=590 cod=POSTE prefixo=PT")
     assert cm._cmd == "CPOINT" and win.state.active_command == "CPOINT" and "<Z=590 COD=POSTE>" in cm.cli.prompts[-1]
     cm.viewport.point_clicked.fns[-1](Pt(1.0, 2.0))
     cm.cli.command_submitted.fns[-1]("10,20,5.5")
