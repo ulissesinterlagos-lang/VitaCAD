@@ -443,13 +443,9 @@ def dumps(model, style_name="VITACAD", style_kw=None) -> str:
     w.p(40, _f(vport_height)); w.p(41, _f(vport_width)); w.p(42, "50.0")
     # View direction (0,0,1 for plan view)
     w.p(43, "0.0"); w.p(44, "0.0"); w.p(45, "1.0")
-    # Other required fields
-    w.p(14, "0.0"); w.p(24, "0.0")
-    w.p(15, "0.0"); w.p(25, "0.0")
-    w.p(16, "0.0"); w.p(26, "0.0")
-    w.p(17, "0.0"); w.p(27, "0.0")
-    w.p(43, "0.0"); w.p(44, "0.0"); w.p(45, "0.0")
+    # Target point in WCS (0,0,0 for plan view)
     w.p(46, "0.0"); w.p(47, "0.0"); w.p(48, "0.0")
+    # Snap base point
     w.p(50, "0.0"); w.p(51, "0.0")
     w.p(71, "0"); w.p(72, "100"); w.p(73, "1"); w.p(74, "3")
     w.p(75, "0"); w.p(76, "0"); w.p(77, "0"); w.p(77, "0")
