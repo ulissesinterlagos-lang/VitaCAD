@@ -242,78 +242,8 @@ def dumps(model, style_name="VITACAD", style_kw=None) -> str:
     w.p(0, "ENDSEC")
 
     w.p(0, "SECTION"); w.p(2, "TABLES")
-    w.p(0, "TABLE"); w.p(2, "LTYPE"); w.p(5, w.handle())
-    w.p(100, "AcDbSymbolTable"); w.p(70, 1)
-    w.p(0, "LTYPE"); w.p(5, w.handle()); w.p(100, "AcDbSymbolTableRecord")
-    w.p(100, "AcDbLinetypeTableRecord"); w.p(2, "CONTINUOUS"); w.p(70, 0)
-    w.p(3, "Solid line"); w.p(72, 65); w.p(73, 0); w.p(40, "0.0")
-    w.p(0, "ENDTAB")
 
-    w.p(0, "TABLE"); w.p(2, "LAYER"); w.p(5, w.handle())
-    w.p(100, "AcDbSymbolTable"); w.p(70, len(names))
-    for n in names:
-        lay = layers.get(n)
-        w.p(0, "LAYER"); w.p(5, w.handle())
-        w.p(100, "AcDbSymbolTableRecord"); w.p(100, "AcDbLayerTableRecord")
-        w.p(2, n); w.p(70, 0); w.p(62, 7); w.p(6, "CONTINUOUS"); w.p(390, "F")
-        if lay is not None and hasattr(lay, "visible") and not lay.visible:
-            w.p(62, -7)
-    w.p(0, "ENDTAB")
-
-    w.p(0, "TABLE"); w.p(2, "STYLE"); w.p(5, w.handle())
-    w.p(100, "AcDbSymbolTable"); w.p(70, 1)
-    w.p(0, "STYLE"); w.p(5, w.handle()); w.p(100, "AcDbSymbolTableRecord")
-    w.p(100, "AcDbTextStyleTableRecord"); w.p(2, "STANDARD"); w.p(70, 0)
-    w.p(40, "0.0"); w.p(41, "1.0"); w.p(50, "0.0"); w.p(71, 0); w.p(42, "2.5")
-    w.p(3, "txt"); w.p(4, "")
-    w.p(0, "ENDTAB")
-
-    # DIMSTYLE table
-    w.p(0, "TABLE"); w.p(2, "APPID"); w.p(5, w.handle())
-    w.p(100, "AcDbSymbolTable"); w.p(70, 2)
-    for _an in ("ACAD", "VITACAD_COGO"):
-        w.p(0, "APPID"); w.p(5, w.handle()); w.p(100, "AcDbSymbolTableRecord")
-        w.p(100, "AcDbRegAppTableRecord"); w.p(2, _an); w.p(70, 0)
-    w.p(0, "ENDTAB")
-    w.p(0, "TABLE"); w.p(2, "DIMSTYLE"); w.p(5, w.handle())
-    w.p(100, "AcDbSymbolTable"); w.p(70, 1)
-    w.p(100, "AcDbDimStyleTable"); w.p(71, 1)
-    # Passa terminadores do estilo de cota se disponivel
-    style_args = dict(style_kw or {})
-    if dimstyle is not None:
-        for k in ("arrow_first", "arrow_second", "arrow_leader",
-                  "arrow_angular", "arrow_continue", "arrow_baseline", "arrow_ordinate"):
-            v = getattr(dimstyle, k, None)
-            if v is not None:
-                style_args[k] = v
-    _dimstyle(w, style_name, **style_args)
-    w.p(0, "ENDTAB")
-
-    br_ms = w.handle()
-    br_ps = w.handle()
-    block_handles = {}
-    dim_blocks = {}  # eid -> (blkname, handle)
-
-    w.p(0, "TABLE"); w.p(2, "BLOCK_RECORD"); w.p(5, w.handle())
-    w.p(100, "AcDbSymbolTable"); w.p(70, 2 + len(blocks) + len(dims))
-    w.p(0, "BLOCK_RECORD"); w.p(5, br_ms); w.p(100, "AcDbSymbolTableRecord")
-    w.p(100, "AcDbBlockTableRecord"); w.p(2, "*Model_Space")
-    w.p(0, "BLOCK_RECORD"); w.p(5, br_ps); w.p(100, "AcDbSymbolTableRecord")
-    w.p(100, "AcDbBlockTableRecord"); w.p(2, "*Paper_Space")
-    for bn in blocks:
-        bh = w.handle()
-        block_handles[bn] = bh
-        w.p(0, "BLOCK_RECORD"); w.p(5, bh); w.p(100, "AcDbSymbolTableRecord")
-        w.p(100, "AcDbBlockTableRecord"); w.p(2, bn)
-    for i, e in enumerate(dims, start=1):
-        nm = "*D" + str(i)
-        dim_blocks[e.id] = (nm, w.handle())
-        w.p(0, "BLOCK_RECORD"); w.p(5, dim_blocks[e.id][1])
-        w.p(100, "AcDbSymbolTableRecord"); w.p(100, "AcDbBlockTableRecord")
-        w.p(2, nm); w.p(70, 1)
-    w.p(0, "ENDTAB")
-
-    # Calcula centro do desenho para VPORT
+    # Calcula centro do desenho para VPORT (precisa vir ANTES das tabelas)
     def _calc_vport_center(model):
         min_x = min_y = float('inf')
         max_x = max_y = float('-inf')
@@ -392,6 +322,35 @@ def dumps(model, style_name="VITACAD", style_kw=None) -> str:
     w.p(161, "0.0"); w.p(170, "0.0"); w.p(171, "0.0")
     w.p(0, "ENDTAB")
 
+    # LTYPE table
+    w.p(0, "TABLE"); w.p(2, "LTYPE"); w.p(5, w.handle())
+    w.p(100, "AcDbSymbolTable"); w.p(70, 1)
+    w.p(0, "LTYPE"); w.p(5, w.handle()); w.p(100, "AcDbSymbolTableRecord")
+    w.p(100, "AcDbLinetypeTableRecord"); w.p(2, "CONTINUOUS"); w.p(70, 0)
+    w.p(3, "Solid line"); w.p(72, 65); w.p(73, 0); w.p(40, "0.0")
+    w.p(0, "ENDTAB")
+
+    # LAYER table
+    w.p(0, "TABLE"); w.p(2, "LAYER"); w.p(5, w.handle())
+    w.p(100, "AcDbSymbolTable"); w.p(70, len(names))
+    for n in names:
+        lay = layers.get(n)
+        w.p(0, "LAYER"); w.p(5, w.handle())
+        w.p(100, "AcDbSymbolTableRecord"); w.p(100, "AcDbLayerTableRecord")
+        w.p(2, n); w.p(70, 0); w.p(62, 7); w.p(6, "CONTINUOUS"); w.p(390, "F")
+        if lay is not None and hasattr(lay, "visible") and not lay.visible:
+            w.p(62, -7)
+    w.p(0, "ENDTAB")
+
+    # STYLE table
+    w.p(0, "TABLE"); w.p(2, "STYLE"); w.p(5, w.handle())
+    w.p(100, "AcDbSymbolTable"); w.p(70, 1)
+    w.p(0, "STYLE"); w.p(5, w.handle()); w.p(100, "AcDbSymbolTableRecord")
+    w.p(100, "AcDbTextStyleTableRecord"); w.p(2, "STANDARD"); w.p(70, 0)
+    w.p(40, "0.0"); w.p(41, "1.0"); w.p(50, "0.0"); w.p(71, 0); w.p(42, "2.5")
+    w.p(3, "txt"); w.p(4, "")
+    w.p(0, "ENDTAB")
+
     # VIEW table (required by AutoCAD)
     w.p(0, "TABLE"); w.p(2, "VIEW"); w.p(5, w.handle())
     w.p(100, "AcDbSymbolTable"); w.p(70, 0)
@@ -400,6 +359,54 @@ def dumps(model, style_name="VITACAD", style_kw=None) -> str:
     # UCS table (required by AutoCAD)
     w.p(0, "TABLE"); w.p(2, "UCS"); w.p(5, w.handle())
     w.p(100, "AcDbSymbolTable"); w.p(70, 0)
+    w.p(0, "ENDTAB")
+
+    # APPID table
+    w.p(0, "TABLE"); w.p(2, "APPID"); w.p(5, w.handle())
+    w.p(100, "AcDbSymbolTable"); w.p(70, 2)
+    for _an in ("ACAD", "VITACAD_COGO"):
+        w.p(0, "APPID"); w.p(5, w.handle()); w.p(100, "AcDbSymbolTableRecord")
+        w.p(100, "AcDbRegAppTableRecord"); w.p(2, _an); w.p(70, 0)
+    w.p(0, "ENDTAB")
+
+    # DIMSTYLE table
+    w.p(0, "TABLE"); w.p(2, "DIMSTYLE"); w.p(5, w.handle())
+    w.p(100, "AcDbSymbolTable"); w.p(70, 1)
+    w.p(100, "AcDbDimStyleTable"); w.p(71, 1)
+    # Passa terminadores do estilo de cota se disponivel
+    style_args = dict(style_kw or {})
+    if dimstyle is not None:
+        for k in ("arrow_first", "arrow_second", "arrow_leader",
+                  "arrow_angular", "arrow_continue", "arrow_baseline", "arrow_ordinate"):
+            v = getattr(dimstyle, k, None)
+            if v is not None:
+                style_args[k] = v
+    _dimstyle(w, style_name, **style_args)
+    w.p(0, "ENDTAB")
+
+    # BLOCK_RECORD table
+    br_ms = w.handle()
+    br_ps = w.handle()
+    block_handles = {}
+    dim_blocks = {}  # eid -> (blkname, handle)
+
+    w.p(0, "TABLE"); w.p(2, "BLOCK_RECORD"); w.p(5, w.handle())
+    w.p(100, "AcDbSymbolTable"); w.p(70, 2 + len(blocks) + len(dims))
+    w.p(0, "BLOCK_RECORD"); w.p(5, br_ms); w.p(100, "AcDbSymbolTableRecord")
+    w.p(100, "AcDbBlockTableRecord"); w.p(2, "*Model_Space")
+    w.p(0, "BLOCK_RECORD"); w.p(5, br_ps); w.p(100, "AcDbSymbolTableRecord")
+    w.p(100, "AcDbBlockTableRecord"); w.p(2, "*Paper_Space")
+    for bn in blocks:
+        bh = w.handle()
+        block_handles[bn] = bh
+        w.p(0, "BLOCK_RECORD"); w.p(5, bh); w.p(100, "AcDbSymbolTableRecord")
+        w.p(100, "AcDbBlockTableRecord"); w.p(2, bn)
+    for i, e in enumerate(dims, start=1):
+        nm = "*D" + str(i)
+        dim_blocks[e.id] = (nm, w.handle())
+        w.p(0, "BLOCK_RECORD"); w.p(5, dim_blocks[e.id][1])
+        w.p(100, "AcDbSymbolTableRecord"); w.p(100, "AcDbBlockTableRecord")
+        w.p(2, nm); w.p(70, 1)
     w.p(0, "ENDTAB")
 
     w.p(0, "ENDSEC")
